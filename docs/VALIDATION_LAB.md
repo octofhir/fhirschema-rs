@@ -117,3 +117,36 @@ RH_BIN=/path/to/rh \
   cargo run -p octofhir-fhirschema-devtools --bin validation-lab -- \
     --fail-on-mismatch
 ```
+
+## Warm structural validation through public providers
+
+The `provider_reuse` benchmark checks one small R4 Patient through three
+public methods. It constructs the runtime, provider and JSON value once,
+asserts all three verdicts before timing, and reuses the same provider.
+The runs include the async call and result construction. They exclude JSON
+parsing, FHIRPath, terminology, storage, HTTP and application startup.
+
+```sh
+cargo bench --locked -p octofhir-fhirschema --bench validation_bench -- \
+  provider_reuse --warm-up-time 1 --measurement-time 2 --sample-size 15 --noplot
+```
+
+The [earlier provider](https://github.com/octofhir/fhirschema-rs/commit/457dd5198c697c58125b1ef2852b9083a32dacbc)
+copied the full schema map and created a fresh validator for each call.
+The [revised provider](https://github.com/octofhir/fhirschema-rs/commit/be30a1f288d385d04c4f239f70c72103263a7135)
+borrows the embedded catalog and retains compiled schemas. Validation results
+are recomputed for each input. Providers with different schema sets do not
+share compiled plans.
+
+| Method | Earlier, µs per call | Revised, µs per call |
+| --- | ---: | ---: |
+| Embedded provider by type | 5,716 | 2.88 |
+| Embedded provider by profile URL | 5,707 | 3.06 |
+| ValidationProvider by profile URL | 5,997 | 2.90 |
+
+Each cell is the median of three Criterion slope estimates on one Apple M1
+running macOS 26.5 and Rust 1.100.0. Run order was earlier, revised, revised,
+earlier, earlier, revised. Other work shared the machine. These local
+measurements describe the cost of rebuilding a model for every call on
+this fixture. Direct users of an already reused `FhirValidator` did not pay
+that cost. Measure the full server separately.
