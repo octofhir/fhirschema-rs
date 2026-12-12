@@ -52,23 +52,23 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-At [375efa2](https://github.com/octofhir/fhirschema-rs/commit/375efa2e0b8fa1e0b518fa73d88c3c8c01a31fd9),
-**659 of 888** compared checks agreed (74.21%). Error counts matched on 586.
+At [8e6f29e](https://github.com/octofhir/fhirschema-rs/commit/8e6f29e48baefaed08c6686f87ca3c735a3862b9),
+**670 of 888** compared checks agreed (75.45%). Error counts matched on 601.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 599 | 453 | 124 | 22 | 118 |
+| R4 | 599 | 457 | 120 | 22 | 118 |
 | R4B | 8 | 6 | 1 | 1 | 1 |
-| R5 | 281 | 200 | 73 | 8 | 32 |
-| Total | 888 | 659 | 198 | 31 | 151 |
+| R5 | 281 | 207 | 68 | 6 | 32 |
+| Total | 888 | 670 | 189 | 29 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 831 | 620 | 185 | 26 | 113 |
-| Profile | 57 | 39 | 13 | 5 | 38 |
+| Base | 831 | 623 | 182 | 26 | 113 |
+| Profile | 57 | 47 | 7 | 3 | 38 |
 
 ## What changed
 
@@ -86,6 +86,24 @@ Two more corrections came from enforcing Questionnaire item limits for
 This brought agreement to 634/888. The next 25 corrections brought the
 Questionnaire suite from 59 to 84 agreements out of 100. None of the previously
 matching verdicts changed to a disagreement. The same 151 checks were skipped.
+
+The next four corrections came from element bounds. Seven more came from
+recursive content references, including a pair of mutually referring profiles.
+All eleven changed verdicts now match the manifest. The compared and skipped
+sets stayed the same.
+
+## Element bounds and recursive profiles
+
+The validator applies inclusive [minimum and maximum values](https://hl7.org/fhir/R5/elementdefinition-definitions.html#ElementDefinition.minValue_x_)
+on comparable primitives and quantities. It counts Unicode characters for
+`maxLength`. Relative duration bounds on dates depend on the validation date.
+
+A recursive element keeps the cardinality of the referring site. Child rules
+and invariants follow the referenced definition at each occurrence. The
+[contentReferenceProfile extension](https://build.fhir.org/ig/HL7/fhir-extensions/StructureDefinition-contentReferenceProfile.html)
+uses only registered definitions. An unresolved target, a different requested
+version or the wrong root type produces a diagnostic when the site occurs.
+The validator never fetches a URL from the resource to resolve these links.
 
 ## Questionnaire answers
 
