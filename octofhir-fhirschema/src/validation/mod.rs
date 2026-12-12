@@ -1398,6 +1398,55 @@ impl FhirValidator {
         }
     }
 
+    fn validate_repetitions(
+        &self,
+        element: &CompiledElement,
+        count: usize,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        // Repetitions: `max` (a profile narrowing 0..* to 0..1) and a `min` above
+        // one (presence itself is the parent's `required`).
+        let count = i32::try_from(count).unwrap_or(i32::MAX);
+        let outside = match element.max {
+            Some(max) if count > max => Some(format!("at most {max}")),
+            _ if element.min > 1 && count < element.min => {
+                Some(format!("at least {}", element.min))
+            }
+            _ => None,
+        };
+        if let Some(bound) = outside {
+            errors.push(self.structural_issue(
+                FhirSchemaErrorCode::CardinalityViolation,
+                path,
+                format!(
+                    "Element '{}' allows {bound} items, found {count}",
+                    element.name
+                ),
+            ));
+        }
+    }
+
+    fn structural_issue(
+        &self,
+        code: FhirSchemaErrorCode,
+        path: &str,
+        message: impl Into<String>,
+    ) -> ValidationError {
+        ValidationError {
+            error_type: code.to_string(),
+            path: self.path_to_vec(path),
+            message: Some(message.into()),
+            value: None,
+            expected: None,
+            got: None,
+            schema_path: None,
+            constraint_key: None,
+            constraint_expression: None,
+            constraint_severity: None,
+        }
+    }
+
     /// Validate an element value, with optional access to the parallel
     /// primitive-extension array (`_field`). `null` entries inside a primitive
     /// array are allowed only at indices where the parallel `_field[i]` is a
@@ -1464,33 +1513,13 @@ impl FhirValidator {
                     return;
                 }
 
-                // Repetitions: `max` (a profile narrowing 0..* to 0..1) and a `min` above
-                // one (presence itself is the parent's `required`).
-                let count = arr.len() as i32;
-                let outside = match element.max {
-                    Some(max) if count > max => Some(format!("at most {max}")),
-                    _ if element.min > 1 && count < element.min => {
-                        Some(format!("at least {}", element.min))
-                    }
-                    _ => None,
-                };
-                if let Some(bound) = outside {
-                    errors.push(ValidationError {
-                        error_type: FhirSchemaErrorCode::CardinalityViolation.to_string(),
-                        path: self.path_to_vec(path),
-                        message: Some(format!(
-                            "Element '{}' allows {bound} items, found {count}",
-                            element.name
-                        )),
-                        value: None,
-                        expected: None,
-                        got: None,
-                        schema_path: None,
-                        constraint_key: None,
-                        constraint_expression: None,
-                        constraint_severity: None,
-                    });
-                }
+                // Missing suffixes in parallel primitive arrays are implicit nulls.
+                self.validate_repetitions(
+                    element,
+                    arr.len().max(underscore_array.map_or(0, <[_]>::len)),
+                    errors,
+                    path,
+                );
 
                 // Validate slicing if defined
                 if let Some(slicing) = &element.slicing {
@@ -1688,6 +1717,30 @@ impl FhirValidator {
                 constraint_expression: None,
                 constraint_severity: None,
             });
+            return;
+        }
+
+        // FHIR counts characters. The byte comparison avoids a scan in the
+        // common case. Do not echo oversized input in a diagnostic.
+        const MAX_STRING_CHARS: usize = 1024 * 1024;
+        if ptype == Id && value.as_str().is_some_and(|id| id.len() > 64) {
+            errors.push(self.structural_issue(
+                FhirSchemaErrorCode::InvalidValue,
+                path,
+                "id must contain 1 to 64 ASCII letters, digits, hyphens or periods",
+            ));
+            return;
+        }
+        if matches!(ptype, String | Markdown)
+            && let Some(text) = value.as_str()
+            && text.len() > MAX_STRING_CHARS
+            && text.chars().nth(MAX_STRING_CHARS).is_some()
+        {
+            errors.push(self.structural_issue(
+                FhirSchemaErrorCode::InvalidValue,
+                path,
+                format!("{} exceeds {MAX_STRING_CHARS} characters", ptype.as_str()),
+            ));
             return;
         }
 
@@ -2229,7 +2282,7 @@ impl FhirValidator {
         sibling: &str,
         value: &JsonValue,
         elements: &HashMap<std::string::String, CompiledElement>,
-        _parent_obj: &serde_json::Map<std::string::String, JsonValue>,
+        parent_obj: &serde_json::Map<std::string::String, JsonValue>,
         errors: &mut Vec<ValidationError>,
         parent_path: &str,
     ) {
@@ -2310,11 +2363,33 @@ impl FhirValidator {
                 });
                 return;
             };
+            if arr.is_empty() {
+                errors.push(self.structural_issue(
+                    FhirSchemaErrorCode::CardinalityViolation,
+                    &display_path,
+                    format!("Array element '_{sibling}' must not be empty"),
+                ));
+                return;
+            }
+            let values = parent_obj.get(sibling).and_then(JsonValue::as_array);
+            if values.is_none() {
+                self.validate_repetitions(element, arr.len(), errors, &display_path);
+            }
             for (i, item) in arr.iter().enumerate() {
-                let item_path = format!("{}[{}]", display_path, i);
+                let slot = values.and_then(|a| a.get(i));
                 if item.is_null() {
+                    // An explicit null in the main array was already checked in
+                    // validate_element_with_underscore. Here check implicit nulls.
+                    if slot.is_none() {
+                        errors.push(self.structural_issue(
+                            FhirSchemaErrorCode::WrongType,
+                            &format!("{display_path}[{i}]"),
+                            "Missing primitive value and extension at this position",
+                        ));
+                    }
                     continue;
                 }
+                let item_path = format!("{}[{}]", display_path, i);
                 self.validate_element_object(item, &item_path, errors);
             }
         } else {

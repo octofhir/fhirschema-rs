@@ -242,6 +242,27 @@ fn build_element_type(
 ) -> FhirSchemaElement {
     let mut result = element.clone();
 
+    // The wire types published in the R4 Resource and R4B Element snapshots
+    // use aliases that disagree with their normative logical definitions.
+    // Restrict the correction to these core paths. An IG may constrain an id.
+    let core_type = match (
+        definition_element.path.as_str(),
+        structure_definition.version.as_deref(),
+        structure_definition.url.as_str(),
+    ) {
+        ("Resource.id", Some("4.0.1"), "http://hl7.org/fhir/StructureDefinition/Resource") => {
+            Some("id")
+        }
+        ("Element.id", Some("4.3.0"), "http://hl7.org/fhir/StructureDefinition/Element") => {
+            Some("string")
+        }
+        _ => None,
+    };
+    if let Some(core_type) = core_type {
+        result.type_name = Some(core_type.to_owned());
+        return result;
+    }
+
     if let Some(type_info) = &definition_element.type_info
         && !type_info.is_empty()
     {
