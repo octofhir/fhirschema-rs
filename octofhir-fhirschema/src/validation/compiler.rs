@@ -226,11 +226,32 @@ impl SchemaCompiler {
 
         let mut merged = (*chain[0]).clone();
 
+        Self::apply_r4_questionnaire_erratum(&mut merged);
         for schema in chain.iter().skip(1) {
             merged = self.merge_schemas(&merged, schema);
+            Self::apply_r4_questionnaire_erratum(&mut merged);
         }
 
         merged
+    }
+
+    /// R4 que-12 says “more than one” but its expression says “> 2”.
+    /// Apply the R4B correction to the exact R4 core expression before profiles
+    /// overlay it. Leave source schemas and other constraints unchanged.
+    /// <https://hl7.org/fhir/R4B/questionnaire-definitions.html#Questionnaire.item.enableBehavior>
+    fn apply_r4_questionnaire_erratum(schema: &mut FhirSchema) {
+        if schema.url == "http://hl7.org/fhir/StructureDefinition/Questionnaire"
+            && schema.version.as_deref() == Some("4.0.1")
+            && let Some(rule) = schema
+                .elements
+                .as_mut()
+                .and_then(|m| m.get_mut("item"))
+                .and_then(|e| e.constraint.as_mut())
+                .and_then(|c| c.get_mut("que-12"))
+            && rule.expression == "enableWhen.count() > 2 implies enableBehavior.exists()"
+        {
+            rule.expression = "enableWhen.count() > 1 implies enableBehavior.exists()".into();
+        }
     }
 
     /// Merge two schemas (base + overlay)

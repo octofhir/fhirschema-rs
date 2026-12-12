@@ -2,21 +2,12 @@
 //!
 //! When a `QuestionnaireResponse` carries a `questionnaire` canonical (or a
 //! contained Questionnaire via `#id`), the response is validated against the
-//! form definition. Only the parts that the FHIR R4 specification pins down
-//! normatively are enforced here as errors:
-//!
-//! - Answer `value[x]` type must match the Questionnaire `item.type`
-//!   (<https://hl7.org/fhir/R4/questionnaire.html#item.type>).
-//! - `group` / `display` items must not carry an `answer`.
-//! - `repeats = false` (default) => a question may carry at most one answer.
-//! - Attachment answers respect the item’s `mimeType` and `maxSize` extensions.
-//! - For `choice` / `open-choice` with an inline `answerOption`, a coded answer
-//!   must match one of the offered options (open-choice also allows free text).
-//!
-//! Checks that the specification leaves to the validator implementation
-//! (unknown `linkId`, required-but-missing, answered-while-disabled) are handled
-//! by [`QrStrictness`] so they can be enabled once cross-checked against a
-//! reference validator, without shipping false rejections by default.
+//! form definition. Checks cover nested group and answer scopes, answer types,
+//! local options, extension-defined limits and attachment metadata.
+//! Required, unknown and disabled items are controlled by [`QrStrictness`].
+
+mod limits;
+mod options;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -62,99 +53,21 @@ impl QrStrictness {
     }
 }
 
-/// A Questionnaire item flattened for lookup by `linkId`.
 struct QItem<'a> {
+    form: &'a JsonValue,
     obj: &'a serde_json::Map<String, JsonValue>,
     item_type: &'a str,
 }
 
-/// Index every Questionnaire item by `linkId` (recursively through nested
-/// `item` arrays).
-fn index_items<'a>(items: &'a JsonValue, out: &mut HashMap<&'a str, QItem<'a>>) {
-    let Some(arr) = items.as_array() else {
-        return;
-    };
-    for item in arr {
-        let Some(obj) = item.as_object() else {
-            continue;
-        };
-        if let Some(link_id) = obj.get("linkId").and_then(|v| v.as_str()) {
-            let item_type = obj.get("type").and_then(|v| v.as_str()).unwrap_or("");
-            out.insert(link_id, QItem { obj, item_type });
-        }
-        if let Some(children) = obj.get("item") {
-            index_items(children, out);
-        }
-    }
+fn extensions(obj: &serde_json::Map<String, JsonValue>) -> impl Iterator<Item = &JsonValue> {
+    obj.get("extension")
+        .and_then(JsonValue::as_array)
+        .into_iter()
+        .flatten()
 }
 
-/// The `value[x]` answer keys allowed for a given Questionnaire `item.type`.
-///
-/// `None` means "no answer allowed" (group / display). For `choice` /
-/// `open-choice`, the permitted set is derived from the item's `answerOption`
-/// value types when present, otherwise a permissive set is used so we never
-/// reject a legitimately-typed coded answer.
-fn allowed_answer_keys(qitem: &QItem<'_>) -> Option<Vec<&'static str>> {
-    match qitem.item_type {
-        "boolean" => Some(vec!["valueBoolean"]),
-        "decimal" => Some(vec!["valueDecimal"]),
-        "integer" => Some(vec!["valueInteger"]),
-        "date" => Some(vec!["valueDate"]),
-        "dateTime" => Some(vec!["valueDateTime"]),
-        "time" => Some(vec!["valueTime"]),
-        "string" | "text" => Some(vec!["valueString"]),
-        "url" => Some(vec!["valueUri"]),
-        "attachment" => Some(vec!["valueAttachment"]),
-        "quantity" => Some(vec!["valueQuantity"]),
-        "reference" => Some(vec!["valueReference"]),
-        "choice" | "open-choice" => {
-            // choice answers may be Coding/integer/date/time/string depending on
-            // the answerOption value types. Derive from answerOption; fall back
-            // to the full set the spec permits. open-choice always allows a
-            // free-text valueString.
-            let mut keys: Vec<&'static str> = Vec::new();
-            let add = |k: &'static str, keys: &mut Vec<&'static str>| {
-                if !keys.contains(&k) {
-                    keys.push(k);
-                }
-            };
-            if let Some(opts) = qitem.obj.get("answerOption").and_then(|v| v.as_array()) {
-                for opt in opts {
-                    if let Some(o) = opt.as_object() {
-                        for k in [
-                            "valueCoding",
-                            "valueInteger",
-                            "valueDate",
-                            "valueTime",
-                            "valueString",
-                            "valueReference",
-                        ] {
-                            if o.contains_key(k) {
-                                add(k, &mut keys);
-                            }
-                        }
-                    }
-                }
-            }
-            if keys.is_empty() {
-                for k in [
-                    "valueCoding",
-                    "valueInteger",
-                    "valueDate",
-                    "valueTime",
-                    "valueString",
-                ] {
-                    add(k, &mut keys);
-                }
-            }
-            if qitem.item_type == "open-choice" {
-                add("valueString", &mut keys);
-            }
-            Some(keys)
-        }
-        // Unknown/absent type: don't constrain the answer type.
-        _ => Some(vec![]),
-    }
+fn items(value: &JsonValue) -> &[JsonValue] {
+    value["item"].as_array().map_or(&[], Vec::as_slice)
 }
 
 /// The `value[x]` key present on an answer object, if any (e.g. `valueBoolean`).
@@ -198,111 +111,235 @@ pub fn validate_questionnaire_response(
     strictness: QrStrictness,
     errors: &mut Vec<ValidationError>,
 ) {
-    let mut index: HashMap<&str, QItem<'_>> = HashMap::new();
-    if let Some(items) = questionnaire.get("item") {
-        index_items(items, &mut index);
-    }
-
-    // Index every answered linkId across the whole response so `enableWhen`
-    // conditions (which reference other items' answers) can be evaluated.
-    let mut answers_by_link: HashMap<&str, Vec<&serde_json::Map<String, JsonValue>>> =
-        HashMap::new();
+    let mut answers = HashMap::new();
     if let Some(qr_items) = qr.get("item") {
-        collect_qr_answers(qr_items, &mut answers_by_link);
+        collect_qr_answers(qr_items, &mut answers);
     }
-
-    if let Some(qr_items) = qr.get("item") {
-        validate_items(
-            qr_items,
-            &index,
-            &answers_by_link,
-            strictness,
-            "QuestionnaireResponse.item",
-            errors,
-        );
+    Response {
+        form: questionnaire,
+        scopes: vec![answers],
+        draft: qr["status"] == "in-progress",
+        strictness,
+        errors,
     }
+    .validate_scope(
+        items(questionnaire),
+        items(qr),
+        "QuestionnaireResponse.item",
+    );
+}
 
-    // Questionnaire-driven required check: every required, enabled item must be
-    // answered (or, for a group, present), even when it is entirely absent from
-    // the response. Walked in tandem with the response so group scopes match.
-    if strictness.required_missing {
-        let empty = Vec::new();
-        let qr_items = qr.get("item").and_then(|v| v.as_array()).unwrap_or(&empty);
-        let q_items = questionnaire.get("item").and_then(|v| v.as_array());
-        if let Some(q_items) = q_items {
-            check_required(
-                q_items,
-                qr_items,
-                &answers_by_link,
-                "QuestionnaireResponse.item",
-                errors,
-            );
+type AnswerIndex<'a> = HashMap<&'a str, Vec<&'a serde_json::Map<String, JsonValue>>>;
+
+struct Response<'a, 'e> {
+    form: &'a JsonValue,
+    scopes: Vec<AnswerIndex<'a>>,
+    draft: bool,
+    strictness: QrStrictness,
+    errors: &'e mut Vec<ValidationError>,
+}
+
+impl QItem<'_> {
+    fn check_occurrences(
+        &self,
+        matches: &[(usize, &JsonValue)],
+        path: &str,
+        enabled: bool,
+        draft: bool,
+        strictness: QrStrictness,
+        errors: &mut Vec<ValidationError>,
+    ) -> usize {
+        let id = self.obj["linkId"].as_str().unwrap_or_default();
+        let is_group = self.item_type == "group";
+        let count = if is_group {
+            matches.len()
+        } else {
+            matches
+                .iter()
+                .filter_map(|(_, r)| r["answer"].as_array())
+                .map(Vec::len)
+                .sum()
+        };
+        let repeated = self.obj.get("repeats") == Some(&JsonValue::Bool(true));
+        let item_path = || {
+            matches
+                .first()
+                .map_or_else(|| path.to_owned(), |(i, _)| format!("{path}[{i}]"))
+        };
+        if enabled {
+            let min = limits::occurrence(self.obj, "questionnaire-minOccurs").unwrap_or(0);
+            let max = limits::occurrence(self.obj, "questionnaire-maxOccurs");
+            let missing = if is_group {
+                !matches.iter().any(|(_, group)| !items(group).is_empty())
+            } else {
+                count == 0
+            };
+            if !draft
+                && strictness.required_missing
+                && self.obj.get("required") == Some(&JsonValue::Bool(true))
+                && missing
+            {
+                errors.push(error(
+                    &item_path(),
+                    format!("required item '{id}' has no answer"),
+                ));
+            } else if !draft && count < min {
+                errors.push(error(
+                    &item_path(),
+                    format!("Item '{id}' needs at least {min} occurrences"),
+                ));
+            }
+            if !repeated && count > 1 {
+                errors.push(error(
+                    &item_path(),
+                    format!("Item '{id}' does not allow repeats"),
+                ));
+            } else if let Some(limit) = max
+                && count > limit
+            {
+                errors.push(error(
+                    &item_path(),
+                    format!("Item '{id}' allows at most {limit} occurrences"),
+                ));
+            }
+        } else if strictness.disabled_answered && count > 0 {
+            errors.push(error(
+                &item_path(),
+                format!("Item '{id}' is answered but disabled by enableWhen"),
+            ));
         }
+
+        count
     }
 }
 
-/// Walk the Questionnaire and the response together, reporting required, enabled
-/// items that have no answer (questions) or are absent (groups).
-fn check_required(
-    q_items: &[JsonValue],
-    qr_scope: &[JsonValue],
-    qr_answers: &HashMap<&str, Vec<&serde_json::Map<String, JsonValue>>>,
-    path: &str,
-    errors: &mut Vec<ValidationError>,
-) {
-    for q in q_items {
-        let Some(qobj) = q.as_object() else {
-            continue;
-        };
-        let link_id = qobj.get("linkId").and_then(|v| v.as_str()).unwrap_or("");
-        let qtype = qobj.get("type").and_then(|v| v.as_str()).unwrap_or("");
-        if !item_enabled(qobj, qr_answers) {
-            continue;
-        }
-
-        // Response items in this scope that answer this Questionnaire item.
-        let matches: Vec<&serde_json::Map<String, JsonValue>> = qr_scope
-            .iter()
-            .filter_map(|v| v.as_object())
-            .filter(|o| o.get("linkId").and_then(|v| v.as_str()) == Some(link_id))
-            .collect();
-
-        let required = qobj.get("required").and_then(|v| v.as_bool()) == Some(true);
-        if required {
-            let satisfied = match qtype {
-                "group" | "display" => matches.iter().any(|m| {
-                    m.get("item")
-                        .and_then(|v| v.as_array())
-                        .is_some_and(|a| !a.is_empty())
-                }),
-                _ => matches.iter().any(|m| {
-                    m.get("answer")
-                        .and_then(|v| v.as_array())
-                        .is_some_and(|a| !a.is_empty())
-                }),
-            };
-            if !satisfied {
-                errors.push(error(
-                    &format!("{path}[{link_id}]"),
-                    format!("required item '{link_id}' has no answer"),
-                ));
+impl<'a> Response<'a, '_> {
+    /// Match siblings only. Every group repetition and each individual answer
+    /// owns its own child scope. An absent optional parent has no child scope.
+    fn validate_scope(
+        &mut self,
+        questions: &'a [JsonValue],
+        responses: &'a [JsonValue],
+        path: &str,
+    ) {
+        let mut by_id = HashMap::<&str, Vec<(usize, &JsonValue)>>::new();
+        for (i, response) in responses.iter().enumerate() {
+            if let Some(id) = response["linkId"].as_str() {
+                by_id.entry(id).or_default().push((i, response));
             }
         }
-
-        // Recurse into child questions using the first matching response group.
-        if let Some(children) = qobj.get("item").and_then(|v| v.as_array()) {
-            let empty = Vec::new();
-            let child_scope = matches
-                .iter()
-                .find_map(|m| m.get("item").and_then(|v| v.as_array()))
-                .unwrap_or(&empty);
-            check_required(
-                children,
-                child_scope,
-                qr_answers,
-                &format!("{path}[{link_id}].item"),
-                errors,
+        // A sibling in this repetition shadows answers in other repetitions,
+        // even when the sibling has no answer here.
+        let mut local_answers = AnswerIndex::new();
+        if questions
+            .iter()
+            .any(|q| q.get("enableWhen").is_some() || !items(q).is_empty())
+        {
+            for id in questions.iter().filter_map(|q| q["linkId"].as_str()) {
+                let answers = by_id
+                    .get(id)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|(_, r)| r["answer"].as_array())
+                    .flatten()
+                    .filter_map(JsonValue::as_object)
+                    .collect();
+                local_answers.insert(id, answers);
+            }
+        }
+        self.scopes.push(local_answers);
+        for question in questions {
+            let (Some(obj), Some(id)) = (question.as_object(), question["linkId"].as_str()) else {
+                continue;
+            };
+            let q = QItem {
+                form: self.form,
+                obj,
+                item_type: question["type"].as_str().unwrap_or(""),
+            };
+            let matches = by_id.remove(id).unwrap_or_default();
+            let enabled = item_enabled(obj, &self.scopes);
+            let count = q.check_occurrences(
+                &matches,
+                path,
+                enabled,
+                self.draft,
+                self.strictness,
+                self.errors,
             );
+            if matches.is_empty() {
+                continue;
+            }
+            let is_group = q.item_type == "group";
+            let limits = limits::Limits::new(&q);
+            for (i, response) in matches {
+                let current = format!("{path}[{i}]");
+                let answers = response["answer"].as_array().map_or(&[][..], Vec::as_slice);
+                if matches!(q.item_type, "group" | "display" | "question") {
+                    if !answers.is_empty() {
+                        self.errors.push(error(
+                            &current,
+                            format!(
+                                "Item '{id}' of type '{}' must not have an answer",
+                                q.item_type
+                            ),
+                        ));
+                    }
+                } else {
+                    for (n, answer) in answers.iter().enumerate() {
+                        let answer_path = format!("{current}.answer[{n}]");
+                        if let Some(key) = answer.as_object().and_then(answer_value_key)
+                            && options::validate(
+                                &q,
+                                key,
+                                &answer[key],
+                                count > 1,
+                                &answer_path,
+                                self.errors,
+                            )
+                        {
+                            if key == "valueAttachment" {
+                                check_attachment_limits(
+                                    &q,
+                                    &answer[key],
+                                    &answer_path,
+                                    self.errors,
+                                );
+                            }
+                            limits.check(&q, key, &answer[key], &answer_path, self.errors);
+                        }
+                        if enabled && (!items(question).is_empty() || !items(answer).is_empty()) {
+                            self.validate_scope(
+                                items(question),
+                                items(answer),
+                                &format!("{answer_path}.item"),
+                            );
+                        }
+                    }
+                }
+                if enabled && (is_group || !items(response).is_empty()) {
+                    self.validate_scope(
+                        items(question),
+                        items(response),
+                        &format!("{current}.item"),
+                    );
+                }
+            }
+        }
+        self.scopes.pop();
+        if self.strictness.unknown_link_id && !by_id.is_empty() {
+            // Keep diagnostics in input order, independent of the hash seed.
+            for (i, response) in responses.iter().enumerate() {
+                if let Some(id) = response["linkId"].as_str()
+                    && !id.is_empty()
+                    && by_id.contains_key(id)
+                {
+                    self.errors.push(error(
+                        &format!("{path}[{i}]"),
+                        format!("linkId '{id}' has no matching item in this Questionnaire scope"),
+                    ));
+                }
+            }
         }
     }
 }
@@ -345,10 +382,7 @@ fn collect_qr_answers<'a>(
 /// Whether a Questionnaire item is enabled, per its `enableWhen` conditions and
 /// `enableBehavior` (`all` / `any`). An item with no `enableWhen` is always
 /// enabled.
-fn item_enabled(
-    qobj: &serde_json::Map<String, JsonValue>,
-    answers: &HashMap<&str, Vec<&serde_json::Map<String, JsonValue>>>,
-) -> bool {
+fn item_enabled(qobj: &serde_json::Map<String, JsonValue>, scopes: &[AnswerIndex<'_>]) -> bool {
     let Some(conds) = qobj.get("enableWhen").and_then(|v| v.as_array()) else {
         return true;
     };
@@ -361,7 +395,7 @@ fn item_enabled(
     let mut results = conds
         .iter()
         .filter_map(|c| c.as_object())
-        .map(|c| eval_enable_when(c, answers));
+        .map(|c| eval_enable_when(c, scopes));
     if any {
         results.any(|r| r)
     } else {
@@ -370,13 +404,10 @@ fn item_enabled(
 }
 
 /// Evaluate a single `enableWhen` condition against the collected answers.
-fn eval_enable_when(
-    cond: &serde_json::Map<String, JsonValue>,
-    answers: &HashMap<&str, Vec<&serde_json::Map<String, JsonValue>>>,
-) -> bool {
+fn eval_enable_when(cond: &serde_json::Map<String, JsonValue>, scopes: &[AnswerIndex<'_>]) -> bool {
     let question = cond.get("question").and_then(|v| v.as_str()).unwrap_or("");
     let operator = cond.get("operator").and_then(|v| v.as_str()).unwrap_or("");
-    let answered = answers.get(question);
+    let answered = scopes.iter().rev().find_map(|scope| scope.get(question));
 
     if operator == "exists" {
         let want = cond
@@ -418,8 +449,7 @@ fn eval_enable_when(
 /// compare structurally.
 fn value_equal(a: &JsonValue, b: &JsonValue, is_coding: bool) -> bool {
     if is_coding {
-        let field = |v: &JsonValue, f: &str| v.get(f).and_then(|x| x.as_str()).map(str::to_string);
-        field(a, "code") == field(b, "code") && field(a, "system") == field(b, "system")
+        options::same_code(a, b)
     } else {
         a == b
     }
@@ -436,147 +466,6 @@ fn numeric_compare(a: &JsonValue, b: &JsonValue, op: &str) -> bool {
         ">=" => x >= y,
         "<=" => x <= y,
         _ => false,
-    }
-}
-
-/// Validate an array of QuestionnaireResponse items against the indexed
-/// Questionnaire items.
-fn validate_items(
-    qr_items: &JsonValue,
-    index: &HashMap<&str, QItem<'_>>,
-    qr_answers: &HashMap<&str, Vec<&serde_json::Map<String, JsonValue>>>,
-    strictness: QrStrictness,
-    path: &str,
-    errors: &mut Vec<ValidationError>,
-) {
-    let Some(arr) = qr_items.as_array() else {
-        return;
-    };
-    for (i, item) in arr.iter().enumerate() {
-        let Some(obj) = item.as_object() else {
-            continue;
-        };
-        let item_path = format!("{path}[{i}]");
-        let link_id = obj.get("linkId").and_then(|v| v.as_str()).unwrap_or("");
-
-        let Some(qitem) = index.get(link_id) else {
-            if strictness.unknown_link_id && !link_id.is_empty() {
-                errors.push(error(
-                    &item_path,
-                    format!("linkId '{link_id}' has no matching item in the Questionnaire"),
-                ));
-            }
-            continue;
-        };
-
-        let answers = obj.get("answer").and_then(|v| v.as_array());
-        let allowed = allowed_answer_keys(qitem);
-        let enabled = item_enabled(qitem.obj, qr_answers);
-
-        // A disabled item should not be answered.
-        if strictness.disabled_answered && !enabled && answers.is_some_and(|a| !a.is_empty()) {
-            errors.push(error(
-                &item_path,
-                format!("item '{link_id}' is answered but disabled by enableWhen"),
-            ));
-        }
-
-        match allowed {
-            None => {
-                // group / display: no answer permitted.
-                if answers.is_some_and(|a| !a.is_empty()) {
-                    errors.push(error(
-                        &item_path,
-                        format!(
-                            "item '{link_id}' of type '{}' must not have an answer",
-                            qitem.item_type
-                        ),
-                    ));
-                }
-            }
-            Some(allowed_keys) => {
-                if let Some(answers) = answers {
-                    // repeats defaults to false: at most one answer.
-                    let repeats = qitem
-                        .obj
-                        .get("repeats")
-                        .and_then(|v| v.as_bool())
-                        .unwrap_or(false);
-                    if !repeats && answers.len() > 1 {
-                        errors.push(error(
-                            &item_path,
-                            format!(
-                                "item '{link_id}' does not allow repeats but has {} answers",
-                                answers.len()
-                            ),
-                        ));
-                    }
-
-                    for (ai, answer) in answers.iter().enumerate() {
-                        let Some(aobj) = answer.as_object() else {
-                            continue;
-                        };
-                        let answer_path = format!("{item_path}.answer[{ai}]");
-                        if let Some(key) = answer_value_key(aobj) {
-                            if !allowed_keys.is_empty() && !allowed_keys.contains(&key) {
-                                errors.push(error(
-                                    &answer_path,
-                                    format!(
-                                        "answer type '{key}' is invalid for item '{link_id}' of type '{}' (expected {})",
-                                        qitem.item_type,
-                                        allowed_keys.join(" or ")
-                                    ),
-                                ));
-                            } else {
-                                if key == "valueAttachment" && qitem.item_type == "attachment" {
-                                    check_attachment_limits(
-                                        qitem,
-                                        &aobj[key],
-                                        &answer_path,
-                                        errors,
-                                    );
-                                }
-                                check_answer_option(
-                                    qitem,
-                                    aobj,
-                                    key,
-                                    link_id,
-                                    &answer_path,
-                                    errors,
-                                );
-                            }
-                        }
-
-                        // Answers may carry nested items.
-                        if let Some(nested) = aobj.get("item") {
-                            validate_items(
-                                nested,
-                                index,
-                                qr_answers,
-                                strictness,
-                                &format!("{answer_path}.item"),
-                                errors,
-                            );
-                        }
-                    }
-                }
-                // Required-but-missing is reported by the Questionnaire-driven
-                // `check_required` pass, which also covers items absent from the
-                // response entirely.
-            }
-        }
-
-        // Recurse into nested response items (groups).
-        if let Some(nested) = obj.get("item") {
-            validate_items(
-                nested,
-                index,
-                qr_answers,
-                strictness,
-                &format!("{item_path}.item"),
-                errors,
-            );
-        }
     }
 }
 
@@ -622,49 +511,5 @@ fn check_attachment_limits(
             path,
             format!("Attachment exceeds the Questionnaire limit of {max} bytes"),
         ));
-    }
-}
-
-/// For choice / open-choice items with an inline `answerOption`, verify a coded
-/// answer matches one of the offered options. Non-matching coded answers are
-/// rejected; open-choice free-text (`valueString`) is always allowed.
-fn check_answer_option(
-    qitem: &QItem<'_>,
-    answer: &serde_json::Map<String, JsonValue>,
-    key: &str,
-    link_id: &str,
-    path: &str,
-    errors: &mut Vec<ValidationError>,
-) {
-    let Some(opts) = qitem.obj.get("answerOption").and_then(|v| v.as_array()) else {
-        return;
-    };
-    // open-choice free-text string is always acceptable.
-    if qitem.item_type == "open-choice" && key == "valueString" {
-        return;
-    }
-    let answer_val = &answer[key];
-    let matches = opts.iter().any(|opt| {
-        opt.as_object()
-            .and_then(|o| o.get(key))
-            .is_some_and(|opt_val| answer_option_equal(key, opt_val, answer_val))
-    });
-    if !matches {
-        errors.push(error(
-            path,
-            format!("answer for item '{link_id}' is not one of the allowed answerOption values"),
-        ));
-    }
-}
-
-/// Compare an answer value against an answerOption value. Codings match on
-/// `system` + `code`; other types match on structural equality.
-fn answer_option_equal(key: &str, opt_val: &JsonValue, answer_val: &JsonValue) -> bool {
-    if key == "valueCoding" {
-        let code = |v: &JsonValue| v.get("code").and_then(|c| c.as_str()).map(str::to_string);
-        let system = |v: &JsonValue| v.get("system").and_then(|c| c.as_str()).map(str::to_string);
-        code(opt_val) == code(answer_val) && system(opt_val) == system(answer_val)
-    } else {
-        opt_val == answer_val
     }
 }

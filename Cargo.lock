@@ -1893,6 +1893,7 @@ dependencies = [
  "futures-util",
  "moka",
  "octofhir-fhir-model",
+ "octofhir-ucum",
  "proptest",
  "rand 0.10.3",
  "regex",
