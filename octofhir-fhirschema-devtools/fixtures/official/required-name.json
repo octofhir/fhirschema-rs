@@ -1,0 +1,15 @@
+{
+  "resourceType": "StructureDefinition",
+  "url": "https://example.org/RequiredName",
+  "name": "RequiredName",
+  "status": "draft",
+  "kind": "resource",
+  "type": "Patient",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      { "id": "Patient.name", "path": "Patient.name", "min": 1 }
+    ]
+  }
+}

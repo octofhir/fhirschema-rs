@@ -154,7 +154,7 @@ test-embedded:
 
 # Run local octofhir validation throughput over repository fixtures.
 validation-lab:
-    cargo run -p octofhir-fhirschema-devtools --bin validation-lab -- --mode octofhir-only --octofhir-profile-mode resource-type
+    cargo run --locked --release -p octofhir-fhirschema-devtools --bin validation-lab -- --mode octofhir-only --octofhir-runner library --octofhir-profile-mode resource-type --iterations 5000
 
 # Run RH-style in-process US Core Patient benchmark with package setup outside the measured loop.
 validation-rh-us-core:
@@ -166,11 +166,11 @@ validation-us-core-java-parity:
 
 # Run a smoke subset of official FHIR validator test cases against OctoFHIR.
 official-fhir-smoke:
-    cargo run -p octofhir-fhirschema-devtools --bin official-fhir-runner -- --max-tests 25
+    cargo run --locked --release -p octofhir-fhirschema-devtools --bin official-fhir-runner -- --max-tests 25
 
 # Run all Java-comparable official FHIR validator test cases against OctoFHIR.
 official-fhir-runner:
-    cargo run -p octofhir-fhirschema-devtools --bin official-fhir-runner
+    cargo run --locked --release -p octofhir-fhirschema-devtools --bin official-fhir-runner
 
 # Run parity against the HL7 Java validator jar.
 validation-java-parity jar="":
