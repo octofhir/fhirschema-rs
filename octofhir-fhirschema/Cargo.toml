@@ -16,6 +16,8 @@ default = ["http-client"]
 http-client = ["octofhir-fhir-model/http-client"]
 
 [dependencies]
+base64 = "0.22"
+sha1 = "0.11"
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

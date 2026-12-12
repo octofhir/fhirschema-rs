@@ -471,7 +471,9 @@ impl SchemaCompiler {
 
         // Expand nested elements based on type
         match &type_info {
-            CompiledTypeInfo::BackboneElement | CompiledTypeInfo::Complex => {
+            CompiledTypeInfo::Attachment
+            | CompiledTypeInfo::BackboneElement
+            | CompiledTypeInfo::Complex => {
                 // An overlay on a Reference (`target.reference`) leaves it its other elements.
                 if let Some(type_name) = &element.type_name
                     && (Self::should_expand_named_type(type_name)
@@ -576,6 +578,10 @@ impl SchemaCompiler {
         // (`questionnaire.extension`) lives in `_questionnaire`.
         if let Some(ptype) = element.type_name.as_deref().and_then(PrimitiveType::parse) {
             return CompiledTypeInfo::Primitive(ptype);
+        }
+
+        if element.type_name.as_deref() == Some("Attachment") {
+            return CompiledTypeInfo::Attachment;
         }
 
         // Check for inline elements first (BackboneElement)

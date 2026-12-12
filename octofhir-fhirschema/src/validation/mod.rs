@@ -11,6 +11,7 @@
 //! - `SchemaCompiler` - Lazily compiles and caches schemas
 //! - `FhirValidator` - Fast validator using compiled schemas
 
+mod attachment;
 pub mod compiled;
 pub mod compiler;
 mod prepared;
@@ -118,9 +119,6 @@ static RE_UUID: LazyLock<Regex> = LazyLock::new(|| {
     )
     .unwrap()
 });
-static RE_BASE64: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(\s*[0-9a-zA-Z+/=]\s*){4,}$").unwrap());
-
 /// Calendar validity for a FHIR date/dateTime/instant date portion. Accepts
 /// partial dates (`YYYY`, `YYYY-MM`) — only `YYYY-MM-DD` triggers a day-level
 /// check (e.g. rejects `2024-02-31`, `2023-02-29`).
@@ -1230,7 +1228,9 @@ impl FhirValidator {
                     });
                 }
             }
-            CompiledTypeInfo::Complex | CompiledTypeInfo::BackboneElement => {
+            CompiledTypeInfo::Attachment
+            | CompiledTypeInfo::Complex
+            | CompiledTypeInfo::BackboneElement => {
                 // Descend into children, resolving contentReference reuse.
                 let children = if element.children.is_empty()
                     && let Some(target) =
@@ -1272,6 +1272,9 @@ impl FhirValidator {
             return;
         };
 
+        if schema.url == "http://hl7.org/fhir/StructureDefinition/Attachment" {
+            self.validate_attachment(data, errors, path);
+        }
         self.validate_single_choices(obj, &schema.elements, errors, path);
 
         // Check required elements
@@ -1585,7 +1588,12 @@ impl FhirValidator {
             // Nothing is declared about the value's shape here; whichever schema
             // does declare it validates it.
             CompiledTypeInfo::Unspecified => {}
-            CompiledTypeInfo::Complex | CompiledTypeInfo::BackboneElement => {
+            CompiledTypeInfo::Attachment
+            | CompiledTypeInfo::Complex
+            | CompiledTypeInfo::BackboneElement => {
+                if element.type_info == CompiledTypeInfo::Attachment {
+                    self.validate_attachment(value, errors, path);
+                }
                 // Recursively validate using inlined children. When the element
                 // reuses another element's definition via `contentReference`
                 // (its own children are empty), resolve the target element from
@@ -1628,7 +1636,7 @@ impl FhirValidator {
         // 1. JSON-level type check
         let type_ok = match ptype {
             Boolean => value.is_boolean(),
-            Integer | Integer64 | UnsignedInt | PositiveInt => {
+            Integer | UnsignedInt | PositiveInt => {
                 // JSON numbers; reject decimal/floats here (only allowed via is_i64/is_u64)
                 value.is_i64() || value.is_u64()
             }
@@ -1636,7 +1644,7 @@ impl FhirValidator {
             String | Uri | Url | Canonical | Code | Oid | Id | Markdown | Uuid | Xhtml => {
                 value.is_string()
             }
-            Base64Binary => value.is_string(),
+            Integer64 | Base64Binary => value.is_string(),
             Instant | Date | DateTime | Time => value.is_string(),
         };
 
@@ -1664,21 +1672,26 @@ impl FhirValidator {
         let format_err: Option<std::string::String> = match ptype {
             Boolean => None,
             Integer => {
-                let n = value.as_i64().or_else(|| value.as_u64().map(|u| u as i64));
+                let n = value.as_i64();
                 match n {
                     Some(n) if (INT32_MIN..=INT32_MAX).contains(&n) => None,
                     _ => Some(format!("integer out of 32-bit range: {}", value)),
                 }
             }
-            UnsignedInt => match value.as_i64().or_else(|| value.as_u64().map(|u| u as i64)) {
+            UnsignedInt => match value.as_i64() {
                 Some(n) if (0..=INT32_MAX).contains(&n) => None,
                 _ => Some(format!("unsignedInt out of range [0, 2^31-1]: {}", value)),
             },
-            PositiveInt => match value.as_i64().or_else(|| value.as_u64().map(|u| u as i64)) {
+            PositiveInt => match value.as_i64() {
                 Some(n) if (1..=INT32_MAX).contains(&n) => None,
                 _ => Some(format!("positiveInt out of range [1, 2^31-1]: {}", value)),
             },
-            Integer64 => None,
+            Integer64 => {
+                let s = value.as_str().unwrap_or_default();
+                let digits = s.strip_prefix(['+', '-']).unwrap_or(s);
+                (s != "0" && (digits.starts_with('0') || s.parse::<i64>().is_err()))
+                    .then(|| "Expected a signed 64-bit integer string without leading zeros".into())
+            }
             Decimal => {
                 // serde_json::Number always parses as valid number; spec regex enforces no leading
                 // zeros etc but we lean on JSON parser. Skip extra regex here.
@@ -1734,8 +1747,8 @@ impl FhirValidator {
             }
             Base64Binary => {
                 let s = value.as_str().unwrap_or("");
-                if !RE_BASE64.is_match(s) {
-                    Some(format!("base64Binary does not match FHIR regex: {:?}", s))
+                if !attachment::valid_base64(s) {
+                    Some("Invalid base64Binary encoding or padding".into())
                 } else {
                     None
                 }
@@ -1785,7 +1798,7 @@ impl FhirValidator {
                 error_type: FhirSchemaErrorCode::InvalidValue.to_string(),
                 path: self.path_to_vec(path),
                 message: Some(msg),
-                value: Some(value.clone()),
+                value: (ptype != Base64Binary).then(|| value.clone()),
                 expected: Some(JsonValue::String(ptype.as_str().to_string())),
                 got: None,
                 schema_path: None,

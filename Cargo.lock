@@ -1897,6 +1897,7 @@ version = "0.3.43"
 dependencies = [
  "async-recursion",
  "async-trait",
+ "base64 0.22.1",
  "chrono",
  "criterion",
  "futures",
@@ -1909,6 +1910,7 @@ dependencies = [
  "reqwest 0.13.5",
  "serde",
  "serde_json",
+ "sha1",
  "tempfile",
  "thiserror",
  "tokio",

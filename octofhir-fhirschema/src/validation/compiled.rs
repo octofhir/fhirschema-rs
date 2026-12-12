@@ -145,6 +145,8 @@ pub enum CompiledTypeInfo {
     Primitive(PrimitiveType),
     /// Complex type with nested children
     Complex,
+    /// FHIR Attachment with decoded byte count and SHA-1 metadata.
+    Attachment,
     /// The schema declares no type for this element.
     ///
     /// FHIRSchema profiles are differential overlays: an element that only
