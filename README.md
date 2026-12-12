@@ -16,6 +16,13 @@ This project provides:
 - **Validator**: Validates FHIR resources against FHIRSchema definitions  
 - **Schema Generator**: CLI tool for generating precompiled schemas
 
+## Check the validator
+
+Run `just official-fhir-runner` to compare JSON validation with the Java outcomes
+recorded by HL7. The [validation report](docs/OFFICIAL_VALIDATION.md) breaks down
+agreement and skipped checks by FHIR release. For a local throughput measurement,
+run `just validation-lab` and see the [benchmark method](docs/VALIDATION_LAB.md).
+
 ## Project Structure
 
 - **`octofhir-fhirschema`** - Main library crate with core functionality

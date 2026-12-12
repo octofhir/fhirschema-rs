@@ -1,7 +1,9 @@
 # Validation Lab
 
 `validation-lab` is a devtools binary for validator parity and repeatable local
-performance checks.
+performance checks. For comparison against **recorded** Java outcomes from
+the HL7 validator corpus, see the separate [official suite runner](OFFICIAL_VALIDATION.md).
+It works without a JVM and reports the raw verdict without the policy filters below.
 
 The primary correctness reference is the FHIR specification as represented by
 StructureDefinitions and FHIRPath constraints. The HL7 Java validator is the main
