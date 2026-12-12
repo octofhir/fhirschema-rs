@@ -76,7 +76,7 @@ fn pattern_at_path<'a>(element: &'a Value, path: &[&str]) -> Option<&'a Value> {
         .find_map(|slice| pattern_at_path(slice.get("schema")?, path))
 }
 
-fn build_match_for_slice(slicing: &Value, slice_schema: &Value) -> Value {
+pub(crate) fn build_match_for_slice(slicing: &Value, slice_schema: &Value) -> Value {
     let discriminator = slicing.get("discriminator");
     if discriminator.is_none() {
         // An extension slice needs no slicing definition: it is sliced by

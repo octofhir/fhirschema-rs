@@ -1,0 +1,236 @@
+//! Classify each item once for both cardinality and slice-specific content.
+use super::{
+    CompiledElement, CompiledSlice, CompiledSlicing, FhirSchemaErrorCode as Code, FhirValidator,
+    JsonValue, ValidationError, compiled::SliceClassification, compiled::SlicingRules,
+};
+use std::collections::HashMap;
+
+impl FhirValidator {
+    /// Deep partial match for pattern matching in slicing.
+    ///
+    /// Matches if all keys in pattern exist in item with matching values.
+    /// For arrays, uses "contains" semantics - every pattern element must match at least one item.
+    pub fn deep_partial_match(item: &JsonValue, pattern: &JsonValue) -> bool {
+        match pattern {
+            // Null pattern matches anything
+            JsonValue::Null => true,
+
+            // Object pattern: all keys must exist in item with matching values
+            JsonValue::Object(pattern_map) => {
+                if pattern_map.is_empty() {
+                    return true;
+                }
+
+                // An object pattern for a repeating element (`coding` in a CodeableConcept
+                // pattern): some element of the array matches it.
+                if let Some(items) = item.as_array() {
+                    return items
+                        .iter()
+                        .any(|element| Self::deep_partial_match(element, pattern));
+                }
+
+                let Some(item_map) = item.as_object() else {
+                    return false;
+                };
+
+                for (key, pattern_value) in pattern_map {
+                    match item_map.get(key) {
+                        None => return false,
+                        Some(item_value) => {
+                            if !Self::deep_partial_match(item_value, pattern_value) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+                true
+            }
+
+            // Array pattern: every pattern element must find a match
+            JsonValue::Array(pattern_array) => {
+                if pattern_array.is_empty() {
+                    return true;
+                }
+
+                let Some(item_array) = item.as_array() else {
+                    return false;
+                };
+
+                for pattern_element in pattern_array {
+                    let found = item_array.iter().any(|item_element| {
+                        Self::deep_partial_match(item_element, pattern_element)
+                    });
+                    if !found {
+                        return false;
+                    }
+                }
+                true
+            }
+
+            // Scalar values: strict equality
+            JsonValue::String(_) | JsonValue::Number(_) | JsonValue::Bool(_) => item == pattern,
+        }
+    }
+
+    /// Return the matching slice names. Slices differentiated only by a
+    /// terminology binding remain candidates when no value pattern matches.
+    pub fn classify_slice(
+        &self,
+        item: &JsonValue,
+        slices: &HashMap<String, CompiledSlice>,
+    ) -> SliceClassification {
+        let mut matched = Vec::new();
+        let uncertain = self.candidates(item, slices, &mut matched);
+        let names = || matched.iter().map(|s| s.name.clone()).collect();
+        match matched.as_slice() {
+            [] => SliceClassification::Unmatched,
+            [only] => SliceClassification::Matched(only.name.clone()),
+            _ if uncertain => SliceClassification::Indeterminate(names()),
+            _ => SliceClassification::Ambiguous(names()),
+        }
+    }
+
+    fn candidates<'a>(
+        &self,
+        item: &JsonValue,
+        slices: &'a HashMap<String, CompiledSlice>,
+        matched: &mut Vec<&'a CompiledSlice>,
+    ) -> bool {
+        matched.clear();
+        let mut specific = false;
+        for slice in slices.values() {
+            let pattern = slice
+                .match_value
+                .as_ref()
+                .filter(|p| !p.as_object().is_some_and(|o| o.is_empty()));
+            if pattern.is_some_and(|p| !Self::deep_partial_match(item, p)) {
+                continue;
+            }
+            let binding_only =
+                pattern.is_none() && slice.schema.as_ref().is_some_and(|s| s.binding.is_some());
+            if binding_only && specific {
+                continue;
+            }
+            if !binding_only && !specific {
+                specific = true;
+                matched.clear();
+            }
+            matched.push(slice);
+        }
+        if matched.len() > 1 {
+            matched.sort_unstable_by_key(|s| &s.name);
+        }
+        !specific && matched.len() > 1
+    }
+
+    /// Validate cardinality and slicing rules without revalidating item fields.
+    pub fn validate_slicing(
+        &self,
+        items: &[JsonValue],
+        slicing: &CompiledSlicing,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        self.check_slicing(items, slicing, errors, path, None)
+    }
+
+    pub(super) fn check_slicing(
+        &self,
+        items: &[JsonValue],
+        slicing: &CompiledSlicing,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+        root: Option<&HashMap<String, CompiledElement>>,
+    ) {
+        if slicing.slices.is_empty() {
+            return;
+        }
+        // Borrow names from the compiled schema and reuse one scratch buffer
+        // for the full array. Definite and possible counts share a table.
+        let mut counts = HashMap::<&str, (usize, usize)>::new();
+        let mut matched = Vec::new();
+        let mut tail = None;
+        for (index, item) in items.iter().enumerate() {
+            let uncertain = self.candidates(item, &slicing.slices, &mut matched);
+            match matched.as_slice() {
+                [] => match slicing.rules {
+                    SlicingRules::Closed => errors.push(self.structural_issue(
+                        Code::SlicingUnmatched,
+                        &format!("{path}[{index}]"),
+                        "Item does not match any defined slice (closed slicing)",
+                    )),
+                    SlicingRules::OpenAtEnd => {
+                        tail.get_or_insert(index);
+                    }
+                    SlicingRules::Open => {}
+                },
+                [slice] => {
+                    if let Some(start) = tail.take() {
+                        errors.push(self.structural_issue(
+                            Code::SlicingUnmatched,
+                            &format!("{path}[{start}]"),
+                            "Unmatched item appears before matched items (openAtEnd)",
+                        ));
+                    }
+                    counts.entry(slice.name.as_str()).or_default().0 += 1;
+                    if let (Some(root), Some(content)) = (root, slice.content.as_deref()) {
+                        let mut found = Vec::new();
+                        self.validate_element_value(
+                            item,
+                            content,
+                            &mut found,
+                            &format!("{path}[{index}]"),
+                            root,
+                        );
+                        for error in found {
+                            if !errors
+                                .iter()
+                                .any(|e| e.path == error.path && e.message == error.message)
+                            {
+                                errors.push(error);
+                            }
+                        }
+                    }
+                }
+                many if uncertain => {
+                    for candidate in many {
+                        counts.entry(candidate.name.as_str()).or_default().1 += 1;
+                    }
+                }
+                many => {
+                    let names = many
+                        .iter()
+                        .map(|s| s.name.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    errors.push(self.structural_issue(
+                        Code::SlicingAmbiguous,
+                        &format!("{path}[{index}]"),
+                        format!("Item matches multiple slices: {names}"),
+                    ));
+                }
+            }
+        }
+        for (name, slice) in &slicing.slices {
+            let (count, possible) = counts.get(name.as_str()).copied().unwrap_or_default();
+            if let Some(min) = slice.min
+                && count + possible < min.max(0) as usize
+            {
+                errors.push(self.structural_issue(
+                    Code::SliceCardinality,
+                    path,
+                    format!("Slice '{name}' requires minimum {min} items, found {count}"),
+                ));
+            }
+            if let Some(max) = slice.max
+                && count > max.max(0) as usize
+            {
+                errors.push(self.structural_issue(
+                    Code::SliceCardinality,
+                    path,
+                    format!("Slice '{name}' allows maximum {max} items, found {count}"),
+                ));
+            }
+        }
+    }
+}

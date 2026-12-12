@@ -407,8 +407,11 @@ impl SchemaCompiler {
         // Overlay slicing: a profile slicing an element its base declares
         // (e.g. `content.extension:sqlText`) must keep its slices, else they
         // are never validated.
-        if overlay.slicing.is_some() {
-            result.slicing = overlay.slicing.clone();
+        if let Some(slicing) = &overlay.slicing {
+            result.slicing = Some(match result.slicing.take() {
+                Some(inherited) => self.merge_slicing(inherited, slicing),
+                None => slicing.clone(),
+            });
         }
         if overlay.url.is_some() {
             result.url = overlay.url.clone();
@@ -468,6 +471,65 @@ impl SchemaCompiler {
         }
 
         result
+    }
+
+    /// A differential can add or narrow a slice without repeating the
+    /// discriminator and rules that were defined in a base profile.
+    fn merge_slicing(
+        &self,
+        mut base: FhirSchemaSlicing,
+        overlay: &FhirSchemaSlicing,
+    ) -> FhirSchemaSlicing {
+        if overlay
+            .discriminator
+            .as_ref()
+            .is_some_and(|d| !d.is_empty())
+        {
+            base.discriminator.clone_from(&overlay.discriminator);
+        }
+        if overlay.rules.is_some() {
+            base.rules.clone_from(&overlay.rules);
+        }
+        base.ordered = overlay.ordered.or(base.ordered);
+        let Some(updates) = &overlay.slices else {
+            return base;
+        };
+        let slices = base.slices.get_or_insert_with(HashMap::new);
+        for (name, update) in updates {
+            let mut slice = update.clone();
+            if let Some(previous) = slices.remove(name) {
+                slice.min = slice.min.or(previous.min);
+                slice.max = slice.max.or(previous.max);
+                slice.schema = match (previous.schema, slice.schema) {
+                    (Some(old), Some(new)) => Some(self.merge_elements(&old, &new)),
+                    (old, new) => new.or(old),
+                };
+                if slice
+                    .match_value
+                    .as_ref()
+                    .is_none_or(|v| v.as_object().is_some_and(|o| o.is_empty()))
+                {
+                    slice.match_value = previous.match_value;
+                }
+            }
+            // Conversion saw only the differential. Rebuild an empty matcher
+            // with the inherited discriminator before compiling it.
+            if let Some(discriminator) = &base.discriminator
+                && slice
+                    .match_value
+                    .as_ref()
+                    .is_none_or(|v| v.as_object().is_some_and(|o| o.is_empty()))
+                && let Some(schema) = &slice.schema
+                && let Ok(value) = serde_json::to_value(schema)
+            {
+                slice.match_value = Some(crate::stack_processor::build_match_for_slice(
+                    &serde_json::json!({"discriminator":discriminator}),
+                    &value,
+                ));
+            }
+            slices.insert(name.clone(), slice);
+        }
+        base
     }
 
     /// Recursively expand element types inline
