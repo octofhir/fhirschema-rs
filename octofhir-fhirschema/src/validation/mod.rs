@@ -1676,6 +1676,15 @@ impl FhirValidator {
             }
             CompiledTypeInfo::Resource => {
                 self.validate_resource_shape(value, errors, path, element.name == "contained");
+                // A profile discriminator has already checked the same instance.
+                if let Some(types) = &element.resource_types
+                    && types.discriminator != Some(DiscriminatorType::Profile)
+                    && value.get("resourceType").is_some_and(JsonValue::is_string)
+                    && !self.matches_resource_type(value, types, true, None)
+                {
+                    errors.push(self.structural_issue(FhirSchemaErrorCode::InvalidValue,path,
+                        "Embedded resource does not match the permitted types or structural profiles"));
+                }
             }
             CompiledTypeInfo::Extension => {
                 // Extensions have their own structure

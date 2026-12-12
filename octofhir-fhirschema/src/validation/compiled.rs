@@ -80,6 +80,8 @@ pub struct CompiledElement {
     pub unresolved_content_profile: Option<Arc<str>>,
     /// Binding info for coded elements
     pub binding: Option<CompiledBinding>,
+    /// Constraints for an embedded resource, including type alternatives.
+    pub resource_types: Option<Box<CompiledResourceTypes>>,
     /// Reference target types (for Reference elements)
     pub reference_targets: Option<Vec<String>>,
     /// Element-level FHIRPath constraints
@@ -99,6 +101,29 @@ pub struct CompiledElement {
     pub must_support: bool,
     /// Is modifier flag
     pub is_modifier: bool,
+}
+
+/// Embedded type alternatives, shared by slice classification and structural validation.
+#[derive(Debug, Clone)]
+pub struct CompiledResourceTypes {
+    pub discriminator: Option<DiscriminatorType>,
+    pub alternatives: Vec<CompiledResourceType>,
+}
+
+#[derive(Debug, Clone)]
+pub struct CompiledResourceType {
+    pub code: String,
+    /// None permits any resource of this type. An empty list means the
+    /// requested profiles could not be compiled.
+    pub profiles: Option<Vec<CompiledResourceProfile>>,
+}
+
+#[derive(Debug, Clone)]
+pub struct CompiledResourceProfile {
+    pub kind: String,
+    pub schema: SharedCompiledSchema,
+    /// Direct references with a targetProfile declared by this profile.
+    pub targets: HashMap<String, Vec<(String, SharedCompiledSchema)>>,
 }
 
 /// Inclusive ElementDefinition value bounds, separate from cardinalities.
@@ -140,6 +165,7 @@ impl Default for CompiledElement {
             element_reference: None,
             unresolved_content_profile: None,
             binding: None,
+            resource_types: None,
             reference_targets: None,
             constraints: Vec::new(),
             pattern: None,

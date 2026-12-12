@@ -134,49 +134,11 @@ impl FhirValidator {
         errors: &mut Vec<ValidationError>,
         path: &str,
     ) {
-        let mut urls = HashSet::with_capacity(entries.len());
-        let mut versions = HashSet::new();
-        for entry in entries {
-            if let Some(url) = entry["fullUrl"].as_str()
-                && entry["resource"].is_object()
-            {
-                urls.insert(url);
-                if let Some(version) = entry["resource"]["meta"]["versionId"].as_str() {
-                    versions.insert((url, version));
-                }
-            }
-        }
-        let base = first["fullUrl"]
-            .as_str()
-            .and_then(rest_parts)
-            .filter(|(_, kind, _)| *kind == "Composition")
-            .map(|(base, _, _)| base);
+        let index = EntryIndex::new(entries);
         let mut check = |reference: &str, location: &str| {
-            // Local fragments are scoped to the Composition, not Bundle entries.
-            if reference.starts_with('#') {
-                return;
-            }
-            let target = reference.split('#').next().unwrap_or_default();
-            let (url, version) = match target.rsplit_once("/_history/") {
-                Some((url, version)) => (url, Some(version)),
-                None => (target, None),
-            };
-            let resolved;
-            let key = if !absolute(url)
-                && let Some(base) = base
-            {
-                resolved = format!("{base}/{url}");
-                &resolved
-            } else {
-                url
-            };
-            let found = match version {
-                Some(version) => versions.contains(&(key, version)),
-                None => urls.contains(key),
-            };
-            if !found {
-                errors.push(self.structural_issue(Code::InvalidValue,location,
-                    "Composition target is missing from this document at the specified URL or version"));
+            if !reference.starts_with('#') && index.find(first, reference).is_none() {
+                errors.push(self.structural_issue(Code::InvalidValue, location,
+                    "Composition target is missing or ambiguous in this document at the specified URL or version"));
             }
         };
         let composition = &first["resource"];
@@ -221,5 +183,68 @@ fn targets(node: &Value, path: &str, check: &mut impl FnMut(&str, &str)) {
         }
     } else if let Some(reference) = node["reference"].as_str() {
         check(reference, &format!("{path}.reference"));
+    }
+}
+
+/// Only materialize the index when a rule actually follows an entry reference.
+/// A duplicate key stays ambiguous. Never guess by resource id alone.
+pub(super) struct EntryIndex<'a> {
+    entries: &'a [Value],
+    by_url: std::cell::OnceCell<Entries<'a>>,
+}
+
+type Entries<'a> = std::collections::HashMap<(&'a str, Option<&'a str>), Option<&'a Value>>;
+
+impl<'a> EntryIndex<'a> {
+    pub(super) fn new(entries: &'a [Value]) -> Self {
+        Self {
+            entries,
+            by_url: std::cell::OnceCell::new(),
+        }
+    }
+
+    pub(super) fn find(&self, source: &Value, reference: &str) -> Option<&'a Value> {
+        let target = reference
+            .split('#')
+            .next()
+            .filter(|target| !target.is_empty())?;
+        let (url, version) = target
+            .rsplit_once("/_history/")
+            .map_or((target, None), |(url, v)| (url, Some(v)));
+        let resolved;
+        let key = if !absolute(url) {
+            let (base, kind, _) = rest_parts(source["fullUrl"].as_str()?)?;
+            if source["resource"]["resourceType"] != kind {
+                return None;
+            }
+            resolved = format!("{base}/{url}");
+            &resolved
+        } else {
+            url
+        };
+        let index = self.by_url.get_or_init(|| {
+            let mut by_url = Entries::with_capacity(self.entries.len());
+            for entry in self.entries {
+                let Some(url) = entry["fullUrl"].as_str() else {
+                    continue;
+                };
+                let resource = &entry["resource"];
+                if !resource.is_object() {
+                    continue;
+                }
+                let mut add = |version| {
+                    by_url
+                        .entry((url, version))
+                        .and_modify(|old| *old = None)
+                        .or_insert(Some(resource));
+                };
+                add(None);
+                if let Some(version) = resource["meta"]["versionId"].as_str() {
+                    add(Some(version));
+                }
+            }
+            by_url
+        });
+        index.get(&(key, version)).copied().flatten()
     }
 }

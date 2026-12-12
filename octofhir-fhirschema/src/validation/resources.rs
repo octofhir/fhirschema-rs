@@ -2,6 +2,7 @@
 //! argument owns its own contained resources. Only DomainResource.contained
 //! imposes the extra restrictions on nesting and local identifiers.
 
+use super::bundle::EntryIndex;
 use super::{
     CompiledElement, CompiledSchema, CompiledTypeInfo, FhirSchemaErrorCode as Code, FhirValidator,
     JsonValue, SharedCompiledSchema, ValidationError,
@@ -154,5 +155,102 @@ impl FhirValidator {
                 None
             }
         }
+    }
+}
+
+impl FhirValidator {
+    pub(super) fn matches_resource_type(
+        &self,
+        resource: &JsonValue,
+        types: &super::CompiledResourceTypes,
+        check_profiles: bool,
+        origin: Option<(&EntryIndex<'_>, &JsonValue)>,
+    ) -> bool {
+        let Some(kind) = resource["resourceType"].as_str() else {
+            return false;
+        };
+        types.alternatives.iter().any(|candidate| {
+            if candidate.code != "Resource" && candidate.code != kind {
+                return false;
+            }
+            if !check_profiles {
+                return true;
+            }
+            candidate.profiles.as_ref().is_none_or(|profiles| {
+                profiles.iter().any(|profile| {
+                    if !super::base_type_covers(&profile.kind, kind) {
+                        return false;
+                    }
+                    let mut errors = Vec::new();
+                    self.validate_resource(resource, &profile.schema, &mut errors, kind);
+                    if !errors.is_empty() {
+                        return false;
+                    }
+                    let Some((index, entry)) = origin else {
+                        return true;
+                    };
+                    profile.targets.iter().all(|(key, targets)| {
+                        let conforms = |value: &JsonValue| {
+                            let Some(referenced) = value["reference"]
+                                .as_str()
+                                .and_then(|r| index.find(entry, r))
+                            else {
+                                // Existence is a separate rule. A missing external
+                                // target cannot disprove structural conformance.
+                                return true;
+                            };
+                            let Some(target_kind) = referenced["resourceType"].as_str() else {
+                                return false;
+                            };
+                            targets.iter().any(|(expected, schema)| {
+                                if !super::base_type_covers(expected, target_kind) {
+                                    return false;
+                                }
+                                let mut issues = Vec::new();
+                                self.validate_resource(
+                                    referenced,
+                                    schema,
+                                    &mut issues,
+                                    target_kind,
+                                );
+                                issues.is_empty()
+                            })
+                        };
+                        let value = &resource[key];
+                        match value.as_array() {
+                            Some(items) => items.iter().all(conforms),
+                            None => conforms(value),
+                        }
+                    })
+                })
+            })
+        })
+    }
+
+    pub(super) fn matches_resource_slice(
+        &self,
+        item: &JsonValue,
+        content: &CompiledElement,
+        index: &EntryIndex<'_>,
+    ) -> bool {
+        let matches = |value: &JsonValue, field: &CompiledElement| {
+            let Some(types) = &field.resource_types else {
+                return true;
+            };
+            let Some(discriminator) = types.discriminator else {
+                return true;
+            };
+            self.matches_resource_type(
+                value,
+                types,
+                discriminator == super::DiscriminatorType::Profile,
+                Some((index, item)),
+            )
+        };
+        matches(item, content)
+            && content
+                .children
+                .get("resource")
+                .is_none_or(|f| matches(&item["resource"], f))
     }
 }

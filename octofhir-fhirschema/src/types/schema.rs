@@ -98,6 +98,9 @@ pub struct FhirSchemaElement {
     /// FHIR type of this element
     #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
     pub type_name: Option<String>,
+    /// Allowed embedded resource types with alternative profiles for each.
+    #[serde(rename = "resourceTypes", skip_serializing_if = "Option::is_none")]
+    pub resource_types: Option<Box<[super::StructureDefinitionType]>>,
     /// Default type for choice elements
     #[serde(rename = "defaultType", skip_serializing_if = "Option::is_none")]
     pub default_type: Option<String>,

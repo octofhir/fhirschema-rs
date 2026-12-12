@@ -1,7 +1,20 @@
 use crate::types::{StructureDefinitionElement, StructureDefinitionType};
 use std::collections::HashSet;
 
+/// Resource slots retain the same JSON key even when a profile restricts
+/// them to several types. Only the embedded resourceType changes.
+pub(crate) fn resource_slot(path: &str) -> bool {
+    matches!(
+        path,
+        "Bundle.entry.resource" | "Bundle.entry.response.outcome"
+    ) || path.ends_with(".contained")
+        || (path.starts_with("Parameters.parameter.") && path.ends_with(".resource"))
+}
+
 pub fn is_choice_element(element: &StructureDefinitionElement) -> bool {
+    if resource_slot(&element.path) {
+        return false;
+    }
     // Check if path ends with [x]
     if element.path.ends_with("[x]") {
         return true;

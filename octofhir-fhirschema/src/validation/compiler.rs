@@ -20,6 +20,7 @@ use super::compiled::{
 };
 
 mod content;
+mod resource_types;
 
 /// Error during schema compilation
 #[derive(Debug, Clone)]
@@ -450,6 +451,9 @@ impl SchemaCompiler {
 
         // Overlay type narrowing (similar idea: profile may declare an explicit
         // type on what was a generic Element).
+        if overlay.resource_types.is_some() {
+            result.resource_types.clone_from(&overlay.resource_types);
+        }
         if overlay.type_name.is_some() {
             result.type_name = overlay.type_name.clone();
         }
@@ -669,6 +673,13 @@ impl SchemaCompiler {
             element_reference: element.element_reference.clone(),
             unresolved_content_profile: element.content_reference_profile.as_deref().map(Arc::from),
             binding,
+            resource_types: if let Some(types) = &element.resource_types {
+                Some(Box::new(
+                    self.compile_resource_types(types, visiting, depth).await,
+                ))
+            } else {
+                None
+            },
             reference_targets: element.refers.clone(),
             constraints,
             pattern: element.pattern.as_ref().map(|p| p.value.clone()),
@@ -803,7 +814,23 @@ impl SchemaCompiler {
             merged.slicing = None;
             merged.array = Some(false);
             let content = Box::pin(self.expand_element(name, &merged, visiting, depth + 1)).await;
-            if let (Ok(content), Some(target)) = (content, compiled.slices.get_mut(name)) {
+            if let (Ok(mut content), Some(target)) = (content, compiled.slices.get_mut(name)) {
+                for d in &compiled.discriminators {
+                    if !matches!(
+                        d.discriminator_type,
+                        DiscriminatorType::Type | DiscriminatorType::Profile
+                    ) {
+                        continue;
+                    }
+                    let field = match d.path.as_str() {
+                        "$this" => Some(&mut content),
+                        "resource" => content.children.get_mut("resource"),
+                        _ => None,
+                    };
+                    if let Some(types) = field.and_then(|f| f.resource_types.as_mut()) {
+                        types.discriminator = Some(d.discriminator_type);
+                    }
+                }
                 target.content = Some(Box::new(content));
             }
         }

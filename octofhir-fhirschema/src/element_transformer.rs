@@ -266,6 +266,16 @@ fn build_element_type(
     if let Some(type_info) = &definition_element.type_info
         && !type_info.is_empty()
     {
+        if crate::choice_handler::resource_slot(&definition_element.path)
+            && structure_definition.derivation.as_deref() == Some("constraint")
+            && type_info
+                .iter()
+                .any(|t| t.code != "Resource" || t.profile.as_ref().is_some_and(|p| !p.is_empty()))
+        {
+            result.type_name = Some("Resource".into());
+            result.resource_types = Some(type_info.clone().into_boxed_slice());
+            return result;
+        }
         // Check for type in extension
         if let Some(ext) = &type_info[0].extension {
             for extension in ext {
@@ -466,6 +476,7 @@ pub fn transform_element(
     let preprocessed = preprocess_element(element);
     let mut transformed = FhirSchemaElement {
         type_name: None,
+        resource_types: None,
         default_type: None,
         array: None,
         min: None,

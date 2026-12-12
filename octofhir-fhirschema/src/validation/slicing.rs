@@ -1,4 +1,5 @@
 //! Classify each item once for both cardinality and slice-specific content.
+use super::bundle::EntryIndex;
 use super::{
     CompiledElement, CompiledSlice, CompiledSlicing, FhirSchemaErrorCode as Code, FhirValidator,
     JsonValue, ValidationError, compiled::SliceClassification, compiled::SlicingRules,
@@ -80,7 +81,7 @@ impl FhirValidator {
         slices: &HashMap<String, CompiledSlice>,
     ) -> SliceClassification {
         let mut matched = Vec::new();
-        let uncertain = self.candidates(item, slices, &mut matched);
+        let uncertain = self.candidates(item, slices, &mut matched, &EntryIndex::new(&[]));
         let names = || matched.iter().map(|s| s.name.clone()).collect();
         match matched.as_slice() {
             [] => SliceClassification::Unmatched,
@@ -95,6 +96,7 @@ impl FhirValidator {
         item: &JsonValue,
         slices: &'a HashMap<String, CompiledSlice>,
         matched: &mut Vec<&'a CompiledSlice>,
+        index: &EntryIndex<'_>,
     ) -> bool {
         matched.clear();
         let mut specific = false;
@@ -104,6 +106,11 @@ impl FhirValidator {
                 .as_ref()
                 .filter(|p| !p.as_object().is_some_and(|o| o.is_empty()));
             if pattern.is_some_and(|p| !Self::deep_partial_match(item, p)) {
+                continue;
+            }
+            if let Some(content) = slice.content.as_deref()
+                && !self.matches_resource_slice(item, content, index)
+            {
                 continue;
             }
             let binding_only =
@@ -150,8 +157,9 @@ impl FhirValidator {
         let mut counts = HashMap::<&str, (usize, usize)>::new();
         let mut matched = Vec::new();
         let mut tail = None;
+        let entries = EntryIndex::new(items);
         for (index, item) in items.iter().enumerate() {
-            let uncertain = self.candidates(item, &slicing.slices, &mut matched);
+            let uncertain = self.candidates(item, &slicing.slices, &mut matched, &entries);
             match matched.as_slice() {
                 [] => match slicing.rules {
                     SlicingRules::Closed => errors.push(self.structural_issue(
