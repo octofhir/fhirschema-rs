@@ -11,10 +11,10 @@
 
 ## Overview
 
-This project provides:
-- **Converter**: Transforms FHIR StructureDefinitions into FHIRSchema format
-- **Validator**: Validates FHIR resources against FHIRSchema definitions  
-- **Schema Generator**: CLI tool for generating precompiled schemas
+Validate FHIR JSON in Rust, convert StructureDefinitions and generate
+precompiled schemas for R4 through R6. The local validator can run offline.
+[Try an R4 resource in the browser](https://octofhir.com/try/#validate)
+or use the [tested Rust examples](octofhir-fhirschema/README.md).
 
 ## Check the validator
 
@@ -23,6 +23,8 @@ recorded by HL7. The [validation report](docs/OFFICIAL_VALIDATION.md) breaks dow
 agreement and skipped checks by FHIR release. The corpus is pinned to
 the December 10, 2026 HL7 revision. For a local throughput measurement,
 run `just validation-lab` and see the [benchmark method](docs/VALIDATION_LAB.md).
+The [report comparison command](docs/OFFICIAL_VALIDATION.md#detect-regressions)
+identifies lost agreements and newly skipped checks.
 
 ### Questionnaire answers
 
@@ -32,7 +34,7 @@ Enable the optional `ucum` feature to compare different UCUM codes in SDC
 quantity bounds, such as a minimum of 0.5 g and an answer of 500 mg.
 
 ```toml
-octofhir-fhirschema = { git = "https://github.com/octofhir/fhirschema-rs", rev = "375efa2e0b8fa1e0b518fa73d88c3c8c01a31fd9", default-features = false, features = ["ucum"] }
+octofhir-fhirschema = { git = "https://github.com/octofhir/fhirschema-rs", rev = "7d438aa628d863392c7b4db43aec0fe7d0dbf8a9", default-features = false, features = ["ucum"] }
 ```
 
 The feature is available on `main` and requires a version containing these
@@ -72,48 +74,31 @@ R4, R4B, R5 and R6 schemas are already generated and need no network access.
 
 ## Usage
 
-### Converting StructureDefinition to FHIRSchema
+### Reuse a validator
+
+On `main`, use the Git revision above to build directly from the embedded
+catalog. Construct the validator once at startup and share it across requests.
+It retains compiled schemas and evaluates each new resource independently.
+The optional second argument takes a FHIRPath evaluator.
 
 ```rust
-use octofhir_fhirschema::{translate, StructureDefinition};
+use octofhir_fhirschema::{FhirValidator, FhirVersion};
 
-// Load your StructureDefinition
-let structure_definition: StructureDefinition = serde_json::from_str(json_string)?;
-
-// Convert to FHIRSchema
-let schema = translate(structure_definition, None)?;
-
-println!("Converted schema: {}", schema.name);
-```
-
-### Validating FHIR Resources
-
-`FhirValidator` validates a resource against one or more schemas by name. The
-precompiled core schemas for each FHIR version are embedded in the crate:
-
-```rust
-use octofhir_fhirschema::{FhirValidator, FhirVersion, get_schemas};
-
-// Validator over the embedded R4 core schemas. Without a FHIRPath evaluator
-// (the second argument), FHIRPath invariants are not checked.
-let validator = FhirValidator::from_schemas(get_schemas(FhirVersion::R4).clone(), None);
-
-let patient = serde_json::json!({
-    "resourceType": "Patient",
-    "id": "example",
-    "active": true
-});
-
-let result = validator.validate(&patient, vec!["Patient".to_string()]).await;
-
-if result.valid {
-    println!("Resource is valid!");
-} else {
-    for error in &result.errors {
-        println!("{} {:?}: {:?}", error.error_type, error.path, error.message);
-    }
+#[tokio::main]
+async fn main() {
+    let validator = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let patient = serde_json::json!({"resourceType": "Patient", "active": true});
+    let result = validator.validate(&patient, vec!["Patient".into()]).await;
+    assert!(result.valid);
 }
 ```
+
+Use `serde_json = "1"` and Tokio with `macros` and `rt-multi-thread` for this
+example. For the crates.io API, see the [embedded provider example](octofhir-fhirschema/README.md#check-a-resource).
+For custom profiles, [translate a differential](octofhir-fhirschema/README.md#apply-a-local-profile)
+and load the result into your application’s schema collection.
+The [provider benchmark](docs/VALIDATION_LAB.md#warm-structural-validation-through-public-providers)
+shows the overhead of reconstructing a validator per request.
 
 ### Schema Generator CLI
 
