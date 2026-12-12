@@ -88,6 +88,8 @@ pub struct CompiledElement {
     pub constraints: Vec<CompiledConstraint>,
     /// Pattern/fixed value constraints
     pub pattern: Option<serde_json::Value>,
+    /// A fixed complex value also constrains absent properties and array length.
+    pub pattern_exact: bool,
     /// Scalar bounds are uncommon. Store them out of line and share them
     /// across clones of the same compiled profile.
     pub limits: Option<Arc<CompiledLimits>>,
@@ -169,6 +171,7 @@ impl Default for CompiledElement {
             reference_targets: None,
             constraints: Vec::new(),
             pattern: None,
+            pattern_exact: false,
             limits: None,
             choices: None,
             slicing: None,

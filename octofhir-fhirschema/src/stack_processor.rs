@@ -60,6 +60,13 @@ fn pattern_at_path<'a>(element: &'a Value, path: &[&str]) -> Option<&'a Value> {
     let Some((head, rest)) = path.split_first() else {
         return element.get("pattern")?.get("value");
     };
+    // A fixed or patterned complex value may itself supply the
+    // discriminator, e.g. fixedContactPoint.use on a telecom slice.
+    if let Some(value) = element.get("pattern").and_then(|p| p.get("value"))
+        && let Some(found) = path.iter().try_fold(value, |v, key| v.get(*key))
+    {
+        return Some(found);
+    }
     if let Some(found) = element
         .get("elements")
         .and_then(|elements| elements.get(*head))

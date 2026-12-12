@@ -97,6 +97,9 @@ fn process_patterns(
                 element.type_name = Some(type_name);
             }
         } else if key.starts_with("fixed") {
+            if value.is_object() || value.is_array() {
+                element.pattern_exact = Some(true);
+            }
             let type_name = pattern_type_normalize(&key.replace("fixed", ""));
             element.pattern = Some(FhirSchemaPattern {
                 type_name: type_name.clone(),
@@ -487,6 +490,7 @@ pub fn transform_element(
         short: element.short.clone(),
         binding: None,
         pattern: None,
+        pattern_exact: None,
         min_value: None,
         max_value: None,
         max_length: None,

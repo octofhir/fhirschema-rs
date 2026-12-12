@@ -372,6 +372,7 @@ impl SchemaCompiler {
         // Overlay pattern
         if overlay.pattern.is_some() {
             result.pattern = overlay.pattern.clone();
+            result.pattern_exact = overlay.pattern_exact;
         }
 
         if let Some(limit) = &overlay.min_value {
@@ -683,6 +684,7 @@ impl SchemaCompiler {
             reference_targets: element.refers.clone(),
             constraints,
             pattern: element.pattern.as_ref().map(|p| p.value.clone()),
+            pattern_exact: element.pattern_exact.unwrap_or(false),
             limits: (element.min_value.is_some()
                 || element.max_value.is_some()
                 || element.max_length.is_some())

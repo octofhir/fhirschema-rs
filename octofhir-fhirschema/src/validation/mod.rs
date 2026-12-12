@@ -1639,7 +1639,11 @@ impl FhirValidator {
             });
         }
         if let Some(pattern) = &element.pattern
-            && !Self::deep_partial_match(value, pattern)
+            && !(if element.pattern_exact {
+                value == pattern
+            } else {
+                Self::deep_partial_match(value, pattern)
+            })
         {
             errors.push(ValidationError {
                 error_type: FhirSchemaErrorCode::InvalidValue.to_string(),

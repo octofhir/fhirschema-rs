@@ -144,6 +144,10 @@ pub struct FhirSchemaElement {
     /// Pattern or fixed value
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pattern: Option<FhirSchemaPattern>,
+    /// Complex fixed[x] values reject unspecified members, unlike pattern[x].
+    /// Older schemas without the marker keep their original pattern semantics.
+    #[serde(rename = "patternExact", skip_serializing_if = "Option::is_none")]
+    pub pattern_exact: Option<bool>,
 
     /// Inclusive lower bound from ElementDefinition.minValue[x].
     #[serde(rename = "minValue", skip_serializing_if = "Option::is_none")]
