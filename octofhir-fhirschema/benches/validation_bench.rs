@@ -329,8 +329,49 @@ fn bench_validator_creation(c: &mut Criterion) {
     });
 }
 
+/// Warm validation through the same public entry points that consumers use.
+/// Keep the provider, input, async runtime and compiled schema alive across calls.
+fn bench_provider_reuse(c: &mut Criterion) {
+    use octofhir_fhir_model::ValidationProvider;
+    use octofhir_fhirschema::{EmbeddedSchemaProvider, ValidationProviderBuilder};
+    let runtime = create_runtime();
+    let embedded = EmbeddedSchemaProvider::r4();
+    let provider = ValidationProviderBuilder::new(FhirVersion::R4)
+        .with_embedded_schemas()
+        .build()
+        .unwrap();
+    let patient = patient_simple();
+    let url = "http://hl7.org/fhir/StructureDefinition/Patient";
+    let mut group = c.benchmark_group("provider_reuse");
+    let by_type = || {
+        runtime
+            .block_on(
+                embedded.validate_resource_against_resource_type(black_box(&patient), "Patient"),
+            )
+            .unwrap()
+            .valid
+    };
+    let by_profile = || {
+        runtime
+            .block_on(embedded.validate_resource_against_profile(black_box(&patient), url))
+            .unwrap()
+            .valid
+    };
+    let validate = || {
+        runtime
+            .block_on(provider.validate(black_box(&patient), url))
+            .unwrap()
+    };
+    assert!(by_type() && by_profile() && validate());
+    group.bench_function("embedded_type", |b| b.iter(by_type));
+    group.bench_function("embedded_profile", |b| b.iter(by_profile));
+    group.bench_function("validation_provider", |b| b.iter(validate));
+    group.finish();
+}
+
 criterion_group!(
     benches,
+    bench_provider_reuse,
     bench_schema_lookup,
     bench_validate_patient,
     bench_validate_observation,
