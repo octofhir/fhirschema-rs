@@ -64,3 +64,29 @@ async fn check_decoded_bytes_for_numeric_and_string_sizes() {
         assert!(result.errors.is_empty(), "{:?}", result.errors);
     }
 }
+
+#[test]
+fn questionnaire_limits_apply_to_each_answer_without_fetching_remote_data() {
+    use octofhir_fhirschema::validation::{
+        QrStrictness, questionnaire::validate_questionnaire_response,
+    };
+
+    let form = json!({"item":[{"linkId":"x","type":"attachment","repeats":true,"extension":[
+        {"url":"http://hl7.org/fhir/StructureDefinition/maxSize","valueDecimal":3},
+        {"url":"http://hl7.org/fhir/StructureDefinition/mimeType","valueCode":"image/gif"},
+        {"url":"http://hl7.org/fhir/StructureDefinition/mimeType","valueCode":"text/plain"}
+    ]}]});
+    let qr = json!({"item":[{"linkId":"x","answer":[
+        {"valueAttachment":{"contentType":"Text/Plain; charset=utf-8","data":"Y W\r\nJj"}},
+        {"valueAttachment":{"contentType":"image/gif","data":"YWJjZA==","size":"1"}},
+        {"valueAttachment":{"contentType":"application/pdf","url":"https://example.org/f"}},
+        {"valueAttachment":{"contentType":"image/gif","url":"https://example.org/g","size":"4"}},
+        {"valueAttachment":{"contentType":"image/gif","url":"https://example.org/h","size":3}}
+    ]}]});
+    let mut errors = vec![];
+    validate_questionnaire_response(&qr, &form, QrStrictness::default(), &mut errors);
+    assert_eq!(errors.len(), 3, "{errors:?}");
+    for (error, i) in errors.iter().zip(1..=3) {
+        assert_eq!(error.path.last(), Some(&json!(format!("answer[{i}]"))));
+    }
+}

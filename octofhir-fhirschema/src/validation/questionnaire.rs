@@ -9,6 +9,7 @@
 //!   (<https://hl7.org/fhir/R4/questionnaire.html#item.type>).
 //! - `group` / `display` items must not carry an `answer`.
 //! - `repeats = false` (default) => a question may carry at most one answer.
+//! - Attachment answers respect the item’s `mimeType` and `maxSize` extensions.
 //! - For `choice` / `open-choice` with an inline `answerOption`, a coded answer
 //!   must match one of the offered options (open-choice also allows free text).
 //!
@@ -527,6 +528,14 @@ fn validate_items(
                                     ),
                                 ));
                             } else {
+                                if key == "valueAttachment" && qitem.item_type == "attachment" {
+                                    check_attachment_limits(
+                                        qitem,
+                                        &aobj[key],
+                                        &answer_path,
+                                        errors,
+                                    );
+                                }
                                 check_answer_option(
                                     qitem,
                                     aobj,
@@ -568,6 +577,51 @@ fn validate_items(
                 errors,
             );
         }
+    }
+}
+
+/// Repeated mimeType extensions offer alternatives. A maxSize limit is
+/// inclusive and expressed in bytes, independent of base64 whitespace.
+fn check_attachment_limits(
+    item: &QItem<'_>,
+    attachment: &JsonValue,
+    path: &str,
+    errors: &mut Vec<ValidationError>,
+) {
+    let Some(extensions) = item.obj.get("extension").and_then(JsonValue::as_array) else {
+        return;
+    };
+    let mut media = extensions
+        .iter()
+        .filter(|ext| ext["url"] == "http://hl7.org/fhir/StructureDefinition/mimeType")
+        .filter_map(|ext| ext["valueCode"].as_str())
+        .peekable();
+    if let Some(content_type) = attachment["contentType"].as_str()
+        && media.peek().is_some()
+        && !media.any(|allowed| {
+            let mime = content_type.split(';').next().unwrap_or_default().trim();
+            allowed.eq_ignore_ascii_case(mime) || allowed.eq_ignore_ascii_case(content_type)
+        })
+    {
+        errors.push(error(
+            path,
+            "Attachment content type is not allowed by the Questionnaire".into(),
+        ));
+    }
+    let max = extensions
+        .iter()
+        .filter(|ext| ext["url"] == "http://hl7.org/fhir/StructureDefinition/maxSize")
+        .filter_map(|ext| ext["valueDecimal"].as_f64())
+        .filter(|n| *n >= 0.0)
+        .reduce(f64::min);
+    if let Some(max) = max
+        && let Some(bytes) = super::attachment::byte_count(attachment)
+        && bytes > max as u64
+    {
+        errors.push(error(
+            path,
+            format!("Attachment exceeds the Questionnaire limit of {max} bytes"),
+        ));
     }
 }
 

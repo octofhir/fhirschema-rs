@@ -5,7 +5,7 @@
 //!
 //! # Invariants
 //! Memory use is bounded independently of payload size. Never fetch a URL.
-//! Malformed primitives get their own diagnostic before metadata can be compared.
+//! The primitive validator owns diagnostics for malformed base64 values.
 
 use super::{FhirSchemaErrorCode, FhirValidator, JsonValue, ValidationError};
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -22,7 +22,7 @@ fn decode(text: &str, mut consume: impl FnMut(&[u8])) -> Option<usize> {
             continue;
         }
         if used == encoded.len() {
-            let n = STANDARD.decode_slice(encoded, &mut decoded).ok()?;
+            let n = STANDARD.decode_slice(&encoded[..], &mut decoded).ok()?;
             if n != decoded.len() {
                 return None;
             }
@@ -43,6 +43,17 @@ fn decode(text: &str, mut consume: impl FnMut(&[u8])) -> Option<usize> {
 
 pub(super) fn valid_base64(text: &str) -> bool {
     decode(text, |_| {}).is_some()
+}
+
+/// Enforce questionnaire byte limits against inline bytes even if the declared
+/// size is wrong. For a remote attachment only its declared size is available.
+pub(super) fn byte_count(value: &JsonValue) -> Option<u64> {
+    match value.get("data") {
+        Some(data) => decode(data.as_str()?, |_| {}).map(|n| n as u64),
+        None => value
+            .get("size")
+            .and_then(|v| v.as_u64().or_else(|| v.as_str()?.parse().ok())),
+    }
 }
 
 impl FhirValidator {
