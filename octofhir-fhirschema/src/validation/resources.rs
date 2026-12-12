@@ -1,0 +1,155 @@
+//! Dynamic Resource slots in the structural walk. A Bundle entry or a Parameters
+//! argument owns its own contained resources. Only DomainResource.contained
+//! imposes the extra restrictions on nesting and local identifiers.
+
+use super::{
+    CompiledElement, CompiledSchema, CompiledTypeInfo, FhirSchemaErrorCode as Code, FhirValidator,
+    JsonValue, SharedCompiledSchema, ValidationError,
+};
+use std::collections::{HashMap, HashSet};
+
+type Elements = HashMap<String, CompiledElement>;
+
+/// Carry the compiled field definitions through the existing extension walk.
+/// Do not interpret a resourceType property in arbitrary extension data as a
+/// request to resolve a schema.
+#[derive(Clone, Copy)]
+pub(super) enum Scope<'a> {
+    Fields {
+        root: &'a Elements,
+        fields: &'a Elements,
+    },
+    Resource {
+        contained: bool,
+    },
+    Other,
+}
+
+impl<'a> Scope<'a> {
+    pub(super) fn root(schema: &'a CompiledSchema) -> Self {
+        Self::Fields {
+            root: &schema.elements,
+            fields: &schema.elements,
+        }
+    }
+    pub(super) fn child(self, key: &str) -> Self {
+        let Self::Fields { root, fields } = self else {
+            return Self::Other;
+        };
+        let Some(field) = fields.get(key) else {
+            return Self::Other;
+        };
+        let field = FhirValidator::content(root, field);
+        if field.type_info == CompiledTypeInfo::Resource {
+            Self::Resource {
+                contained: key == "contained",
+            }
+        } else if field.children.is_empty() {
+            Self::Other
+        } else {
+            Self::Fields {
+                root,
+                fields: &field.children,
+            }
+        }
+    }
+}
+
+impl FhirValidator {
+    pub(super) fn check_contained_ids(
+        &self,
+        resources: &[JsonValue],
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        if resources.len() < 2 {
+            return;
+        }
+        let mut seen = HashSet::new();
+        for (index, resource) in resources.iter().enumerate() {
+            if let Some(id) = resource.get("id").and_then(JsonValue::as_str)
+                && !seen.insert(id)
+            {
+                errors.push(self.structural_issue(
+                    Code::InvalidValue,
+                    &format!("{path}[{index}].id"),
+                    "Duplicate contained resource id",
+                ));
+            }
+        }
+    }
+
+    pub(super) fn validate_resource_shape(
+        &self,
+        value: &JsonValue,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+        contained: bool,
+    ) {
+        let Some(obj) = value.as_object() else {
+            errors.push(self.structural_issue(
+                Code::WrongType,
+                path,
+                "Embedded resource must be an object",
+            ));
+            return;
+        };
+        if obj
+            .get("resourceType")
+            .and_then(JsonValue::as_str)
+            .is_none_or(str::is_empty)
+        {
+            errors.push(self.structural_issue(
+                Code::CardinalityViolation,
+                path,
+                "Embedded resource must have resourceType",
+            ));
+        }
+        if contained && obj.contains_key("contained") {
+            errors.push(self.structural_issue(
+                Code::UnknownElement,
+                path,
+                "Contained resources cannot have nested contained",
+            ));
+        }
+    }
+
+    /// Validate structural fields only. Do not start another full validation
+    /// run, copy the subtree, or recursively evaluate root-only constraints.
+    pub(super) async fn embedded_schema(
+        &self,
+        value: &JsonValue,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) -> Option<SharedCompiledSchema> {
+        let kind = value
+            .get("resourceType")?
+            .as_str()
+            .filter(|name| !name.is_empty())?;
+        // Never pass a canonical supplied as resourceType to the provider.
+        if !kind.as_bytes()[0].is_ascii_uppercase()
+            || !kind.bytes().all(|b| b.is_ascii_alphanumeric())
+        {
+            errors.push(self.structural_issue(
+                Code::InvalidValue,
+                &format!("{path}.resourceType"),
+                "Expected a resource type name",
+            ));
+            return None;
+        }
+        match self.compiler.compile(kind).await {
+            Ok(schema) if schema.is_resource && !matches!(kind, "Resource" | "DomainResource") => {
+                self.validate_resource(value, &schema, errors, path);
+                Some(schema)
+            }
+            _ => {
+                errors.push(self.structural_issue(
+                    Code::UnknownSchema,
+                    &format!("{path}.resourceType"),
+                    "The embedded type must resolve to a concrete resource",
+                ));
+                None
+            }
+        }
+    }
+}

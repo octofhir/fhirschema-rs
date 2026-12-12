@@ -16,6 +16,8 @@ mod bounds;
 pub mod compiled;
 pub mod compiler;
 mod prepared;
+mod resources;
+use resources::Scope;
 pub mod questionnaire;
 
 pub use compiled::*;
@@ -633,12 +635,14 @@ impl FhirValidator {
             .map(|s| s.to_string())
             .unwrap_or_default();
 
-        let mut any_schema_compiled = false;
+        let mut primary_schema = None;
         for schema_name in &schema_names {
             // Get or compile schema (single cache lookup)
             match self.compiler.compile(schema_name).await {
                 Ok(compiled) => {
-                    any_schema_compiled = true;
+                    if primary_schema.is_none() || *schema_name == root_path {
+                        primary_schema = Some(compiled.clone());
+                    }
                     // Phase 1: Structural validation (sync)
                     self.validate_resource(resource, &compiled, &mut errors, &root_path);
 
@@ -711,10 +715,11 @@ impl FhirValidator {
         // extension's own profile by URL), so run it once regardless of how many
         // schemas were validated — but only when at least one schema compiled,
         // matching the previous behavior of running inside the schema loop.
-        if any_schema_compiled {
+        if let Some(schema) = primary_schema {
             let mut base_extension = None;
-            self.validate_extensions_recursive(
+            self.validate_nested(
                 resource,
+                Scope::root(&schema),
                 &mut errors,
                 &mut root_path,
                 &mut base_extension,
@@ -1665,8 +1670,7 @@ impl FhirValidator {
                 self.validate_reference(value, &element.reference_targets, errors, path);
             }
             CompiledTypeInfo::Resource => {
-                // For contained resources - validate by resourceType
-                self.validate_contained_resource(value, errors, path);
+                self.validate_resource_shape(value, errors, path, element.name == "contained");
             }
             CompiledTypeInfo::Extension => {
                 // Extensions have their own structure
@@ -2094,68 +2098,6 @@ impl FhirValidator {
                 constraint_severity: None,
             });
         }
-    }
-
-    /// Validate contained resource
-    fn validate_contained_resource(
-        &self,
-        value: &JsonValue,
-        errors: &mut Vec<ValidationError>,
-        path: &str,
-    ) {
-        let JsonValue::Object(obj) = value else {
-            errors.push(ValidationError {
-                error_type: FhirSchemaErrorCode::WrongType.to_string(),
-                path: self.path_to_vec(path),
-                message: Some("Contained resource must be an object".to_string()),
-                value: None,
-                expected: None,
-                got: None,
-                schema_path: None,
-                constraint_key: None,
-                constraint_expression: None,
-                constraint_severity: None,
-            });
-            return;
-        };
-
-        // Get resourceType
-        let Some(resource_type) = obj.get("resourceType").and_then(|v| v.as_str()) else {
-            errors.push(ValidationError {
-                error_type: FhirSchemaErrorCode::CardinalityViolation.to_string(),
-                path: self.path_to_vec(path),
-                message: Some("Contained resource must have resourceType".to_string()),
-                value: None,
-                expected: None,
-                got: None,
-                schema_path: None,
-                constraint_key: None,
-                constraint_expression: None,
-                constraint_severity: None,
-            });
-            return;
-        };
-
-        // Contained resources cannot have contained (per FHIR spec)
-        if obj.contains_key("contained") {
-            errors.push(ValidationError {
-                error_type: FhirSchemaErrorCode::UnknownElement.to_string(),
-                path: self.path_to_vec(path),
-                message: Some("Contained resources cannot have nested contained".to_string()),
-                value: None,
-                expected: None,
-                got: None,
-                schema_path: None,
-                constraint_key: None,
-                constraint_expression: None,
-                constraint_severity: None,
-            });
-        }
-
-        // Note: Full validation of contained resource by type would require async
-        // For now, we just do structural validation
-        // TODO: Add async validation via compile() for contained resources
-        let _ = resource_type; // Acknowledge we have the type but don't use it yet
     }
 
     /// Validate Extension element
@@ -2730,11 +2672,12 @@ impl FhirValidator {
         }
     }
 
-    /// Walk the JSON, including primitive siblings, to validate Extension.value[x].
-    #[async_recursion::async_recursion]
-    async fn validate_extensions_recursive(
+    /// Walk the JSON once for embedded resources and extension values,
+    /// including extensions on primitive siblings.
+    async fn validate_nested(
         &self,
         value: &JsonValue,
+        scope: Scope<'_>,
         errors: &mut Vec<ValidationError>,
         path: &mut String,
         base_extension: &mut Option<Option<SharedCompiledSchema>>,
@@ -2742,6 +2685,12 @@ impl FhirValidator {
         let parent_len = path.len();
         match value {
             JsonValue::Object(obj) => {
+                let embedded = if matches!(scope, Scope::Resource { .. }) {
+                    self.embedded_schema(value, errors, path).await
+                } else {
+                    None
+                };
+                let scope = embedded.as_deref().map_or(scope, Scope::root);
                 for field in ["extension", "modifierExtension"] {
                     if let Some(JsonValue::Array(exts)) = obj.get(field) {
                         for (i, ext) in exts.iter().enumerate() {
@@ -2760,19 +2709,27 @@ impl FhirValidator {
                         path.push('.');
                     }
                     path.push_str(key);
-                    self.validate_extensions_recursive(child, errors, path, base_extension)
-                        .await;
+                    Box::pin(self.validate_nested(
+                        child,
+                        scope.child(key),
+                        errors,
+                        path,
+                        base_extension,
+                    ))
+                    .await;
                     path.truncate(parent_len);
                 }
             }
             JsonValue::Array(arr) => {
+                if matches!(scope, Scope::Resource { contained: true }) {
+                    self.check_contained_ids(arr, errors, path);
+                }
                 for (i, item) in arr.iter().enumerate() {
                     if !item.is_object() && !item.is_array() {
                         continue;
                     }
                     write!(path, "[{i}]").unwrap();
-                    self.validate_extensions_recursive(item, errors, path, base_extension)
-                        .await;
+                    Box::pin(self.validate_nested(item, scope, errors, path, base_extension)).await;
                     path.truncate(parent_len);
                 }
             }
