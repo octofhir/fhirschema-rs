@@ -79,23 +79,23 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-At [8e6f29e](https://github.com/octofhir/fhirschema-rs/commit/8e6f29e48baefaed08c6686f87ca3c735a3862b9),
-**670 of 888** compared checks agreed (75.45%). Error counts matched on 601.
+At [adf6002](https://github.com/octofhir/fhirschema-rs/commit/adf60028b6c073ddfefd8981da2a83def0cf8923),
+**706 of 888** compared checks agreed (79.50%). Error counts matched on 620.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 599 | 457 | 120 | 22 | 118 |
-| R4B | 8 | 6 | 1 | 1 | 1 |
-| R5 | 281 | 207 | 68 | 6 | 32 |
-| Total | 888 | 670 | 189 | 29 | 151 |
+| R4 | 599 | 489 | 91 | 19 | 118 |
+| R4B | 8 | 7 | 1 | 0 | 1 |
+| R5 | 281 | 210 | 66 | 5 | 32 |
+| Total | 888 | 706 | 158 | 24 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 831 | 623 | 182 | 26 | 113 |
-| Profile | 57 | 47 | 7 | 3 | 38 |
+| Base | 831 | 655 | 152 | 24 | 113 |
+| Profile | 57 | 51 | 6 | 0 | 38 |
 
 ## What changed
 
@@ -118,6 +118,43 @@ The next four corrections came from element bounds. Seven more came from
 recursive content references, including a pair of mutually referring profiles.
 All eleven changed verdicts now match the manifest. The compared and skipped
 sets stayed the same.
+
+From [670 agreements](https://github.com/octofhir/fhirschema-rs/commit/8e6f29e48baefaed08c6686f87ca3c735a3862b9)
+to 706, 39 checks gained agreement and three lost it. All 888 executed checks
+and all 151 skipped checks kept their status as executed or skipped. The three
+new disagreements are `sig-bundle.json`, `sig-xhtml-example` and
+`parameters-reference-bad`. Earlier runs rejected embedded resources for
+having contained resources of their own. That restriction applies to
+`DomainResource.contained`. Removing the false positives exposed differences
+in extension availability, terminology checks and reference resolution.
+
+## Embedded resources, identities and slicing
+
+A Bundle entry or Parameters argument can have its own contained resources.
+The structural walk validates their fields against the embedded type.
+Duplicate contained ids are checked within each owner. For
+[document Bundles](https://hl7.org/fhir/R4/documents.html), required literal
+Composition targets are looked up locally by full URL and version, including
+nested sections. A relative reference needs a matching REST base.
+The [fullUrl rules](https://hl7.org/fhir/R4/bundle-definitions.html#Bundle.entry.fullUrl)
+allow opaque absolute addresses. The local lookup makes no HTTP requests.
+
+A derived profile keeps the base slices and their discriminators.
+The validator checks `openAtEnd` and distinguishes
+[complex fixed values from patterns](https://hl7.org/fhir/R5/elementdefinition-definitions.html#ElementDefinition.fixed_x_).
+For [resource slicing](https://hl7.org/fhir/R5/profiling.html#slicing),
+`$this` and `resource` can discriminate by embedded type or registered
+structural profiles. Profile checks can follow a direct, locally resolvable
+reference in a Bundle by one hop. They do not evaluate every nested FHIRPath
+invariant or consult external terminology to classify a slice.
+
+## Primitive fields
+
+The embedded model distinguishes logical [resource ids](https://hl7.org/fhir/R4/datatypes.html#id)
+from [element ids](https://hl7.org/fhir/R4B/element-definitions.html#Element.id).
+String limits count Unicode characters. Null slots in
+[parallel primitive arrays](https://hl7.org/fhir/R4/json.html#primitive)
+need a corresponding value or primitive metadata at the same position.
 
 ## Element bounds and recursive profiles
 
