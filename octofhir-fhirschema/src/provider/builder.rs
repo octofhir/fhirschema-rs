@@ -21,6 +21,7 @@
 //!     .build()?;
 //! ```
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -28,7 +29,7 @@ use octofhir_fhir_model::{FhirPathEvaluator, Result as ModelResult, error::Model
 
 use super::model_provider::FhirSchemaModelProvider;
 use super::validation_provider::FhirSchemaValidationProvider;
-use crate::embedded::{FhirVersion, create_validation_context, get_schemas};
+use crate::embedded::{FhirVersion, get_schemas};
 use crate::terminology::TerminologyService;
 use crate::types::FhirSchema;
 use octofhir_fhir_model::provider::FhirVersion as ModelFhirVersion;
@@ -52,7 +53,7 @@ use octofhir_fhir_model::provider::FhirVersion as ModelFhirVersion;
 /// ```
 pub struct ValidationProviderBuilder {
     fhir_version: FhirVersion,
-    schemas: Option<HashMap<String, FhirSchema>>,
+    schemas: Option<Cow<'static, HashMap<String, FhirSchema>>>,
     fhirpath_evaluator: Option<Arc<dyn FhirPathEvaluator>>,
     terminology_service: Option<Arc<dyn TerminologyService>>,
 }
@@ -91,7 +92,7 @@ impl ValidationProviderBuilder {
     ///     .build()?;
     /// ```
     pub fn with_embedded_schemas(mut self) -> Self {
-        self.schemas = Some(get_schemas(self.fhir_version).clone());
+        self.schemas = Some(Cow::Borrowed(get_schemas(self.fhir_version)));
         self
     }
 
@@ -118,7 +119,7 @@ impl ValidationProviderBuilder {
     ///     .build()?;
     /// ```
     pub fn with_schemas(mut self, schemas: HashMap<String, FhirSchema>) -> Self {
-        self.schemas = Some(schemas);
+        self.schemas = Some(Cow::Owned(schemas));
         self
     }
 
@@ -212,11 +213,12 @@ impl ValidationProviderBuilder {
             FhirVersion::R6 => ModelFhirVersion::R6,
         };
 
-        let schema_provider = Arc::new(FhirSchemaModelProvider::new(schemas, model_fhir_version));
+        let schema_provider = Arc::new(FhirSchemaModelProvider::from_store(
+            schemas,
+            model_fhir_version,
+        ));
 
-        let validation_context = create_validation_context(self.fhir_version);
-
-        let mut provider = FhirSchemaValidationProvider::new(schema_provider, validation_context);
+        let mut provider = FhirSchemaValidationProvider::from_model(schema_provider);
 
         if let Some(evaluator) = self.fhirpath_evaluator {
             provider = provider.with_fhirpath_evaluator(evaluator);

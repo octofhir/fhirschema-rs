@@ -282,6 +282,41 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn public_provider_reuses_plans_without_rechecking_all_expressions_at_the_root() {
+        use crate::{FhirSchema, FhirVersion, ValidationProviderBuilder};
+        use octofhir_fhir_model::ValidationProvider;
+        let schema:FhirSchema=serde_json::from_value(serde_json::json!({
+            "url":"https://example.org/Local","name":"Local","type":"Patient","kind":"resource","class":"resource",
+            "constraint":{"one":{"human":"Example","expression":"true","severity":"error"}}
+        })).unwrap();
+        let evaluator = Arc::new(BatchOnlyEvaluator::default());
+        let provider = ValidationProviderBuilder::new(FhirVersion::R4)
+            .with_schemas(std::collections::HashMap::from([(
+                schema.name.clone(),
+                schema,
+            )]))
+            .with_fhirpath(evaluator.clone())
+            .build()
+            .unwrap();
+        let resource = serde_json::json!({"resourceType":"Patient"});
+        for _ in 0..3 {
+            assert!(
+                provider
+                    .validate(&resource, "https://example.org/Local")
+                    .await
+                    .unwrap()
+            );
+        }
+        assert_eq!(evaluator.compiled.load(Ordering::Relaxed), 1);
+        assert_eq!(evaluator.evaluated.load(Ordering::Relaxed), 3);
+        let second = Arc::new(BatchOnlyEvaluator::default());
+        let provider = provider.with_fhirpath_evaluator(second.clone());
+        assert!(provider.validate(&resource, "Local").await.unwrap());
+        assert_eq!(second.compiled.load(Ordering::Relaxed), 1);
+        assert_eq!(second.evaluated.load(Ordering::Relaxed), 1);
+    }
+
+    #[tokio::test]
     async fn shared_validation_prepares_the_original_json_allocation() {
         let source = Arc::new(serde_json::json!({"resourceType": "Patient"}));
         let evaluator = Arc::new(BatchOnlyEvaluator {

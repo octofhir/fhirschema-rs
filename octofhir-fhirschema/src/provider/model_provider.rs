@@ -4,7 +4,9 @@
 //! with schema-driven type checking following FHIR schema patterns.
 
 use async_trait::async_trait;
+use std::borrow::Cow;
 use std::collections::HashMap;
+use std::sync::{Arc, OnceLock};
 
 use octofhir_fhir_model::{
     Result as ModelResult,
@@ -56,7 +58,7 @@ const TYPE_MAPPING: &[(&str, &str)] = &[
 /// Production-ready FhirSchemaModelProvider with schema-driven functionality
 #[derive(Debug)]
 pub struct FhirSchemaModelProvider {
-    schemas: HashMap<String, FhirSchema>,
+    schemas: Cow<'static, HashMap<String, FhirSchema>>,
     type_mapping: HashMap<String, String>,
     fhir_version: ModelFhirVersion,
     /// URL to schema name mapping for O(1) lookup by URL
@@ -192,6 +194,13 @@ impl FhirSchemaModelProvider {
 
     /// Create new provider with schemas and FHIR version
     pub fn new(schemas: HashMap<String, FhirSchema>, fhir_version: ModelFhirVersion) -> Self {
+        Self::from_store(Cow::Owned(schemas), fhir_version)
+    }
+
+    pub(super) fn from_store(
+        schemas: Cow<'static, HashMap<String, FhirSchema>>,
+        fhir_version: ModelFhirVersion,
+    ) -> Self {
         let type_mapping: HashMap<String, String> = TYPE_MAPPING
             .iter()
             .map(|(fhir_type, fhirpath_type)| (fhir_type.to_string(), fhirpath_type.to_string()))
@@ -226,7 +235,7 @@ impl FhirSchemaModelProvider {
             .map(|(name, schema)| (schema.url.clone(), name.clone()))
             .collect();
 
-        self.schemas = schemas;
+        self.schemas = Cow::Owned(schemas);
     }
 
     /// Get all schemas
@@ -236,7 +245,7 @@ impl FhirSchemaModelProvider {
 
     /// Get a specific schema by URL or name
     pub fn get_schema_by_url(&self, url: &str) -> Option<&FhirSchema> {
-        self.schemas.get(url)
+        self.get_schema_by_url_or_name(url)
     }
 
     /// Check if a schema exists by URL (supports both name and URL lookup)
@@ -644,10 +653,28 @@ impl ModelProvider for FhirSchemaModelProvider {
     }
 }
 
+/// The schema compiler requests only the types it needs on a cache miss.
+/// The model stays immutable while held by the validator.
+#[async_trait]
+impl crate::validation::SchemaProvider for FhirSchemaModelProvider {
+    async fn get_schema(&self, name: &str) -> Option<Arc<FhirSchema>> {
+        self.get_schema_by_url_or_name(name).cloned().map(Arc::new)
+    }
+}
+
 /// Embedded schema provider using pre-bundled schemas for fastest startup
-#[derive(Debug)]
 pub struct EmbeddedSchemaProvider {
-    inner: FhirSchemaModelProvider,
+    inner: Arc<FhirSchemaModelProvider>,
+    validator: OnceLock<crate::FhirValidator>,
+}
+
+impl std::fmt::Debug for EmbeddedSchemaProvider {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmbeddedSchemaProvider")
+            .field("version", self.version())
+            .field("schema_count", &self.schema_count())
+            .finish_non_exhaustive()
+    }
 }
 
 impl EmbeddedSchemaProvider {
@@ -664,9 +691,19 @@ impl EmbeddedSchemaProvider {
             ModelFhirVersion::Custom { .. } => FhirVersion::R4, // Default to R4 for custom versions
         };
 
-        let schemas = get_schemas(local_version).clone();
-        let inner = FhirSchemaModelProvider::new(schemas, fhir_version);
-        Self { inner }
+        let inner = Arc::new(FhirSchemaModelProvider::from_store(
+            Cow::Borrowed(get_schemas(local_version)),
+            fhir_version,
+        ));
+        Self {
+            inner,
+            validator: OnceLock::new(),
+        }
+    }
+
+    fn validator(&self) -> &crate::FhirValidator {
+        self.validator
+            .get_or_init(|| crate::FhirValidator::new(self.inner.clone()))
     }
 
     /// Convenience method to create R4 provider
@@ -710,16 +747,8 @@ impl EmbeddedSchemaProvider {
         resource: &serde_json::Value,
         profile_url: &str,
     ) -> Result<crate::types::ValidationResult, Box<crate::types::ValidationError>> {
-        use crate::validation::FhirValidator;
-
-        // Create validator without FHIRPath evaluator (structural validation only)
-        let validator = FhirValidator::from_schemas(self.inner.schemas.clone(), None);
-
-        // Find schema by URL
-        if let Some(schema) = self.inner.schemas.values().find(|s| s.url == profile_url) {
-            Ok(validator
-                .validate(resource, vec![schema.name.clone()])
-                .await)
+        if let Some(key) = self.inner.url_to_name.get(profile_url) {
+            Ok(self.validator().validate(resource, vec![key.clone()]).await)
         } else {
             Err(Box::new(crate::types::ValidationError {
                 error_type: "schema-not-found".to_string(),
@@ -742,14 +771,10 @@ impl EmbeddedSchemaProvider {
         resource: &serde_json::Value,
         resource_type: &str,
     ) -> Result<crate::types::ValidationResult, Box<crate::types::ValidationError>> {
-        use crate::validation::FhirValidator;
-
-        // Create validator without FHIRPath evaluator (structural validation only)
-        let validator = FhirValidator::from_schemas(self.inner.schemas.clone(), None);
-
         // Check if resource type exists
         if self.inner.schemas.contains_key(resource_type) {
-            Ok(validator
+            Ok(self
+                .validator()
                 .validate(resource, vec![resource_type.to_string()])
                 .await)
         } else {
