@@ -13,6 +13,7 @@
 
 mod attachment;
 mod bounds;
+mod bundle;
 pub mod compiled;
 pub mod compiler;
 mod prepared;
@@ -716,6 +717,10 @@ impl FhirValidator {
         // schemas were validated — but only when at least one schema compiled,
         // matching the previous behavior of running inside the schema loop.
         if let Some(schema) = primary_schema {
+            if schema.is_resource && root_path == "Bundle" {
+                self.validate_bundle(resource, &mut errors, &root_path)
+                    .await;
+            }
             let mut base_extension = None;
             self.validate_nested(
                 resource,

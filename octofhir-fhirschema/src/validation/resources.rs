@@ -140,6 +140,9 @@ impl FhirValidator {
         match self.compiler.compile(kind).await {
             Ok(schema) if schema.is_resource && !matches!(kind, "Resource" | "DomainResource") => {
                 self.validate_resource(value, &schema, errors, path);
+                if kind == "Bundle" {
+                    self.validate_bundle(value, errors, path).await;
+                }
                 Some(schema)
             }
             _ => {
