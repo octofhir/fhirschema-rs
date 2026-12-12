@@ -192,6 +192,11 @@ impl FhirSchemaModelProvider {
         Some(current_elements)
     }
 
+    /// Use the immutable catalog bundled for this FHIR release.
+    pub fn from_embedded(version: crate::FhirVersion) -> Self {
+        Self::from_store(Cow::Borrowed(crate::get_schemas(version)), version.into())
+    }
+
     /// Create new provider with schemas and FHIR version
     pub fn new(schemas: HashMap<String, FhirSchema>, fhir_version: ModelFhirVersion) -> Self {
         Self::from_store(Cow::Owned(schemas), fhir_version)

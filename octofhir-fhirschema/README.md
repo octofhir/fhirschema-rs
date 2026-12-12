@@ -1,140 +1,96 @@
 # octofhir-fhirschema
 
-FHIR schema conversion and validation library for Rust.
+Validate FHIR JSON and convert StructureDefinitions to FHIRSchema in Rust.
+The crate includes R4, R4B, R5 and R6 schemas. Local structural validation
+works offline without an HTTP client.
 
-## Overview
-
-This crate provides tools for converting FHIR StructureDefinitions to FHIRSchema format and validating FHIR resources against those schemas. It supports FHIR versions R4, R4B, R5, and R6.
-
-## Installation
-
-Add this to your `Cargo.toml`:
+## Install
 
 ```toml
 [dependencies]
-octofhir-fhirschema = "0.3.36"
+octofhir-fhirschema = { version = "0.3.41", default-features = false }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-For validation with embedded or custom model providers and no HTTP stack:
+The default `http-client` feature provides HTTP client integrations. To embed
+only selected releases, set `OCTOFHIR_FHIR_VERSIONS=R4,R5` when building the
+crate. A release left out of the build has an empty schema catalog.
 
-```toml
-octofhir-fhirschema = { version = "0.3.36", default-features = false }
-```
+## Check a resource
 
-Embedded R4, R4B, R5 and R6 schemas remain available in this mode. The default
-`http-client` feature retains the HTTP provider convenience exports.
-
-## Quick Start
-
-### Converting StructureDefinition to FHIRSchema
+Create the provider once and reuse it across requests. A missing schema
+returns an error. A resource that violates a known schema returns a
+`ValidationResult` with diagnostics.
 
 ```rust
-use octofhir_fhirschema::{translate, StructureDefinition};
+use octofhir_fhirschema::EmbeddedSchemaProvider;
+use serde_json::json;
 
-// Load your StructureDefinition
-let structure_definition: StructureDefinition = serde_json::from_str(json_string)?;
-
-// Convert to FHIRSchema
-let schema = translate(structure_definition, None)?;
-println!("Converted schema: {}", schema.name);
-```
-
-### Validating FHIR Resources
-
-```rust
-use octofhir_fhirschema::{validate, create_validation_context, FhirVersion};
-
-// Create validation context with embedded schemas
-let context = create_validation_context(FhirVersion::R4)?;
-
-// Validate a FHIR resource
-let patient_data = serde_json::json!({
-    "resourceType": "Patient",
-    "id": "example",
-    "active": true
-});
-
-let result = validate(&context, vec![], &patient_data);
-
-if result.valid {
-    println!("Resource is valid!");
-} else {
-    println!("Validation errors: {:?}", result.errors);
+#[tokio::main]
+async fn main() {
+    let provider = EmbeddedSchemaProvider::r4();
+    for active in [json!(true), json!("yes")] {
+        let patient = json!({"resourceType": "Patient", "active": active});
+        let result = provider
+            .validate_resource_against_resource_type(&patient, "Patient")
+            .await
+            .expect("Patient is included in the R4 model");
+        assert_eq!(result.valid, active.is_boolean());
+        for issue in &result.errors {
+            println!("{} {:?} {:?}", issue.error_type, issue.path, issue.message);
+        }
+    }
 }
 ```
 
-### Using Embedded Schemas
+This example checks structure. Use a configured FHIRPath evaluator to check
+invariants and a terminology service for required ValueSet membership.
+See the [validation report](https://github.com/octofhir/fhirschema-rs/blob/main/docs/OFFICIAL_VALIDATION.md)
+for the tested cases, skipped checks and current limitations.
 
-The crate includes precompiled schemas for faster startup:
+## Apply a local profile
+
+Translate a differential and add it to the selected core model when setting up
+your application. The example requires a Patient to have an active flag.
 
 ```rust
-use octofhir_fhirschema::{FhirVersion, get_schema, list_resources};
+use octofhir_fhirschema::{FhirValidator, FhirVersion, get_schemas, translate};
+use serde_json::json;
 
-// List available resource types
-let resources = list_resources(FhirVersion::R4);
-println!("Available resources: {:?}", resources);
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let definition = serde_json::from_value(json!({
+        "resourceType": "StructureDefinition",
+        "url": "https://example.org/StructureDefinition/LocalPatient",
+        "name": "LocalPatient", "status": "active", "kind": "resource",
+        "type": "Patient", "abstract": false, "derivation": "constraint",
+        "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+        "differential": {"element": [
+            {"id": "Patient", "path": "Patient"},
+            {"id": "Patient.active", "path": "Patient.active", "min": 1}
+        ]}
+    }))?;
+    let profile = translate(definition, None)?;
+    let url = profile.url.clone();
+    let mut schemas = get_schemas(FhirVersion::R4).clone();
+    schemas.insert(url.clone(), profile);
+    let validator = FhirValidator::from_schemas(schemas, None);
 
-// Get a specific schema
-if let Some(patient_schema) = get_schema(FhirVersion::R4, "Patient") {
-    println!("Patient schema loaded");
+    let mut patient = json!({"resourceType": "Patient", "id": "example"});
+    assert!(!validator.validate(&patient, vec![url.clone()]).await.valid);
+    patient["active"] = json!(false);
+    assert!(validator.validate(&patient, vec![url]).await.valid);
+    Ok(())
 }
 ```
 
-## Features
+## Further reading
 
-- **Schema Conversion**: Convert FHIR StructureDefinitions to FHIRSchema format
-- **Resource Validation**: Validate FHIR resources against schemas
-- **Multi-Version Support**: R4, R4B, R5, and R6 FHIR versions
-- **Embedded Schemas**: Precompiled schemas for fast startup
-- **Type Safety**: Full Rust type safety and error handling
-- **Performance**: Efficient validation with minimal allocations
+- [Rust API](https://docs.rs/octofhir-fhirschema/)
+- [Run an R4 example in the browser](https://octofhir.com/try/#validate)
+- [Reproduce the provider benchmarks](https://github.com/octofhir/fhirschema-rs/blob/main/docs/VALIDATION_LAB.md)
+- [Source and development builds](https://github.com/octofhir/fhirschema-rs)
 
-## Core Types
-
-- `FhirSchema` - Converted schema format
-- `StructureDefinition` - Input FHIR structure definition
-- `ValidationContext` - Container for schemas used in validation
-- `ValidationResult` - Validation results with success flag and errors
-- `FhirSchemaValidator` - Main validator implementation
-
-## Provider Pattern
-
-The crate supports different schema providers:
-
-```rust
-use octofhir_fhirschema::{EmbeddedSchemaProvider, DynamicSchemaProvider, FhirVersion};
-
-// Use embedded schemas (fastest)
-let provider = EmbeddedSchemaProvider::new(FhirVersion::R4)?;
-
-// Use dynamic schemas (more flexible)
-let provider = DynamicSchemaProvider::new();
-```
-
-## Error Handling
-
-All operations return `Result` types with detailed error information:
-
-```rust
-use octofhir_fhirschema::{FhirSchemaError, Result};
-
-match translate(structure_def, None) {
-    Ok(schema) => println!("Success: {}", schema.name),
-    Err(FhirSchemaError::JsonError(e)) => eprintln!("JSON error: {}", e),
-    Err(FhirSchemaError::ValidationError(e)) => eprintln!("Validation error: {}", e),
-    Err(e) => eprintln!("Other error: {}", e),
-}
-```
-
-## License
-
-Licensed under either of
-
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT License ([LICENSE-MIT](LICENSE-MIT))
-
-at your option.
-
-## Repository
-
-This crate is part of the [OctoFHIR](https://github.com/octofhir/fhirschema-rs) project.
+Dual-licensed under [Apache 2.0](https://github.com/octofhir/fhirschema-rs/blob/main/LICENSE-APACHE)
+or [MIT](https://github.com/octofhir/fhirschema-rs/blob/main/LICENSE-MIT).

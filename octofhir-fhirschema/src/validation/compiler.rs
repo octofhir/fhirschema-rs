@@ -125,7 +125,7 @@ impl SchemaCompiler {
     #[async_recursion]
     async fn compile_loaded(
         &self,
-        schema: &FhirSchema,
+        schema: &Arc<FhirSchema>,
         visiting: &HashSet<String>,
         depth: usize,
     ) -> Result<CompiledSchema, CompileError> {
@@ -201,28 +201,18 @@ impl SchemaCompiler {
     /// Resolve inheritance chain from base to derived
     async fn resolve_chain(
         &self,
-        schema: &FhirSchema,
+        schema: &Arc<FhirSchema>,
     ) -> Result<Vec<Arc<FhirSchema>>, CompileError> {
-        let mut chain = vec![Arc::new(schema.clone())];
-        let mut current = schema.clone();
-        let mut visited = HashSet::new();
-        visited.insert(schema.url.clone());
-
-        // Follow base references
-        while let Some(base_url) = &current.base {
-            if visited.contains(base_url) {
-                // Cycle detected
+        let mut chain = vec![schema.clone()];
+        let mut visited = HashSet::from([schema.url.clone()]);
+        while let Some(base_url) = chain.last().and_then(|current| current.base.as_ref()) {
+            if !visited.insert(base_url.clone()) {
                 break;
             }
-            visited.insert(base_url.clone());
-
-            if let Some(base_schema) = self.schema_provider.get_schema_by_url(base_url).await {
-                chain.push(base_schema.clone());
-                current = (*base_schema).clone();
-            } else {
-                // Base not found, stop here
+            let Some(base) = self.schema_provider.get_schema_by_url(base_url).await else {
                 break;
-            }
+            };
+            chain.push(base);
         }
 
         // Reverse so base comes first
@@ -240,7 +230,7 @@ impl SchemaCompiler {
 
         Self::apply_r4_questionnaire_erratum(&mut merged);
         for schema in chain.iter().skip(1) {
-            merged = self.merge_schemas(&merged, schema);
+            merged = self.merge_schemas(merged, schema);
             Self::apply_r4_questionnaire_erratum(&mut merged);
         }
 
@@ -267,9 +257,7 @@ impl SchemaCompiler {
     }
 
     /// Merge two schemas (base + overlay)
-    fn merge_schemas(&self, base: &FhirSchema, overlay: &FhirSchema) -> FhirSchema {
-        let mut result = base.clone();
-
+    fn merge_schemas(&self, mut result: FhirSchema, overlay: &FhirSchema) -> FhirSchema {
         // Overlay takes precedence for metadata
         result.url = overlay.url.clone();
         result.name = overlay.name.clone();

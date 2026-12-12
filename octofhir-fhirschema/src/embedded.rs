@@ -59,6 +59,17 @@ pub enum FhirVersion {
     R6,
 }
 
+impl From<FhirVersion> for octofhir_fhir_model::FhirVersion {
+    fn from(version: FhirVersion) -> Self {
+        match version {
+            FhirVersion::R4 => Self::R4,
+            FhirVersion::R4B => Self::R4B,
+            FhirVersion::R5 => Self::R5,
+            FhirVersion::R6 => Self::R6,
+        }
+    }
+}
+
 impl FhirVersion {
     pub fn as_str(&self) -> &'static str {
         match self {

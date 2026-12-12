@@ -412,6 +412,30 @@ impl FhirValidator {
         }
     }
 
+    /// Build a reusable validator over a bundled release. The validator
+    /// borrows the static schema collection and compiles types on demand.
+    /// Reuse this instance across requests to retain the compiled plans.
+    ///
+    /// ```
+    /// use octofhir_fhirschema::{FhirValidator, FhirVersion};
+    /// # tokio::runtime::Runtime::new().unwrap().block_on(async {
+    /// let validator = FhirValidator::from_embedded(FhirVersion::R4, None);
+    /// let patient = serde_json::json!({"resourceType":"Patient", "active":true});
+    /// let result = validator.validate(&patient, vec!["Patient".into()]).await;
+    /// assert!(result.valid);
+    /// # });
+    /// ```
+    pub fn from_embedded(
+        version: crate::FhirVersion,
+        evaluator: Option<Arc<dyn FhirPathEvaluator>>,
+    ) -> Self {
+        let provider = Arc::new(crate::FhirSchemaModelProvider::from_embedded(version));
+        match evaluator {
+            Some(evaluator) => Self::new_with_fhirpath(provider, evaluator),
+            None => Self::new(provider),
+        }
+    }
+
     // =========================================================================
     // Convenience constructors for tests
     // =========================================================================

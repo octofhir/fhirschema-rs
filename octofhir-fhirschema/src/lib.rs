@@ -1,23 +1,4 @@
-//! octofhir-fhirschema - FHIR Schema validation and conversion library.
-//!
-//! This crate provides:
-//! - FHIR Schema validation with FHIRPath constraint support
-//! - StructureDefinition to FhirSchema conversion
-//! - Model and validation providers for FHIR operations
-//!
-//! # Quick Start
-//!
-//! ```ignore
-//! use octofhir_fhirschema::{ValidationProviderBuilder, FhirVersion};
-//!
-//! // Create a validation provider
-//! let provider = ValidationProviderBuilder::new(FhirVersion::R4)
-//!     .with_embedded_schemas()
-//!     .build()?;
-//!
-//! // Validate a resource
-//! let result = provider.validate(&resource, "Patient").await?;
-//! ```
+#![doc = include_str!("../README.md")]
 //!
 //! # Module Organization
 //!

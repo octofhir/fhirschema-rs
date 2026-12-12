@@ -32,7 +32,6 @@ use super::validation_provider::FhirSchemaValidationProvider;
 use crate::embedded::{FhirVersion, get_schemas};
 use crate::terminology::TerminologyService;
 use crate::types::FhirSchema;
-use octofhir_fhir_model::provider::FhirVersion as ModelFhirVersion;
 
 /// Builder for creating [`FhirSchemaValidationProvider`] instances.
 ///
@@ -206,16 +205,9 @@ impl ValidationProviderBuilder {
             )
         })?;
 
-        let model_fhir_version = match self.fhir_version {
-            FhirVersion::R4 => ModelFhirVersion::R4,
-            FhirVersion::R4B => ModelFhirVersion::R4B,
-            FhirVersion::R5 => ModelFhirVersion::R5,
-            FhirVersion::R6 => ModelFhirVersion::R6,
-        };
-
         let schema_provider = Arc::new(FhirSchemaModelProvider::from_store(
             schemas,
-            model_fhir_version,
+            self.fhir_version.into(),
         ));
 
         let mut provider = FhirSchemaValidationProvider::from_model(schema_provider);

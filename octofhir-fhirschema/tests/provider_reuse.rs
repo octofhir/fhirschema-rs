@@ -113,3 +113,34 @@ async fn a_dynamic_context_uses_its_own_profiles() {
             .is_err()
     );
 }
+
+#[tokio::test]
+async fn borrowed_validator_keeps_release_specific_definitions() {
+    use octofhir_fhirschema::FhirValidator;
+    for version in [
+        FhirVersion::R4,
+        FhirVersion::R4B,
+        FhirVersion::R5,
+        FhirVersion::R6,
+    ] {
+        let schemas = get_schemas(version);
+        if schemas.is_empty() {
+            continue;
+        }
+        let v = FhirValidator::from_embedded(version, None);
+        let owned = FhirValidator::from_schemas(schemas.clone(), None);
+        let url = schemas["Patient"].url.clone();
+        for patient in [
+            json!({"resourceType":"Patient","active":true}),
+            json!({"resourceType":"Patient","active":"true"}),
+        ] {
+            for name in ["Patient", &url] {
+                let result = v.validate(&patient, vec![name.to_owned()]).await;
+                let previous = owned.validate(&patient, vec![name.to_owned()]).await;
+                assert_eq!(result.valid, previous.valid, "{version:?} {name}");
+                assert_eq!(result.errors.len(), previous.errors.len());
+                assert_eq!(result.valid, patient["active"].is_boolean());
+            }
+        }
+    }
+}
