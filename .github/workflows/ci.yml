@@ -8,6 +8,8 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  AUDIT_VERSION: '0.23.0'
+  TARPAULIN_VERSION: '0.38.1'
 
 jobs:
   offline-model:
@@ -90,8 +92,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo-audit
+        id: cached-tool
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: ${{ runner.os }}-${{ runner.arch }}-cargo-audit-${{ env.AUDIT_VERSION }}
       - name: Install cargo-audit
-        run: cargo install cargo-audit
+        if: steps.cached-tool.outputs.cache-hit != 'true'
+        run: cargo install cargo-audit --locked --version "=$AUDIT_VERSION"
       - name: Run security audit
         run: cargo audit
 
@@ -101,8 +110,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Install tarpaulin
-        run: cargo install cargo-tarpaulin
+      - name: Cache cargo-tarpaulin
+        id: cached-tool
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-tarpaulin
+          key: ${{ runner.os }}-${{ runner.arch }}-cargo-tarpaulin-${{ env.TARPAULIN_VERSION }}
+      - name: Install cargo-tarpaulin
+        if: steps.cached-tool.outputs.cache-hit != 'true'
+        run: cargo install cargo-tarpaulin --locked --version "=$TARPAULIN_VERSION"
       - name: Generate code coverage
         run: cargo tarpaulin --verbose --all-features --workspace --timeout 120 --out xml
       - name: Upload to codecov.io
