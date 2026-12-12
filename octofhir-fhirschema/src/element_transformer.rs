@@ -377,11 +377,14 @@ fn content_reference_to_element_reference(
     reference: &str,
     structure_definition: &StructureDefinition,
 ) -> Vec<String> {
-    // Remove the # prefix and split
-    let path_parts: Vec<&str> = reference.trim_start_matches('#').split('.').collect();
-    let mut result = vec![structure_definition.url.clone()];
-
-    for part in path_parts.iter().skip(1) {
+    let (external, path) = reference.split_once('#').unwrap_or(("", reference));
+    let url = if external.is_empty() {
+        &structure_definition.url
+    } else {
+        external
+    };
+    let mut result = vec![url.to_owned()];
+    for part in path.split('.').skip(1) {
         result.push("elements".to_string());
         result.push(part.to_string());
     }
@@ -396,6 +399,16 @@ fn build_element_content_reference(
 ) -> FhirSchemaElement {
     let mut result = element.clone();
 
+    result.content_reference_profile = get_extension(
+        &definition_element.extension,
+        "http://hl7.org/fhir/StructureDefinition/contentReferenceProfile",
+    )
+    .and_then(|e| {
+        e.value_uri
+            .clone()
+            .or_else(|| e.value_canonical.clone())
+            .or_else(|| e.value_url.clone())
+    });
     if let Some(content_reference) = &definition_element.content_reference {
         result.element_reference = Some(content_reference_to_element_reference(
             content_reference,
@@ -438,6 +451,7 @@ pub fn transform_element(
         max: None,
         refers: preprocessed.refers.clone(),
         element_reference: None,
+        content_reference_profile: None,
         short: element.short.clone(),
         binding: None,
         pattern: None,

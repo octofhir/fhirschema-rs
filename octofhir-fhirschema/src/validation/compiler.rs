@@ -19,6 +19,8 @@ use super::compiled::{
     is_primitive_type,
 };
 
+mod content;
+
 /// Error during schema compilation
 #[derive(Debug, Clone)]
 pub struct CompileError {
@@ -130,7 +132,16 @@ impl SchemaCompiler {
 
         // 2. Resolve inheritance chain and merge
         let chain = self.resolve_chain(schema).await?;
-        let merged = self.merge_chain(&chain);
+        let mut merged = self.merge_chain(&chain);
+        if let Some(elements) = &mut merged.elements {
+            self.link_contents(
+                elements,
+                &mut vec![merged.url.clone()],
+                &mut HashMap::new(),
+                0,
+            )
+            .await?;
+        }
 
         // 3. Recursively expand all element types
         let elements = self
@@ -332,6 +343,14 @@ impl SchemaCompiler {
         overlay: &FhirSchemaElement,
     ) -> FhirSchemaElement {
         let mut result = base.clone();
+
+        if overlay.element_reference.is_some() {
+            result.element_reference = overlay.element_reference.clone();
+        }
+
+        if overlay.content_reference_profile.is_some() {
+            result.content_reference_profile = overlay.content_reference_profile.clone();
+        }
 
         // Overlay cardinality
         if overlay.min.is_some() {
@@ -586,6 +605,7 @@ impl SchemaCompiler {
             max: element.max,
             children,
             element_reference: element.element_reference.clone(),
+            unresolved_content_profile: element.content_reference_profile.as_deref().map(Arc::from),
             binding,
             reference_targets: element.refers.clone(),
             constraints,

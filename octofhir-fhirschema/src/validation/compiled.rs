@@ -76,6 +76,8 @@ pub struct CompiledElement {
     /// Stored as the transformer's segment path `[url, "elements", name, ...]`;
     /// resolved against the root schema during validation.
     pub element_reference: Option<Vec<String>>,
+    /// A profile link with no local target. Report only at present occurrences.
+    pub unresolved_content_profile: Option<Arc<str>>,
     /// Binding info for coded elements
     pub binding: Option<CompiledBinding>,
     /// Reference target types (for Reference elements)
@@ -136,6 +138,7 @@ impl Default for CompiledElement {
             max: None,
             children: HashMap::new(),
             element_reference: None,
+            unresolved_content_profile: None,
             binding: None,
             reference_targets: None,
             constraints: Vec::new(),

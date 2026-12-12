@@ -120,6 +120,12 @@ pub struct FhirSchemaElement {
     /// Element references (contentReference)
     #[serde(rename = "elementReference", skip_serializing_if = "Option::is_none")]
     pub element_reference: Option<Vec<String>>,
+    /// Optional profile of the referenced element, including the element ID fragment.
+    #[serde(
+        rename = "contentReferenceProfile",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub content_reference_profile: Option<String>,
 
     // Documentation
     /// Short description

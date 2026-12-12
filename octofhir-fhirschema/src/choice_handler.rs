@@ -184,6 +184,7 @@ mod tests {
                     value_string: None,
                     value_canonical: None,
                     value_url: None,
+                    value_uri: None,
                     value_boolean: Some(value),
                 }]
             }),

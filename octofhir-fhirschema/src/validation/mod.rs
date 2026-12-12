@@ -37,6 +37,13 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 use std::sync::LazyLock;
 
+/// Shared context for traversing profile rules against a single resource.
+#[derive(Clone, Copy)]
+struct ConstraintContext<'a> {
+    root: &'a HashMap<String, CompiledElement>,
+    variables: &'a HashMap<String, Arc<JsonValue>>,
+}
+
 /// Default maximum recursion depth for `targetProfile` conformance validation.
 /// A referenced resource may itself carry references with their own
 /// `targetProfile`; this bounds how deep the transitive check descends.
@@ -1213,6 +1220,7 @@ impl FhirValidator {
             return;
         }
 
+        let element = Self::content(root, element);
         match &element.type_info {
             CompiledTypeInfo::Reference => {
                 let targets = match &element.reference_targets {
@@ -1232,15 +1240,7 @@ impl FhirValidator {
             CompiledTypeInfo::Attachment
             | CompiledTypeInfo::Complex
             | CompiledTypeInfo::BackboneElement => {
-                // Descend into children, resolving contentReference reuse.
-                let children = if element.children.is_empty()
-                    && let Some(target) =
-                        Self::resolve_element_reference(root, element.element_reference.as_deref())
-                {
-                    &target.children
-                } else {
-                    &element.children
-                };
+                let children = &element.children;
                 if !children.is_empty() {
                     self.collect_reference_checks(value, children, root, path, out);
                 }
@@ -1566,6 +1566,23 @@ impl FhirValidator {
         path: &str,
         root: &HashMap<String, CompiledElement>,
     ) {
+        if let Some(reference) = &element.unresolved_content_profile {
+            errors.push(ValidationError {
+                error_type: FhirSchemaErrorCode::InvalidValue.to_string(),
+                path: self.path_to_vec(path),
+                message: Some(format!(
+                    "Invalid or unresolved contentReferenceProfile '{reference}'"
+                )),
+                value: None,
+                expected: None,
+                got: None,
+                schema_path: None,
+                constraint_key: None,
+                constraint_expression: None,
+                constraint_severity: None,
+            });
+        }
+        let element = Self::content(root, element);
         if let Some(limits) = &element.limits
             && let Some(reason) = limits.violation(value, element.context_type())
         {
@@ -1611,18 +1628,7 @@ impl FhirValidator {
                 if element.type_info == CompiledTypeInfo::Attachment {
                     self.validate_attachment(value, errors, path);
                 }
-                // Recursively validate using inlined children. When the element
-                // reuses another element's definition via `contentReference`
-                // (its own children are empty), resolve the target element from
-                // the root schema and validate against its children instead.
-                let children = if element.children.is_empty()
-                    && let Some(target) =
-                        Self::resolve_element_reference(root, element.element_reference.as_deref())
-                {
-                    &target.children
-                } else {
-                    &element.children
-                };
+                let children = &element.children;
                 self.validate_required_children(value, element, children, errors, path);
                 self.validate_complex(value, children, errors, path, root);
             }
@@ -2174,33 +2180,33 @@ impl FhirValidator {
         obj.contains_key(name) || obj.contains_key(&format!("_{name}"))
     }
 
-    /// Resolve a `contentReference` target to the element it reuses.
-    ///
-    /// `reference` is the transformer's segment path, `[url, "elements", name,
-    /// "elements", name, ...]`. The names after each `"elements"` marker form a
-    /// path from the root schema elements, descending through `children`. Used
-    /// for self-referential structures such as `QuestionnaireResponse.item.item`.
-    fn resolve_element_reference<'a>(
+    /// A content reference shares a definition, including required children,
+    /// bindings and invariants. Cardinality belongs to the referring field.
+    /// Walk the path without allocating. Do not follow further links here,
+    /// since recursive definitions must advance through the instance tree.
+    fn content<'a>(
         root: &'a HashMap<String, CompiledElement>,
-        reference: Option<&[String]>,
-    ) -> Option<&'a CompiledElement> {
-        let reference = reference?;
-        let mut names = Vec::new();
-        let mut it = reference.iter();
-        it.next(); // skip the leading resource/type url
-        while let Some(seg) = it.next() {
-            if seg == "elements"
-                && let Some(name) = it.next()
-            {
-                names.push(name.as_str());
+        element: &'a CompiledElement,
+    ) -> &'a CompiledElement {
+        let Some([_, mut_path @ ..]) = element.element_reference.as_deref() else {
+            return element;
+        };
+        let mut path = mut_path;
+        let mut children = root;
+        while let [marker, name, rest @ ..] = path {
+            if marker != "elements" {
+                return element;
             }
+            let Some(target) = children.get(name) else {
+                return element;
+            };
+            if rest.is_empty() {
+                return target;
+            }
+            children = &target.children;
+            path = rest;
         }
-        let (first, rest) = names.split_first()?;
-        let mut current = root.get(*first)?;
-        for name in rest {
-            current = current.children.get(*name)?;
-        }
-        Some(current)
+        element
     }
 
     /// Convert path string to vector for ValidationError
@@ -2530,7 +2536,10 @@ impl FhirValidator {
         self.validate_child_constraints::<true>(
             obj,
             &schema.elements,
-            variables,
+            ConstraintContext {
+                root: &schema.elements,
+                variables,
+            },
             errors,
             path,
             cache,
@@ -2542,7 +2551,7 @@ impl FhirValidator {
         &self,
         obj: &serde_json::Map<String, JsonValue>,
         elements: &HashMap<String, CompiledElement>,
-        variables: &HashMap<String, Arc<JsonValue>>,
+        context: ConstraintContext<'_>,
         errors: &mut Vec<ValidationError>,
         path: &mut String,
         cache: &mut Option<prepared::ConstraintRun>,
@@ -2560,6 +2569,7 @@ impl FhirValidator {
             else {
                 continue;
             };
+            let element = Self::content(context.root, element);
             let check_invariants = cache.is_some() && !element.constraints.is_empty();
             let check_binding = self.terminology_service.is_some()
                 && element
@@ -2573,7 +2583,7 @@ impl FhirValidator {
                 path.push('.');
             }
             path.push_str(key);
-            self.validate_element_constraints(value, element, variables, errors, path, cache)
+            self.validate_element_constraints(value, element, context, errors, path, cache)
                 .await;
             path.truncate(parent_len);
         }
@@ -2584,7 +2594,7 @@ impl FhirValidator {
         &self,
         value: &JsonValue,
         element: &compiled::CompiledElement,
-        variables: &HashMap<String, Arc<JsonValue>>,
+        context: ConstraintContext<'_>,
         errors: &mut Vec<ValidationError>,
         path: &mut String,
         cache: &mut Option<prepared::ConstraintRun>,
@@ -2595,26 +2605,23 @@ impl FhirValidator {
             for (i, item) in arr.iter().enumerate() {
                 write!(path, "[{i}]").unwrap();
                 self.validate_single_element_constraints(
-                    item, element, variables, errors, path, cache,
+                    item, element, context, errors, path, cache,
                 )
                 .await;
                 path.truncate(parent_len);
             }
         } else {
-            self.validate_single_element_constraints(
-                value, element, variables, errors, path, cache,
-            )
-            .await;
+            self.validate_single_element_constraints(value, element, context, errors, path, cache)
+                .await;
         }
     }
 
     /// Validate constraints for a single (non-array) element value.
-    #[async_recursion::async_recursion]
     async fn validate_single_element_constraints(
         &self,
         value: &JsonValue,
         element: &compiled::CompiledElement,
-        variables: &HashMap<String, Arc<JsonValue>>,
+        context: ConstraintContext<'_>,
         errors: &mut Vec<ValidationError>,
         path: &mut String,
         cache: &mut Option<prepared::ConstraintRun>,
@@ -2623,7 +2630,7 @@ impl FhirValidator {
         self.validate_constraints(
             value,
             &element.constraints,
-            variables,
+            context.variables,
             errors,
             path,
             element.context_type(),
@@ -2636,14 +2643,14 @@ impl FhirValidator {
         self.validate_binding(value, element, errors, path).await;
 
         if let JsonValue::Object(obj) = value {
-            self.validate_child_constraints::<false>(
+            Box::pin(self.validate_child_constraints::<false>(
                 obj,
                 &element.children,
-                variables,
+                context,
                 errors,
                 path,
                 cache,
-            )
+            ))
             .await;
         }
     }

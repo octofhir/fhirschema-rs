@@ -196,6 +196,9 @@ pub struct StructureDefinitionExtension {
     /// URL value
     #[serde(rename = "valueUrl", skip_serializing_if = "Option::is_none")]
     pub value_url: Option<String>,
+    /// URI of a profiled element reused by a content reference.
+    #[serde(rename = "valueUri", skip_serializing_if = "Option::is_none")]
+    pub value_uri: Option<String>,
     /// Boolean value
     #[serde(rename = "valueBoolean", skip_serializing_if = "Option::is_none")]
     pub value_boolean: Option<bool>,
