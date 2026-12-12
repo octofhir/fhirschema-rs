@@ -52,23 +52,22 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-With the library at [76edd22](https://github.com/octofhir/fhirschema-rs/commit/76edd22)
-and the [pinned runner](https://github.com/octofhir/fhirschema-rs/commit/f6af4f7),
-**634 of 888** compared checks agreed (71.40%). Error counts matched on 560.
+At [375efa2](https://github.com/octofhir/fhirschema-rs/commit/375efa2e0b8fa1e0b518fa73d88c3c8c01a31fd9),
+**659 of 888** compared checks agreed (74.21%). Error counts matched on 586.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 599 | 428 | 148 | 23 | 118 |
+| R4 | 599 | 453 | 124 | 22 | 118 |
 | R4B | 8 | 6 | 1 | 1 | 1 |
 | R5 | 281 | 200 | 73 | 8 | 32 |
-| Total | 888 | 634 | 222 | 32 | 151 |
+| Total | 888 | 659 | 198 | 31 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 831 | 595 | 209 | 27 | 113 |
+| Base | 831 | 620 | 185 | 26 | 113 |
 | Profile | 57 | 39 | 13 | 5 | 38 |
 
 ## What changed
@@ -84,16 +83,35 @@ retrieves attachment URLs.
 Two more corrections came from enforcing Questionnaire item limits for
 [media type](https://hl7.org/fhir/R4/extension-mimetype.html) and
 [maximum attachment size](https://hl7.org/fhir/R4/extension-maxsize.html).
-Of the 11 changed verdicts, all 11 resolved disagreements. The selection and
-all skip decisions stayed the same.
+This brought agreement to 634/888. The next 25 corrections brought the
+Questionnaire suite from 59 to 84 agreements out of 100. None of the previously
+matching verdicts changed to a disagreement. The same 151 checks were skipped.
 
-## Reading the remaining differences
+## Questionnaire answers
 
-The questionnaire suite still has 41 disagreements out of 100 comparisons.
-Start with enableWhen launch context and answer constraints. The terminology
-and profile suites are also useful sources of regression tests. The offline
-run cannot reproduce every Java terminology or package resolution decision.
-Check the individual issue paths before treating a disagreement as a library bug.
+The runner enables the library’s optional `ucum` feature. It uses
+`octofhir-ucum` with platform math and no command-line or search dependencies.
+Different UCUM codes in SDC quantity bounds are converted into the bound's units.
+Without the feature, only like codes are compared numerically. Display labels
+alone do not establish a unit. A bound lacking comparable coded units raises an
+issue. A quantity carrying a comparator does not represent a single point
+and is left out of numeric range checks.
+
+Each repeated group and each answer provides a separate scope for child questions.
+The nearest enclosing answer scope takes precedence for `enableWhen`.
+Incomplete responses can omit required answers while `in-progress`.
+[R4 que-12](https://hl7.org/fhir/R4/questionnaire-definitions.html#Questionnaire.item.enableBehavior)
+has a discrepancy between the prose and expression. For the original R4 core
+rule only, schema compilation applies the [R4B threshold](https://hl7.org/fhir/R4B/questionnaire-definitions.html#Questionnaire.item.enableBehavior)
+of more than one condition. The source StructureDefinition stays unchanged.
+
+The validator checks explicit answer options, exclusive choices and fully
+enumerated contained ValueSets. Filtered or external sets require a terminology
+service for a membership decision. Only regular expressions supported by the
+Rust regex engine within the size limit are evaluated. `maxDecimalPlaces`
+uses the numeric value available after JSON parsing, which can lose trailing zeros.
+Partial dates overlapping a bound are indeterminate. For example, the runner
+does not reject June 30 solely because the maximum is specified as June.
 
 ## Local performance
 
@@ -102,7 +120,7 @@ enabled. A single in-process validator awaits each validation sequentially.
 The benchmark excludes startup, downloads and report writing. See
 [Validation Lab](VALIDATION_LAB.md) for separate live Java comparisons.
 
-On an Apple M1 with macOS 26.5 and Rust 1.100.0, three release runs after
+At the earlier baseline `c9c1489`, on an Apple M1 with macOS 26.5 and Rust 1.100.0, three release runs after
 compilation finished measured 31,723, 36,069 and 33,949 validations per second.
 The median was **33,949 validations/s** over 60,000 validations per run. The
 fixtures are the R4 resources in `octofhir-fhirschema/tests/fixtures/r4`.

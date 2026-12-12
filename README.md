@@ -20,8 +20,24 @@ This project provides:
 
 Run `just official-fhir-runner` to compare JSON validation with the Java outcomes
 recorded by HL7. The [validation report](docs/OFFICIAL_VALIDATION.md) breaks down
-agreement and skipped checks by FHIR release. For a local throughput measurement,
+agreement and skipped checks by FHIR release. The corpus is pinned to
+the December 10, 2026 HL7 revision. For a local throughput measurement,
 run `just validation-lab` and see the [benchmark method](docs/VALIDATION_LAB.md).
+
+### Questionnaire answers
+
+With a contained Questionnaire or a configured `QuestionnaireProvider`, the
+validator checks nested answers, options, cardinality and value limits locally.
+Enable the optional `ucum` feature to compare different UCUM codes in SDC
+quantity bounds, such as a minimum of 0.5 g and an answer of 500 mg.
+
+```toml
+octofhir-fhirschema = { git = "https://github.com/octofhir/fhirschema-rs", rev = "375efa2e0b8fa1e0b518fa73d88c3c8c01a31fd9", default-features = false, features = ["ucum"] }
+```
+
+The feature is available on `main` and requires a version containing these
+changes. See [the offline validation rules](docs/OFFICIAL_VALIDATION.md#questionnaire-answers)
+for precision, scope and terminology limits.
 
 ## Project Structure
 
