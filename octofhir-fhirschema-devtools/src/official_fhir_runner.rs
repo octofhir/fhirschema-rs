@@ -9,6 +9,8 @@
 
 #[path = "official/corpus.rs"]
 mod corpus;
+#[path = "official/diff.rs"]
+mod diff;
 #[path = "official/engine.rs"]
 mod engine;
 
@@ -27,9 +29,11 @@ use std::process::Command;
 use std::time::Instant;
 
 #[derive(Debug, Parser)]
-#[command(name = "official-fhir-runner")]
+#[command(name = "official-fhir-runner", args_conflicts_with_subcommands = true)]
 #[command(about = "Run OctoFHIR against the official FHIR validator test cases")]
 struct Args {
+    #[command(subcommand)]
+    command: Option<diff::Command>,
     #[arg(
         long,
         default_value = "target/official-fhir-runner/fhir-test-cases",
@@ -95,14 +99,14 @@ struct Args {
     terminology_server: String,
 }
 
-#[derive(Debug, Clone, Copy, ValueEnum, Serialize)]
+#[derive(Debug, Clone, Copy, ValueEnum, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 enum OctofhirRunner {
     Library,
     Cli,
 }
 
-#[derive(Debug, Clone, Copy, ValueEnum, Serialize)]
+#[derive(Debug, Clone, Copy, ValueEnum, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 enum OctofhirProfileMode {
     ResourceType,
@@ -110,7 +114,7 @@ enum OctofhirProfileMode {
     ResourceTypeAndMetaProfile,
 }
 
-#[derive(Debug, Serialize, Default)]
+#[derive(Debug, Serialize, Deserialize, Default, PartialEq)]
 struct Totals {
     compared: usize,
     agree: usize,
@@ -140,9 +144,9 @@ impl Totals {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 struct Report {
-    revision: &'static str,
+    revision: String,
     suite_url: String,
     runner: OctofhirRunner,
     octofhir_profile_mode: OctofhirProfileMode,
@@ -151,7 +155,7 @@ struct Report {
     max_tests: Option<usize>,
     manifest_cases: usize,
     manifest_runs: usize,
-    excluded: BTreeMap<&'static str, usize>,
+    excluded: BTreeMap<String, usize>,
     totals: Totals,
     by_version: BTreeMap<String, Totals>,
     by_step: BTreeMap<String, Totals>,
@@ -168,7 +172,7 @@ struct Run<'a> {
     expected_errors: usize,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 struct CaseReport {
     name: String,
     module: String,
@@ -263,6 +267,9 @@ fn select<'a>(
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = Args::parse();
+    if let Some(command) = args.command {
+        return command.run();
+    }
     fs::create_dir_all(&args.output)?;
     let root = ensure_test_cases(&args).await?;
     let manifest = load_manifest(&root)?;
@@ -327,7 +334,7 @@ async fn main() -> Result<()> {
         cases.push(case);
     }
     let report = Report {
-        revision: corpus::REVISION,
+        revision: corpus::REVISION.into(),
         suite_url: args.download_url,
         runner: args.runner,
         octofhir_profile_mode: args.octofhir_profile_mode,
@@ -336,7 +343,7 @@ async fn main() -> Result<()> {
         max_tests: args.max_tests,
         manifest_cases,
         manifest_runs,
-        excluded,
+        excluded: excluded.into_iter().map(|(k, v)| (k.into(), v)).collect(),
         totals,
         by_version,
         by_step,

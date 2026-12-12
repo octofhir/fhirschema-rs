@@ -31,6 +31,33 @@ target/release/official-fhir-runner --module questionnaire --verbose \
 Use `--fail-on-mismatch` to fail on any disagreement or skipped selected check.
 An empty selection or a run with no completed comparisons always fails.
 
+## Detect regressions
+
+Preserve the full report before changing the validator. Run the same command
+again after the change, then compare the two files offline.
+
+```sh
+just official-fhir-runner
+dir=target/official-fhir-runner
+cp "$dir/official-fhir-runner-report.json" "$dir/before.json"
+# Apply the change and run the same suite.
+just official-fhir-runner
+target/release/official-fhir-runner compare "$dir/before.json" \
+  "$dir/official-fhir-runner-report.json" --json --fail-on-regression
+```
+
+Omit `--json` for a readable list of changed checks. The comparison pairs by
+release, suite, step, name and fixture path. It rejects duplicate or missing
+checks, inconsistent totals, a different corpus revision or changed Java
+expectations, filters or runner settings. Row order and timing do not matter.
+
+The gate fails when a previous agreement turns into a disagreement or a
+previously executed check is skipped, even if the overall score improves.
+Newly executable checks have their own list. It compares verdicts only.
+For example, a changed diagnostic on an already invalid input will not fail
+the gate. Keep the same local corpus and terminology service across runs.
+The report records whether terminology was enabled, without its URL.
+
 ## What gets counted
 
 The manifest contains 1,340 cases. A test with a profile can have two separate
