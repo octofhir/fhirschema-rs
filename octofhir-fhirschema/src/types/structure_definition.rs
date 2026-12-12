@@ -155,7 +155,7 @@ pub struct StructureDefinitionElement {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extension: Option<Vec<StructureDefinitionExtension>>,
 
-    /// Pattern\[x\] and Fixed\[x\] fields - handled dynamically
+    /// Polymorphic pattern, fixed and value bounds plus additional element fields.
     #[serde(flatten)]
     pub pattern_fields: HashMap<String, serde_json::Value>,
 

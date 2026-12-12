@@ -354,6 +354,16 @@ impl SchemaCompiler {
             result.pattern = overlay.pattern.clone();
         }
 
+        if let Some(limit) = &overlay.min_value {
+            result.min_value = Some(limit.clone());
+        }
+        if let Some(limit) = &overlay.max_value {
+            result.max_value = Some(limit.clone());
+        }
+        if let Some(limit) = overlay.max_length {
+            result.max_length = Some(limit.min(result.max_length.unwrap_or(limit)));
+        }
+
         // Overlay must_support
         if overlay.must_support.is_some() {
             result.must_support = overlay.must_support;
@@ -580,6 +590,16 @@ impl SchemaCompiler {
             reference_targets: element.refers.clone(),
             constraints,
             pattern: element.pattern.as_ref().map(|p| p.value.clone()),
+            limits: (element.min_value.is_some()
+                || element.max_value.is_some()
+                || element.max_length.is_some())
+            .then(|| {
+                Arc::new(super::CompiledLimits {
+                    minimum: element.min_value.as_deref().cloned(),
+                    maximum: element.max_value.as_deref().cloned(),
+                    max_length: element.max_length,
+                })
+            }),
             choices: element.choices.clone(),
             slicing,
             short: element.short.clone(),

@@ -12,6 +12,7 @@
 //! - `FhirValidator` - Fast validator using compiled schemas
 
 mod attachment;
+mod bounds;
 pub mod compiled;
 pub mod compiler;
 mod prepared;
@@ -1565,6 +1566,22 @@ impl FhirValidator {
         path: &str,
         root: &HashMap<String, CompiledElement>,
     ) {
+        if let Some(limits) = &element.limits
+            && let Some(reason) = limits.violation(value, element.context_type())
+        {
+            errors.push(ValidationError {
+                error_type: FhirSchemaErrorCode::InvalidValue.to_string(),
+                path: self.path_to_vec(path),
+                message: Some(reason.to_owned()),
+                value: None,
+                expected: None,
+                got: None,
+                schema_path: None,
+                constraint_key: None,
+                constraint_expression: None,
+                constraint_severity: None,
+            });
+        }
         if let Some(pattern) = &element.pattern
             && !Self::deep_partial_match(value, pattern)
         {

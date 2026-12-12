@@ -4,6 +4,7 @@
 //! A partial calendar value that overlaps a boundary is indeterminate. Unit
 //! labels are not conversion codes. Limit diagnostics never copy answer text.
 
+use super::super::bounds::{quantity_order, temporal_order};
 use super::{JsonValue, QItem, ValidationError, error, extensions, options::same_code};
 use crate::reference::reference_resource_type;
 use regex::{Regex, RegexBuilder};
@@ -198,63 +199,4 @@ fn decimal_places(n: &JsonValue) -> u64 {
         .split_once('.')
         .map_or(0, |(_, frac)| frac.trim_end_matches('0').len());
     (digits as i64 - exp).max(0) as u64
-}
-
-fn temporal_order(a: &str, b: &str) -> Option<Ordering> {
-    if a.contains('T') && b.contains('T') {
-        return Some(
-            chrono::DateTime::parse_from_rfc3339(a)
-                .ok()?
-                .cmp(&chrono::DateTime::parse_from_rfc3339(b).ok()?),
-        );
-    }
-    if a.as_bytes().get(2) == Some(&b':') {
-        let parse = |s: &str| chrono::NaiveTime::parse_from_str(s, "%H:%M:%S%.f").ok();
-        return Some(parse(a)?.cmp(&parse(b)?));
-    }
-    // Equal prefixes at different precisions have overlapping ranges.
-    let n = a.len().min(b.len()).min(10);
-    match a.as_bytes()[..n].cmp(&b.as_bytes()[..n]) {
-        Ordering::Equal if a.len() != b.len() => None,
-        order => Some(order),
-    }
-}
-
-/// A missing value or a comparator does not give us a definite point value.
-/// Return an error for a known bound that cannot be compared in coded units.
-fn quantity_order(a: &JsonValue, b: &JsonValue) -> Result<Option<Ordering>, ()> {
-    let Some((x, y)) = a["value"].as_f64().zip(b["value"].as_f64()) else {
-        return Ok(None);
-    };
-    if a.get("comparator").is_some() || b.get("comparator").is_some() {
-        return Ok(None);
-    }
-    let system = a["system"].as_str().ok_or(())?;
-    if system.is_empty() || b["system"] != system {
-        return Err(());
-    }
-    let (from, to) = a["code"].as_str().zip(b["code"].as_str()).ok_or(())?;
-    if from.is_empty() || to.is_empty() {
-        return Err(());
-    }
-    if from == to {
-        return Ok(x.partial_cmp(&y));
-    }
-    if system != "http://unitsofmeasure.org" {
-        return Err(());
-    }
-    #[cfg(feature = "ucum")]
-    {
-        let converted = octofhir_ucum::convert(x, from, to).map_err(|_| ())?;
-        if !converted.is_finite() {
-            return Err(());
-        }
-        // Allow for the last few floating-point bits at an inclusive boundary.
-        if (converted - y).abs() <= 8.0 * f64::EPSILON * converted.abs().max(y.abs()) {
-            return Ok(Some(Ordering::Equal));
-        }
-        Ok(converted.partial_cmp(&y))
-    }
-    #[cfg(not(feature = "ucum"))]
-    Ok(None)
 }

@@ -136,6 +136,16 @@ pub struct FhirSchemaElement {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pattern: Option<FhirSchemaPattern>,
 
+    /// Inclusive lower bound from ElementDefinition.minValue[x].
+    #[serde(rename = "minValue", skip_serializing_if = "Option::is_none")]
+    pub min_value: Option<Box<FhirSchemaPattern>>,
+    /// Inclusive upper bound from ElementDefinition.maxValue[x].
+    #[serde(rename = "maxValue", skip_serializing_if = "Option::is_none")]
+    pub max_value: Option<Box<FhirSchemaPattern>>,
+    /// Maximum number of Unicode characters in a string-valued primitive.
+    #[serde(rename = "maxLength", skip_serializing_if = "Option::is_none")]
+    pub max_length: Option<u32>,
+
     // Constraints
     /// FHIRPath constraints keyed by constraint ID
     #[serde(skip_serializing_if = "Option::is_none")]

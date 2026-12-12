@@ -27,6 +27,7 @@ fn pattern_type_normalize(type_name: &str) -> String {
         ("Decimal", "decimal"),
         ("Boolean", "boolean"),
         ("Integer", "integer"),
+        ("Integer64", "integer64"),
         ("String", "string"),
         ("Uri", "uri"),
         ("Base64Binary", "base64Binary"),
@@ -49,7 +50,41 @@ fn process_patterns(
     pattern_fields: &HashMap<String, serde_json::Value>,
 ) {
     for (key, value) in pattern_fields {
-        if key.starts_with("pattern") {
+        if key == "maxLength" {
+            element.max_length = value.as_u64().and_then(|n| u32::try_from(n).ok());
+            continue;
+        }
+        if let Some(suffix) = key
+            .strip_prefix("minValue")
+            .or_else(|| key.strip_prefix("maxValue"))
+        {
+            if !matches!(
+                suffix,
+                "Date"
+                    | "DateTime"
+                    | "Instant"
+                    | "Time"
+                    | "Duration"
+                    | "Decimal"
+                    | "Integer"
+                    | "Integer64"
+                    | "UnsignedInt"
+                    | "PositiveInt"
+                    | "Quantity"
+            ) {
+                continue;
+            }
+            let bound = Box::new(FhirSchemaPattern {
+                type_name: pattern_type_normalize(suffix),
+                value: value.clone(),
+                string: None,
+            });
+            if key.starts_with("minValue") {
+                element.min_value = Some(bound);
+            } else {
+                element.max_value = Some(bound);
+            }
+        } else if key.starts_with("pattern") {
             let type_name = pattern_type_normalize(&key.replace("pattern", ""));
             element.pattern = Some(FhirSchemaPattern {
                 type_name: type_name.clone(),
@@ -406,6 +441,9 @@ pub fn transform_element(
         short: element.short.clone(),
         binding: None,
         pattern: None,
+        min_value: None,
+        max_value: None,
+        max_length: None,
         constraint: None,
         elements: None,
         choice_of: element.choice_of.clone(),

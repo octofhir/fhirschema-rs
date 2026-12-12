@@ -84,6 +84,9 @@ pub struct CompiledElement {
     pub constraints: Vec<CompiledConstraint>,
     /// Pattern/fixed value constraints
     pub pattern: Option<serde_json::Value>,
+    /// Scalar bounds are uncommon. Store them out of line and share them
+    /// across clones of the same compiled profile.
+    pub limits: Option<Arc<CompiledLimits>>,
     /// Choice type variants
     pub choices: Option<Vec<String>>,
     /// Slicing definition (for array elements with slices)
@@ -94,6 +97,14 @@ pub struct CompiledElement {
     pub must_support: bool,
     /// Is modifier flag
     pub is_modifier: bool,
+}
+
+/// Inclusive ElementDefinition value bounds, separate from cardinalities.
+#[derive(Clone, Debug)]
+pub struct CompiledLimits {
+    pub minimum: Option<crate::types::FhirSchemaPattern>,
+    pub maximum: Option<crate::types::FhirSchemaPattern>,
+    pub max_length: Option<u32>,
 }
 
 impl CompiledElement {
@@ -129,6 +140,7 @@ impl Default for CompiledElement {
             reference_targets: None,
             constraints: Vec::new(),
             pattern: None,
+            limits: None,
             choices: None,
             slicing: None,
             short: None,
