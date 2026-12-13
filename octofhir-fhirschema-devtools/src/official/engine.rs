@@ -13,7 +13,7 @@ use anyhow::{Context, Result, ensure};
 use octofhir_fhirpath::FhirPathEngine;
 use octofhir_fhirschema::{
     DynamicSchemaProvider, FhirSchema, FhirValidator, FhirVersion, ModelFhirVersion, QrStrictness,
-    StructureDefinition, get_schemas, translate,
+    StructureDefinition, StructureInterfaces, get_schemas, translate,
 };
 use serde_json::Value;
 use std::collections::HashMap;
@@ -84,11 +84,12 @@ impl Engine {
         }
         let mut schemas = self.core.clone();
         let mut forms = MapQuestionnaireProvider::default();
+        let mut interfaces = StructureInterfaces::default();
         for file in files {
             let doc = read_json(root, file)?;
             match doc["resourceType"].as_str() {
                 Some("StructureDefinition") => {
-                    insert_profile(&mut schemas, doc)
+                    insert_profile(&mut schemas, &mut interfaces, doc)
                         .with_context(|| format!("supporting profile {file}"))?;
                 }
                 Some("Questionnaire") => forms.add(doc),
@@ -101,14 +102,15 @@ impl Engine {
                 ensure!(schemas.contains_key(source), "unresolved profile {source}");
                 source.clone()
             } else {
-                insert_profile(&mut schemas, read_json(root, source)?)
+                insert_profile(&mut schemas, &mut interfaces, read_json(root, source)?)
                     .with_context(|| format!("invalid profile {source}"))?
             };
             if !names.contains(&url) {
                 names.push(url);
             }
         }
-        let local = validator(schemas, &self.fhirpath, forms, args)?;
+        let local =
+            validator(schemas, &self.fhirpath, forms, args)?.with_structure_interfaces(interfaces);
         validate_library(&local, resource, &names).await
     }
 }
@@ -120,11 +122,16 @@ fn read_json(root: &Path, file: &str) -> Result<Value> {
         .with_context(|| format!("cannot read {file}"))
 }
 
-fn insert_profile(schemas: &mut Schemas, doc: Value) -> Result<String> {
+fn insert_profile(
+    schemas: &mut Schemas,
+    interfaces: &mut StructureInterfaces,
+    doc: Value,
+) -> Result<String> {
     ensure!(
         doc["resourceType"] == "StructureDefinition",
         "expected a StructureDefinition"
     );
+    interfaces.register(&doc);
     let sd = serde_json::from_value::<StructureDefinition>(doc)?;
     let schema = Arc::new(translate(sd, None)?);
     ensure!(!schema.url.is_empty(), "missing profile canonical");

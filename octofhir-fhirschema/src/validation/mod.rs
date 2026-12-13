@@ -27,6 +27,7 @@ pub mod questionnaire;
 
 pub use compiled::*;
 pub use compiler::*;
+pub use definition::interfaces::StructureInterfaces;
 pub use questionnaire::{QrStrictness, QuestionnaireProvider};
 
 use crate::reference::{
@@ -404,6 +405,7 @@ pub enum SliceClassification {
 pub struct FhirValidator {
     /// Schema compiler with caching
     compiler: SchemaCompiler,
+    structure_interfaces: StructureInterfaces,
     /// Retained evaluator-specific handles, coalesced and bounded per validator.
     constraint_plans: prepared::PlanCache,
     /// Optional FHIRPath evaluator for constraint validation
@@ -441,6 +443,7 @@ impl FhirValidator {
             fhirpath_evaluator: None,
             constraint_plans: moka::future::Cache::new(4096),
             terminology_service: None,
+            structure_interfaces: StructureInterfaces::default(),
             reference_resolver: None,
             questionnaire_provider: None,
             questionnaire_strictness: questionnaire::QrStrictness::default(),
@@ -459,6 +462,7 @@ impl FhirValidator {
             fhirpath_evaluator: Some(fhirpath_evaluator),
             constraint_plans: moka::future::Cache::new(4096),
             terminology_service: None,
+            structure_interfaces: StructureInterfaces::default(),
             reference_resolver: None,
             questionnaire_provider: None,
             questionnaire_strictness: questionnaire::QrStrictness::default(),

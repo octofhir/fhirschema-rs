@@ -5,6 +5,7 @@ use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
 mod compliance;
+pub(super) mod interfaces;
 
 const CONTENT: &str = "http://hl7.org/fhir/StructureDefinition/contentReferenceProfile";
 
@@ -58,6 +59,7 @@ fn contradictory(min: &Value, max: &Value) -> bool {
 impl FhirValidator {
     pub(super) async fn check_definition(&self, sd: &Value, errors: &mut Vec<ValidationError>) {
         self.check_compliance(sd, errors).await;
+        self.check_canonical_targets(sd, errors).await;
         let mut checked = HashSet::new();
         let ids: HashSet<_> = ["snapshot", "differential"]
             .into_iter()

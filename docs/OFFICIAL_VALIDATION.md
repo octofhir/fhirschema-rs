@@ -80,23 +80,66 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **775 of 920**
-checks (84.24%). Error counts matched on 682 checks.
+The default run agreed with the pinned HL7 expectations on **778 of 920**
+checks (84.57%). Error counts matched on 685 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | R4 | 608 | 514 | 77 | 17 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 254 | 48 | 2 | 32 |
-| Total | 920 | 775 | 126 | 19 | 151 |
+| R5 | 304 | 257 | 45 | 2 | 32 |
+| Total | 920 | 778 | 123 | 19 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 724 | 120 | 19 | 113 |
+| Base | 863 | 727 | 117 | 19 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Canonical targets in StructureDefinitions
+
+Compared with [c65c11f](https://github.com/octofhir/fhirschema-rs/commit/c65c11f1d3d335a0115c2da4279bd492d5278529),
+three additional R5 checks agreed without losing any agreements or changing
+skip status. All five pinned interface cases now agree. Four have comparable
+local Java outcomes. The fifth depends on an external package, so its target
+remains unresolved in the default run.
+
+The validator checks each `targetProfile` declared on a `canonical` type.
+It follows constraints to their base and examines all declared interfaces.
+One path to `CanonicalResource` is enough. A closed cycle without such a
+path fails. An unavailable definition or version leaves the result undecided.
+The unrestricted core `Resource` target remains valid. The traversal stops
+after 32 distinct references and leaves deeper unresolved paths undecided.
+
+The R5 core list comes from `structuredefinition-implements` in
+`hl7.fhir.r5.core#5.0.0`. It includes the 36 specializations that reach
+`CanonicalResource` directly or through `MetadataResource`. Checking for a
+field named `url` would misclassify both Device and MedicationKnowledge.
+For custom interfaces, call `StructureInterfaces::register` on each original
+StructureDefinition before translation and pass the registry to
+`FhirValidator::with_structure_interfaces`. The runner does this per case.
+
+### Separate R5 canonical target probes
+
+These synthetic probes exercise one rule on a Library profile. They do not
+measure validation of instances of the target types. They do not contribute
+to either the 920 pinned checks or the 794 saved Java comparisons.
+
+A fresh offline Java 7.0.4 run checked one Library profile for each of the
+162 R5 core resource specializations. Each profile narrowed the canonical
+target of `Library.relatedArtifact.resource` to one type. Agreement rose from
+38 to **162 of 162** verdicts, with matching error counts. Java accepted the
+36 implementers, `CanonicalResource` itself and the unrestricted `Resource`
+target. It rejected the other 124 types.
+
+Another 31 probes covered custom interfaces, cycles, versioned references
+and other boundary cases. They overlap with 18 of the unversioned target
+types above. Agreement rose from 16 to 30 of 31, with 28 matching error
+counts. When a custom resource implements an unavailable interface, Java
+rejects that target. The offline check cannot rule out a path through the
+missing interface and leaves the claim undecided.
 
 ## Questionnaire derivation and repeated timing events
 
@@ -190,10 +233,10 @@ Java validator 7.0.4 run (`26ac5363b325`, `-no-http-access -tx n/a
 profiles and supported case options. Of the 920 checks above, 116 required
 unsupported configurations and 10 produced no usable Java outcome. For the
 remaining 794, agreement rose from 658 to 669 after the profile checks, to 673
-after the terminology checks, to 678 after the XHTML checks and to **681**
-after the Questionnaire and Timing changes. No verdict lost agreement.
-Error counts matched on 615. These local results are separate from the pinned
-HL7 expectations used by `just official-fhir-runner`.
+after the terminology checks, to 678 after the XHTML checks, to 681 after the
+Questionnaire and Timing changes and to **684** after checking canonical targets.
+No verdict lost agreement. Error counts matched on 618. These results are
+separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus
 
