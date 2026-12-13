@@ -94,3 +94,66 @@ async fn a_reference_with_only_an_extension_is_present() {
         .await;
     assert_eq!(reference_errors(&result), 1, "{:#?}", result.errors);
 }
+
+// Mirrors the R4 patient-id-extensions and patient-meta-profile-no-value cases.
+#[tokio::test]
+async fn only_resource_ids_prohibit_primitive_extensions() {
+    let validator = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let metadata = json!({"extension": [{
+        "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+        "valueCode": "masked"
+    }]});
+    for patient in [
+        json!({"resourceType":"Patient", "id":"pat-good", "_id":metadata}),
+        json!({"resourceType":"Patient", "_id":metadata}),
+    ] {
+        let result = validator.validate(&patient, vec!["Patient".into()]).await;
+        assert!(!result.valid, "{result:?}");
+        assert!(
+            result
+                .errors
+                .iter()
+                .any(|e| { e.error_type == "FS1014" && e.path == [json!("Patient"), json!("id")] }),
+            "{result:?}"
+        );
+    }
+
+    // Element.id on a datatype differs from the logical id on the resource.
+    // An element id alone in the resource's metadata is not an extension either.
+    let allowed = json!({
+        "resourceType":"Patient",
+        "id":"p1", "_id":{"id":"sub"},
+        "name":[{"id":"n1", "_id":metadata, "family":"Doe"}],
+        "_active":metadata,
+        "meta":{
+            "profile":["http://hl7.org/fhir/StructureDefinition/Patient", null],
+            "_profile":[null, metadata],
+            "versionId":"42", "_versionId":metadata
+        }
+    });
+    let result = validator.validate(&allowed, vec!["Patient".into()]).await;
+    assert!(result.valid, "{result:?}");
+}
+
+#[tokio::test]
+async fn contained_resource_id_extension_reports_the_nested_logical_id() {
+    let validator = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let patient = json!({
+        "resourceType": "Patient",
+        "contained": [{
+            "resourceType": "Organization", "id": "org1", "name":"Test",
+            "_id": {"extension": [{
+                "url":"http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode":"masked"
+            }]}
+        }],
+        "managingOrganization": {"reference":"#org1"}
+    });
+    let result = validator.validate(&patient, vec!["Patient".into()]).await;
+    assert!(!result.valid, "{result:?}");
+    assert_eq!(result.errors.len(), 1, "{result:?}");
+    assert_eq!(
+        result.errors[0].path,
+        [json!("Patient"), json!("contained[0]"), json!("id")]
+    );
+}

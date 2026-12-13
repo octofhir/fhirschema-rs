@@ -1400,6 +1400,17 @@ impl FhirValidator {
 
             // Handle primitive extensions (_element)
             if let Some(sibling) = key.strip_prefix('_') {
+                // Resource.id is the logical id, including on embedded resources.
+                // Do not apply this restriction to Element.id on a datatype.
+                if schema.is_resource && sibling == "id" && value.get("extension").is_some() {
+                    let mut issue = self.structural_issue(
+                        FhirSchemaErrorCode::InvalidValue,
+                        path,
+                        "Extensions are not allowed on Resource.id",
+                    );
+                    issue.path.push(JsonValue::String("id".into()));
+                    errors.push(issue);
+                }
                 self.validate_primitive_extension(
                     sibling,
                     value,
