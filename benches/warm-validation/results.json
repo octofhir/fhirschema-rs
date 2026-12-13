@@ -1,0 +1,362 @@
+{
+  "date": "2026-12-13",
+  "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
+  "cpu": "Apple M1",
+  "rust_source": "c65c11f1d3d335a0115c2da4279bd492d5278529",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "worker_sha256": {
+    "rust": "a77e4300ed0ed30095bba6d8c4b0e41eead5710dc32e59b9995ecc8a26be71f2",
+    "java": "952fb5fd6948d7de56846118e9dc2266a61ecaca03c0e5cc33ae666b0951400b"
+  },
+  "java": [
+    "openjdk version \"22.0.1\" 2024-04-16",
+    "OpenJDK Runtime Environment Corretto-22.0.1.8.1 (build 22.0.1+8-FR)",
+    "OpenJDK 64-Bit Server VM Corretto-22.0.1.8.1 (build 22.0.1+8-FR, mixed mode, sharing)"
+  ],
+  "hl7_validator": "7.0.4",
+  "jar_sha256": "43e29fa8822d670740a909c395ca5b70a3d07fbaa8936f8dedc6a98b007f555b",
+  "jvm": [
+    "-Xmx1400m",
+    "-XX:ActiveProcessorCount=2"
+  ],
+  "cli": [
+    "-version",
+    "4.0.1",
+    "-no-http-access",
+    "-tx",
+    "n/a",
+    "-allow-example-urls=true"
+  ],
+  "passes_per_batch": 100,
+  "sha256": {
+    "base/invalid/observation_missing_required.json": "18cca8b05eb4c3898755fc1a96e3336accfe98f25c10c7c68bcc06b209b54e92",
+    "base/invalid/patient_array_expected.json": "6b41fd036a148cba9e0531f0eee9196ba644a6a05e75bb4271ff0b412804f2de",
+    "base/invalid/patient_unknown_element.json": "0f23d1ec3cd67bf00619218d77ffaaafc77f4861f9bf466b8163b6c2bfb55e26",
+    "base/invalid/patient_wrong_type.json": "e61647a5240a4410388bca24a8af72330ae5236c48161ed027a4dfe7930db973",
+    "base/valid/encounter_simple.json": "3fd7a6d90d65cbb3b48c241870c3b9238350c5a60e01a0606e1d32721d1f3bba",
+    "base/valid/observation_simple.json": "c18ae30f81271367f98f00f07464e3f19abe1109b5f1f97d717b83ebcfa7fcda",
+    "base/valid/patient_minimal.json": "3da05375f5ce9f02eee82b2fc7b46ea9658107ed2b25b5871a28676b79175616",
+    "base/valid/patient_simple.json": "50b7dd16a7bb0af0c76820e49fc5261fbd6b0e749b134b36e6644ac214af599c",
+    "constraints/patient_with_identifier.json": "0fb1ee18579a56c18ad36bd097bb0535e2fafc5cba319a30efe830ce91a3e913",
+    "profiles/required_gender_patient.json": "f3ebd5ee31a8089079a56bf6ff4433a05badbd8a3e61537fe1508dbb223e3b6d",
+    "profiles/us_core_patient_example.json": "5d9ec6bf76bae9946a6a9757c8b5d1db9305c292b6f837bd825f53deef1e4e84",
+    "slicing/bundle_with_entries.json": "0fb7ea1b686738393daf5b0e26df67840650d7e4f8a45cc59f8e8b3b5bd0a155"
+  },
+  "full": {
+    "paths": [
+      "base/invalid/observation_missing_required.json",
+      "base/invalid/patient_array_expected.json",
+      "base/invalid/patient_unknown_element.json",
+      "base/invalid/patient_wrong_type.json",
+      "base/valid/encounter_simple.json",
+      "base/valid/observation_simple.json",
+      "base/valid/patient_minimal.json",
+      "base/valid/patient_simple.json",
+      "constraints/patient_with_identifier.json",
+      "profiles/required_gender_patient.json",
+      "profiles/us_core_patient_example.json",
+      "slicing/bundle_with_entries.json"
+    ],
+    "java_packages": [
+      "hl7.fhir.r4.core#4.0.1",
+      "hl7.fhir.xver-extensions#0.1.0",
+      "hl7.terminology.r4#6.2.0",
+      "hl7.fhir.uv.extensions.r4#5.2.0",
+      "hl7.terminology#7.5.0",
+      "hl7.fhir.uv.extensions.r5#5.2.0",
+      "hl7.terminology.r5#7.1.0",
+      "hl7.fhir.uv.extensions#5.3.0"
+    ],
+    "error_counts": {
+      "java": [
+        2,
+        1,
+        1,
+        4,
+        0,
+        3,
+        0,
+        0,
+        1,
+        1,
+        0,
+        2
+      ],
+      "rust": [
+        2,
+        1,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    "warmup_ns": [
+      {
+        "java": 1732916625,
+        "rust": 53150000
+      },
+      {
+        "rust": 43160125,
+        "java": 961499958
+      },
+      {
+        "java": 804737916,
+        "rust": 44239750
+      },
+      {
+        "rust": 49392208,
+        "java": 930385083
+      },
+      {
+        "java": 606892500,
+        "rust": 58015416
+      },
+      {
+        "rust": 59661041,
+        "java": 676902792
+      },
+      {
+        "java": 576264875,
+        "rust": 42183834
+      },
+      {
+        "rust": 47461500,
+        "java": 639534416
+      },
+      {
+        "java": 594399791,
+        "rust": 63336750
+      },
+      {
+        "rust": 71517084,
+        "java": 435627541
+      }
+    ],
+    "timed_ns": [
+      {
+        "java": 636410500,
+        "rust": 49189083
+      },
+      {
+        "rust": 43461250,
+        "java": 473186917
+      },
+      {
+        "java": 555294000,
+        "rust": 52661833
+      },
+      {
+        "rust": 51216625,
+        "java": 437032834
+      },
+      {
+        "java": 448839333,
+        "rust": 61051958
+      },
+      {
+        "rust": 42704166,
+        "java": 513669375
+      },
+      {
+        "java": 488642791,
+        "rust": 40592750
+      },
+      {
+        "rust": 37602625,
+        "java": 516625125
+      },
+      {
+        "java": 632366375,
+        "rust": 40481417
+      },
+      {
+        "rust": 38738875,
+        "java": 392689666
+      },
+      {
+        "java": 387906000,
+        "rust": 48226625
+      },
+      {
+        "rust": 38614625,
+        "java": 519870333
+      }
+    ],
+    "summary": {
+      "java": {
+        "median_ms_per_sweep": 5.0116,
+        "median_us_per_resource": 417.63,
+        "resources_per_second": 2394.5
+      },
+      "rust": {
+        "median_ms_per_sweep": 0.4308,
+        "median_us_per_resource": 35.902,
+        "resources_per_second": 27853.4
+      }
+    },
+    "median_paired_java_over_rust": 11.458
+  },
+  "matching_verdicts": 10,
+  "matched": {
+    "paths": [
+      "base/invalid/observation_missing_required.json",
+      "base/invalid/patient_array_expected.json",
+      "base/invalid/patient_unknown_element.json",
+      "base/invalid/patient_wrong_type.json",
+      "base/valid/encounter_simple.json",
+      "base/valid/patient_minimal.json",
+      "base/valid/patient_simple.json",
+      "constraints/patient_with_identifier.json",
+      "profiles/required_gender_patient.json",
+      "profiles/us_core_patient_example.json"
+    ],
+    "java_packages": [
+      "hl7.fhir.r4.core#4.0.1",
+      "hl7.fhir.xver-extensions#0.1.0",
+      "hl7.terminology.r4#6.2.0",
+      "hl7.fhir.uv.extensions.r4#5.2.0",
+      "hl7.terminology#7.5.0",
+      "hl7.fhir.uv.extensions.r5#5.2.0",
+      "hl7.terminology.r5#7.1.0",
+      "hl7.fhir.uv.extensions#5.3.0"
+    ],
+    "error_counts": {
+      "java": [
+        2,
+        1,
+        1,
+        4,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "rust": [
+        2,
+        1,
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    "warmup_ns": [
+      {
+        "java": 1072019000,
+        "rust": 32339208
+      },
+      {
+        "rust": 25493292,
+        "java": 545939000
+      },
+      {
+        "java": 461210583,
+        "rust": 29024584
+      },
+      {
+        "rust": 32741666,
+        "java": 351455375
+      },
+      {
+        "java": 473766166,
+        "rust": 29012417
+      },
+      {
+        "rust": 33002917,
+        "java": 301277709
+      },
+      {
+        "java": 367289958,
+        "rust": 32085583
+      },
+      {
+        "rust": 28318208,
+        "java": 303908542
+      },
+      {
+        "java": 342257000,
+        "rust": 28589417
+      },
+      {
+        "rust": 38544583,
+        "java": 332068000
+      }
+    ],
+    "timed_ns": [
+      {
+        "java": 263567667,
+        "rust": 31495334
+      },
+      {
+        "rust": 31913459,
+        "java": 260663917
+      },
+      {
+        "java": 322298667,
+        "rust": 38240167
+      },
+      {
+        "rust": 34240375,
+        "java": 224026125
+      },
+      {
+        "java": 305201209,
+        "rust": 45759542
+      },
+      {
+        "rust": 44996750,
+        "java": 296041125
+      },
+      {
+        "java": 291732333,
+        "rust": 26081167
+      },
+      {
+        "rust": 25967167,
+        "java": 183257833
+      },
+      {
+        "java": 250063750,
+        "rust": 31939333
+      },
+      {
+        "rust": 35681500,
+        "java": 184228708
+      },
+      {
+        "java": 283887333,
+        "rust": 39159417
+      },
+      {
+        "rust": 31184250,
+        "java": 315180166
+      }
+    ],
+    "summary": {
+      "java": {
+        "median_ms_per_sweep": 2.7373,
+        "median_us_per_resource": 273.728,
+        "resources_per_second": 3653.3
+      },
+      "rust": {
+        "median_ms_per_sweep": 0.3309,
+        "median_us_per_resource": 33.09,
+        "resources_per_second": 30220.7
+      }
+    },
+    "median_paired_java_over_rust": 7.539
+  }
+}
