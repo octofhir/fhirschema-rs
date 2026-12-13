@@ -755,8 +755,8 @@ impl FhirValidator {
             if schema.is_resource && root_path == "StructureDefinition" {
                 self.check_definition(resource, &mut errors).await;
             }
-            if schema.is_resource && root_path == "SearchParameter" {
-                self.check_search_parameter(resource, &mut errors, &root_path);
+            if schema.is_resource {
+                self.check_resource_fields(&root_path, resource, &mut errors, &root_path);
             }
             if schema.is_resource && root_path == "Bundle" {
                 self.validate_bundle(resource, &mut errors, &root_path)
@@ -1228,7 +1228,7 @@ impl FhirValidator {
         };
 
         for (key, child) in obj {
-            if key == "resourceType" || key == "fhir_comments" || key.starts_with('_') {
+            if key == "resourceType" || key.starts_with('_') {
                 continue;
             }
 
@@ -1396,8 +1396,8 @@ impl FhirValidator {
 
         // Validate each property
         for (key, value) in obj {
-            // Skip special FHIR keys
-            if key == "resourceType" || key == "fhir_comments" {
+            // Only the resource discriminator is outside the schema.
+            if key == "resourceType" {
                 continue;
             }
 
@@ -2673,9 +2673,7 @@ impl FhirValidator {
     ) {
         let parent_len = path.len();
         for (key, value) in obj {
-            if key.starts_with('_')
-                || (RESOURCE_ROOT && matches!(key.as_str(), "resourceType" | "fhir_comments"))
-            {
+            if key.starts_with('_') || (RESOURCE_ROOT && key == "resourceType") {
                 continue;
             }
             let Some(element) = elements

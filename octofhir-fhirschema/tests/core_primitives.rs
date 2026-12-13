@@ -129,3 +129,69 @@ async fn extension_only_repetitions_count_toward_profile_limits() {
         assert_eq!(result.valid, valid, "{row} {:?}", result.errors);
     }
 }
+
+#[tokio::test]
+async fn legacy_fhir_comments_are_unknown_fields_at_the_resource_root_too() {
+    for version in [
+        FhirVersion::R4,
+        FhirVersion::R4B,
+        FhirVersion::R5,
+        FhirVersion::R6,
+    ] {
+        let validator = FhirValidator::from_embedded(version, None);
+        for comments in [json!([]), json!(["comment"]), json!(["comment", true])] {
+            let patient = json!({"resourceType":"Patient","fhir_comments":comments});
+            let result = validator.validate(&patient, vec!["Patient".into()]).await;
+            assert_eq!(result.errors.len(), 1, "{version:?} {result:?}");
+            assert_eq!(result.errors[0].error_type, "FS1001");
+            assert_eq!(
+                result.errors[0].path,
+                [json!("Patient"), json!("fhir_comments")]
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_guide_dependency_cannot_end_in_an_empty_version_separator() {
+    for version in [
+        FhirVersion::R4,
+        FhirVersion::R4B,
+        FhirVersion::R5,
+        FhirVersion::R6,
+    ] {
+        let validator = FhirValidator::from_embedded(version, None);
+        for (suffix, valid) in [
+            ("", true),
+            ("|1.0.0", true),
+            ("|1.0.0#example", true),
+            ("|", false),
+        ] {
+            let guide = json!({
+                "resourceType":"ImplementationGuide", "name":"Example", "packageId":"example.fhir",
+                "url":"https://example.org/ImplementationGuide/test","status":"draft",
+                "fhirVersion":["4.0.1"],
+                "dependsOn":[
+                    {"uri":"https://example.org/ImplementationGuide/core"},
+                    {"uri":format!("https://example.org/ImplementationGuide/other{suffix}")}
+                ]
+            });
+            let result = validator
+                .validate(&guide, vec!["ImplementationGuide".into()])
+                .await;
+            assert_eq!(result.valid, valid, "{version:?} {guide:?} {result:?}");
+            if !valid {
+                assert_eq!(result.errors.len(), 1);
+                assert_eq!(result.errors[0].error_type, "FS1014");
+                assert_eq!(
+                    result.errors[0].path,
+                    [
+                        json!("ImplementationGuide"),
+                        json!("dependsOn[1]"),
+                        json!("uri")
+                    ]
+                );
+            }
+        }
+    }
+}

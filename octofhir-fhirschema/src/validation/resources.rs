@@ -57,9 +57,40 @@ impl<'a> Scope<'a> {
 }
 
 impl FhirValidator {
-    /// The base cardinality of component is 0..*. Its conditional minimum
-    /// applies once per resource, even when multiple profiles are validated.
-    pub(super) fn check_search_parameter(
+    /// Cross-field rules apply once per resource, including embedded resources,
+    /// even when multiple profiles are validated.
+    pub(super) fn check_resource_fields(
+        &self,
+        kind: &str,
+        resource: &JsonValue,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        match kind {
+            "SearchParameter" => self.check_search_parameter(resource, errors, path),
+            "ImplementationGuide" => {
+                // The guide dependency rule does not apply to arbitrary URI values.
+                if let Some(dependencies) = resource["dependsOn"].as_array() {
+                    for (i, dependency) in dependencies.iter().enumerate() {
+                        if dependency["uri"]
+                            .as_str()
+                            .is_some_and(|uri| uri.ends_with('|'))
+                        {
+                            errors.push(self.structural_issue(
+                                Code::InvalidValue,
+                                &format!("{path}.dependsOn[{i}].uri"),
+                                "A guide dependency canonical cannot end with an empty version separator '|'",
+                            ));
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// The base cardinality of component is 0..*. A composite raises the minimum.
+    fn check_search_parameter(
         &self,
         resource: &JsonValue,
         errors: &mut Vec<ValidationError>,
@@ -165,9 +196,7 @@ impl FhirValidator {
         match self.compiler.compile(kind).await {
             Ok(schema) if schema.is_resource && !matches!(kind, "Resource" | "DomainResource") => {
                 self.validate_resource(value, &schema, errors, path);
-                if kind == "SearchParameter" {
-                    self.check_search_parameter(value, errors, path);
-                }
+                self.check_resource_fields(kind, value, errors, path);
                 if kind == "Bundle" {
                     self.validate_bundle(value, errors, path).await;
                 }
