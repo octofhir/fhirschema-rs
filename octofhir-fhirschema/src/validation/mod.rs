@@ -14,6 +14,8 @@
 mod attachment;
 mod bounds;
 mod bundle;
+mod local_terminology;
+pub use local_terminology::LocalTerminology;
 pub mod compiled;
 pub mod compiler;
 mod definition;
@@ -405,6 +407,7 @@ pub enum SliceClassification {
 pub struct FhirValidator {
     /// Schema compiler with caching
     compiler: SchemaCompiler,
+    local_terminology: Option<Arc<LocalTerminology>>,
     structure_interfaces: StructureInterfaces,
     /// Retained evaluator-specific handles, coalesced and bounded per validator.
     constraint_plans: prepared::PlanCache,
@@ -443,6 +446,7 @@ impl FhirValidator {
             fhirpath_evaluator: None,
             constraint_plans: moka::future::Cache::new(4096),
             terminology_service: None,
+            local_terminology: None,
             structure_interfaces: StructureInterfaces::default(),
             reference_resolver: None,
             questionnaire_provider: None,
@@ -462,6 +466,7 @@ impl FhirValidator {
             fhirpath_evaluator: Some(fhirpath_evaluator),
             constraint_plans: moka::future::Cache::new(4096),
             terminology_service: None,
+            local_terminology: None,
             structure_interfaces: StructureInterfaces::default(),
             reference_resolver: None,
             questionnaire_provider: None,
@@ -1342,7 +1347,8 @@ impl FhirValidator {
                     });
                 }
             }
-            CompiledTypeInfo::Attachment
+            CompiledTypeInfo::Coding
+            | CompiledTypeInfo::Attachment
             | CompiledTypeInfo::Complex
             | CompiledTypeInfo::BackboneElement => {
                 let children = &element.children;
@@ -1407,6 +1413,9 @@ impl FhirValidator {
             return;
         }
 
+        if schema.type_name == "Coding" {
+            self.check_local_coding(data, errors, path);
+        }
         if schema.url == "http://hl7.org/fhir/StructureDefinition/Attachment" {
             self.validate_attachment(data, errors, path);
         }
@@ -1799,9 +1808,13 @@ impl FhirValidator {
             // Nothing is declared about the value's shape here; whichever schema
             // does declare it validates it.
             CompiledTypeInfo::Unspecified => {}
-            CompiledTypeInfo::Attachment
+            CompiledTypeInfo::Coding
+            | CompiledTypeInfo::Attachment
             | CompiledTypeInfo::Complex
             | CompiledTypeInfo::BackboneElement => {
+                if element.type_info == CompiledTypeInfo::Coding {
+                    self.check_local_coding(value, errors, path);
+                }
                 if element.type_info == CompiledTypeInfo::Attachment {
                     self.validate_attachment(value, errors, path);
                 }

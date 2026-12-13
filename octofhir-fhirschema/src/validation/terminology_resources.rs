@@ -40,6 +40,9 @@ impl FhirValidator {
             self.check_supplement(resource, errors, path);
             self.check_code_properties(resource, errors, path);
         }
+        if kind == "ConceptMap" {
+            self.check_local_scopes(resource, errors, path);
+        }
         if kind != "ValueSet" {
             return;
         }

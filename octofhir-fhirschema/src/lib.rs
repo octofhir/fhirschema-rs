@@ -45,7 +45,7 @@ pub use types::{
 
 // Validation exports
 pub use validation::{
-    FhirSchemaErrorCode, FhirValidator, InMemorySchemaProvider, QrStrictness,
+    FhirSchemaErrorCode, FhirValidator, InMemorySchemaProvider, LocalTerminology, QrStrictness,
     QuestionnaireProvider, SchemaProvider, StructureInterfaces,
 };
 

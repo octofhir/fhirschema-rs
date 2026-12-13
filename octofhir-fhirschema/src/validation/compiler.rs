@@ -678,7 +678,8 @@ impl SchemaCompiler {
 
         // Expand nested elements based on type
         match &type_info {
-            CompiledTypeInfo::Attachment
+            CompiledTypeInfo::Coding
+            | CompiledTypeInfo::Attachment
             | CompiledTypeInfo::BackboneElement
             | CompiledTypeInfo::Complex => {
                 // An overlay on a Reference (`target.reference`) leaves it its other elements.
@@ -821,6 +822,9 @@ impl SchemaCompiler {
             return CompiledTypeInfo::Primitive(ptype);
         }
 
+        if element.type_name.as_deref() == Some("Coding") {
+            return CompiledTypeInfo::Coding;
+        }
         if element.type_name.as_deref() == Some("Attachment") {
             return CompiledTypeInfo::Attachment;
         }

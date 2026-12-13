@@ -71,8 +71,8 @@ have `actual_valid: null` and do not enter the denominator.
 
 The runner uses the embedded model for each FHIR version, FHIRPath, the resource
 type and profiles in `meta.profile`. Profile steps additionally apply the
-manifest profile. Local StructureDefinitions and Questionnaires are scoped to
-one check. Unrelated supporting resource types are ignored. The default run
+manifest profile. Local StructureDefinitions, Questionnaires, CodeSystems and
+ValueSets are scoped to one check. Unrelated supporting resource types are ignored. The default run
 does not install external IGs or call a terminology service. Java expectations
 come from the manifest or stored OperationOutcomes, counting error and fatal
 issues. No Java process is started. Evaluation failures reported as validation
@@ -80,23 +80,49 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **778 of 920**
-checks (84.57%). Error counts matched on 685 checks.
+The default run agreed with the pinned HL7 expectations on **784 of 920**
+checks (85.22%). Error counts matched on 691 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 514 | 77 | 17 | 118 |
+| R4 | 608 | 519 | 72 | 17 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 257 | 45 | 2 | 32 |
-| Total | 920 | 778 | 123 | 19 | 151 |
+| R5 | 304 | 258 | 44 | 2 | 32 |
+| Total | 920 | 784 | 117 | 19 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 727 | 117 | 19 | 113 |
+| Base | 863 | 733 | 111 | 19 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Local code systems and mapping scopes
+
+Compared with [e2eb796](https://github.com/octofhir/fhirschema-rs/commit/e2eb7965d8e5f657055da46a8982c3ae5cba970f),
+six additional verdicts agree with both the recorded expectations and the
+saved Java outcomes with supporting resources. No agreement was lost or
+skip status changed. Without supporting files the separate isolated comparison
+remains at 580 of 773. The six changes are the three R4 supplement examples,
+an unknown code in `cs-filter-bad.json` and scope violations in `cm.json` and
+`cm-target-scope.json`.
+
+To opt in outside the runner, create a `LocalTerminology` per release,
+call `register(&definition)` for each trusted CodeSystem and ValueSet, and
+pass the shared index to `validator.with_local_terminology(Arc::new(index))`.
+The compiler now distinguishes `CompiledTypeInfo::Coding` from other complex
+types. Downstream exhaustive matches must handle that variant.
+
+- A Coding cannot use a supplement as its system. Only complete local systems
+  without reserved code spaces can establish that a code is missing. The
+  index includes nested codes and honors explicit case sensitivity.
+- R4 and R5 mapping groups resolve source and target scopes independently.
+  Checks use direct concept lists only. Filters, imports, expansions,
+  exclusions and unresolved versions leave membership undecided.
+- An unversioned URL with multiple registered versions remains ambiguous.
+  These checks run offline. The report's `terminology` flag controls the
+  separate remote binding service.
 
 ## Canonical targets in StructureDefinitions
 
@@ -234,8 +260,9 @@ profiles and supported case options. Of the 920 checks above, 116 required
 unsupported configurations and 10 produced no usable Java outcome. For the
 remaining 794, agreement rose from 658 to 669 after the profile checks, to 673
 after the terminology checks, to 678 after the XHTML checks, to 681 after the
-Questionnaire and Timing changes and to **684** after checking canonical targets.
-No verdict lost agreement. Error counts matched on 618. These results are
+Questionnaire and Timing changes, to 684 after checking canonical targets and
+to **690** after resolving local codes and scopes.
+No verdict lost agreement. Error counts matched on 624. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

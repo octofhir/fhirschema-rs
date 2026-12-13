@@ -12,8 +12,9 @@ use super::{Args, OctofhirCliOutput, Run, validate_library};
 use anyhow::{Context, Result, ensure};
 use octofhir_fhirpath::FhirPathEngine;
 use octofhir_fhirschema::{
-    DynamicSchemaProvider, FhirSchema, FhirValidator, FhirVersion, ModelFhirVersion, QrStrictness,
-    StructureDefinition, StructureInterfaces, get_schemas, translate,
+    DynamicSchemaProvider, FhirSchema, FhirValidator, FhirVersion, LocalTerminology,
+    ModelFhirVersion, QrStrictness, StructureDefinition, StructureInterfaces, get_schemas,
+    translate,
 };
 use serde_json::Value;
 use std::collections::HashMap;
@@ -85,6 +86,7 @@ impl Engine {
         let mut schemas = self.core.clone();
         let mut forms = MapQuestionnaireProvider::default();
         let mut interfaces = StructureInterfaces::default();
+        let mut terms = LocalTerminology::default();
         for file in files {
             let doc = read_json(root, file)?;
             match doc["resourceType"].as_str() {
@@ -93,6 +95,7 @@ impl Engine {
                         .with_context(|| format!("supporting profile {file}"))?;
                 }
                 Some("Questionnaire") => forms.add(doc),
+                Some("CodeSystem" | "ValueSet") => terms.register(&doc),
                 _ => {}
             }
         }
@@ -109,8 +112,9 @@ impl Engine {
                 names.push(url);
             }
         }
-        let local =
-            validator(schemas, &self.fhirpath, forms, args)?.with_structure_interfaces(interfaces);
+        let local = validator(schemas, &self.fhirpath, forms, args)?
+            .with_structure_interfaces(interfaces)
+            .with_local_terminology(Arc::new(terms));
         validate_library(&local, resource, &names).await
     }
 }

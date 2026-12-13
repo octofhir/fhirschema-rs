@@ -193,6 +193,8 @@ pub enum CompiledTypeInfo {
     Primitive(PrimitiveType),
     /// Complex type with nested children
     Complex,
+    /// FHIR Coding, optionally checked against supplied local systems.
+    Coding,
     /// FHIR Attachment with decoded byte count and SHA-1 metadata.
     Attachment,
     /// The schema declares no type for this element.
