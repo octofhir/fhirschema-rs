@@ -161,8 +161,7 @@ fn preprocess_element(element: &StructureDefinitionElement) -> StructureDefiniti
 fn build_element_binding(
     element: &FhirSchemaElement,
     definition_element: &StructureDefinitionElement,
-    structure_definition: &StructureDefinition,
-) -> Result<FhirSchemaElement> {
+) -> FhirSchemaElement {
     let mut result = element.clone();
 
     let normalize_binding =
@@ -183,24 +182,7 @@ fn build_element_binding(
     // Skip binding for choice parent elements
     if element.choices.is_some() {
         result.binding = None;
-        return Ok(result);
-    }
-
-    // For choice elements, get binding from parent declaration
-    if let Some(choice_of) = &element.choice_of {
-        if let Some(snapshot) = &structure_definition.snapshot {
-            let decl_path = format!(
-                "{}.{}[x]",
-                structure_definition.id.as_deref().unwrap_or(""),
-                choice_of
-            );
-            if let Some(decl) = snapshot.element.iter().find(|e| e.path == decl_path)
-                && let Some(binding) = &decl.binding
-            {
-                result.binding = Some(normalize_binding(binding));
-            }
-        }
-        return Ok(result);
+        return result;
     }
 
     // Normal binding
@@ -210,7 +192,7 @@ fn build_element_binding(
         result.binding = Some(normalize_binding(binding));
     }
 
-    Ok(result)
+    result
 }
 
 fn build_element_constraints(
@@ -528,7 +510,7 @@ pub fn transform_element(
     };
 
     transformed = clear_element(&transformed);
-    transformed = build_element_binding(&transformed, &preprocessed, structure_definition)?;
+    transformed = build_element_binding(&transformed, &preprocessed);
     transformed = build_element_constraints(&transformed, &preprocessed);
     transformed =
         build_element_content_reference(&transformed, &preprocessed, structure_definition);

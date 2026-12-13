@@ -107,8 +107,18 @@ pub fn expand_choice_element(
             typed_element.must_support = Some(type_must_support(type_def));
         }
 
-        // Remove binding if it exists, it will be handled specially
-        if element.binding.is_some() {
+        // Carry the declaration into bindable variants. A differential may
+        // have no snapshot, and the profile id need not match the root type.
+        if !matches!(
+            type_name.as_str(),
+            "Code"
+                | "Coding"
+                | "CodeableConcept"
+                | "CodeableReference"
+                | "Quantity"
+                | "String"
+                | "Uri"
+        ) {
             typed_element.binding = None;
         }
 
