@@ -479,6 +479,7 @@ mod tests {
                             code: "BackboneElement".to_string(),
                             profile: None,
                             target_profile: None,
+                            aggregation: None,
                             extension: None,
                         }]),
                         ..Default::default()
@@ -490,6 +491,7 @@ mod tests {
                             code: "code".to_string(),
                             profile: None,
                             target_profile: None,
+                            aggregation: None,
                             extension: None,
                         }]),
                         ..Default::default()
@@ -502,6 +504,7 @@ mod tests {
                             code: "BackboneElement".to_string(),
                             profile: None,
                             target_profile: None,
+                            aggregation: None,
                             extension: None,
                         }]),
                         ..Default::default()
@@ -513,6 +516,7 @@ mod tests {
                             code: "string".to_string(),
                             profile: None,
                             target_profile: None,
+                            aggregation: None,
                             extension: None,
                         }]),
                         ..Default::default()
@@ -525,6 +529,7 @@ mod tests {
                             code: "string".to_string(),
                             profile: None,
                             target_profile: None,
+                            aggregation: None,
                             extension: None,
                         }]),
                         ..Default::default()

@@ -242,3 +242,58 @@ async fn a_local_reference_must_conform_to_the_sliced_resources_declared_target(
         assert_eq!(result.valid, valid, "{reference} {:?}", result.errors);
     }
 }
+
+#[tokio::test]
+async fn type_slice_checks_resolved_targets_after_selecting_the_entry() {
+    let bundle = profile(
+        "Directory",
+        "Bundle",
+        json!([
+            {"id":"Bundle.entry","path":"Bundle.entry","slicing":{"rules":"open","discriminator":[{"type":"type","path":"resource"}]}},
+            {"id":"Bundle.entry:owner","path":"Bundle.entry","sliceName":"owner","min":1},
+            {"id":"Bundle.entry:owner.resource","path":"Bundle.entry.resource","type":[{"code":"Patient","profile":["https://example.org/Owner"]}]}
+        ]),
+    );
+    let organization = profile(
+        "Active",
+        "Organization",
+        json!([
+            {"path":"Organization.active","min":1,"fixedBoolean":true}
+        ]),
+    );
+    for bundled in [true, false] {
+        for alternatives in [
+            vec!["https://example.org/Missing"],
+            vec!["https://example.org/Missing", "https://example.org/Active"],
+        ] {
+            let owner = profile(
+                "Owner",
+                "Patient",
+                json!([
+                    {"path":"Patient.managingOrganization","type":[{"code":"Reference","targetProfile":alternatives,"aggregation":if bundled {vec!["bundled"]}else{vec!["bundled","referenced"]}}]}
+                ]),
+            );
+            let mut schemas = get_schemas(FhirVersion::R4).clone();
+            for p in [&bundle, &owner, &organization] {
+                schemas.insert(p.url.clone(), p.clone());
+            }
+            let v = FhirValidator::from_schemas(schemas, None);
+            for (reference, active, valid) in [
+                ("Organization/o", false, false),
+                ("Organization/o", true, alternatives.len() == 2),
+                ("Organization/external", false, !bundled),
+            ] {
+                let doc = json!({"resourceType":"Bundle","type":"collection","entry":[
+                    {"fullUrl":"https://example.org/Patient/p","resource":{"resourceType":"Patient","id":"p","managingOrganization":{"reference":reference}}},
+                    {"fullUrl":"https://example.org/Organization/o","resource":{"resourceType":"Organization","id":"o","active":active}}
+                ]});
+                let result = v.validate(&doc, vec![bundle.url.clone()]).await;
+                assert_eq!(
+                    result.valid, valid,
+                    "{reference} {active} {alternatives:?} {:?}",
+                    result.errors
+                );
+            }
+        }
+    }
+}

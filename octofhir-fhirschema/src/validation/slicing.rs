@@ -35,6 +35,16 @@ impl FhirValidator {
                 };
 
                 for (key, pattern_value) in pattern_map {
+                    if let Some(stem) = key.strip_suffix("[x]") {
+                        if !item_map.iter().any(|(name, value)| {
+                            name.strip_prefix(stem).is_some_and(|suffix| {
+                                suffix.starts_with(|c: char| c.is_ascii_uppercase())
+                            }) && Self::deep_partial_match(value, pattern_value)
+                        }) {
+                            return false;
+                        }
+                        continue;
+                    }
                     match item_map.get(key) {
                         None => return false,
                         Some(item_value) => {
@@ -124,10 +134,61 @@ impl FhirValidator {
             }
             matched.push(slice);
         }
+        if matched.iter().any(|s| s.name.contains('/')) {
+            // A child can match only with its ancestors. Leave unrelated
+            // siblings in the candidate list to report genuine ambiguity.
+            let names: std::collections::HashSet<_> =
+                matched.iter().map(|s| s.name.as_str()).collect();
+            matched.retain(|s| ancestors(&s.name).all(|parent| names.contains(parent)));
+            let parents: std::collections::HashSet<_> =
+                matched.iter().flat_map(|s| ancestors(&s.name)).collect();
+            matched.retain(|s| !parents.contains(s.name.as_str()));
+        }
         if matched.len() > 1 {
             matched.sort_unstable_by_key(|s| &s.name);
         }
         !specific && matched.len() > 1
+    }
+
+    /// The global extension validator checks the declared extension itself.
+    /// A local slice can additionally require fields of its value[x] choice.
+    fn check_extension_slice(
+        &self,
+        item: &JsonValue,
+        rule: &CompiledElement,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        let Some(obj) = item.as_object() else {
+            return;
+        };
+        for (name, value) in obj {
+            if !name
+                .strip_prefix("value")
+                .is_some_and(|suffix| suffix.starts_with(|c: char| c.is_ascii_uppercase()))
+            {
+                continue;
+            }
+            let Some(choice) = rule
+                .children
+                .get(name)
+                .or_else(|| rule.children.get("value[x]"))
+            else {
+                continue;
+            };
+            let Some(fields) = value.as_object() else {
+                continue;
+            };
+            for required in &choice.required {
+                if !Self::required_element_present(fields, required, &choice.children) {
+                    errors.push(self.structural_issue(
+                        Code::CardinalityViolation,
+                        &format!("{path}.{name}"),
+                        format!("Required element '{required}' is missing"),
+                    ));
+                }
+            }
+        }
     }
 
     /// Validate cardinality and slicing rules without revalidating item fields.
@@ -180,8 +241,25 @@ impl FhirValidator {
                             "Unmatched item appears before matched items (openAtEnd)",
                         ));
                     }
-                    counts.entry(slice.name.as_str()).or_default().0 += 1;
-                    if let (Some(root), Some(content)) = (root, slice.content.as_deref()) {
+                    for name in std::iter::once(slice.name.as_str()).chain(ancestors(&slice.name)) {
+                        counts.entry(name).or_default().0 += 1;
+                        let Some(content) =
+                            slicing.slices.get(name).and_then(|s| s.content.as_deref())
+                        else {
+                            continue;
+                        };
+                        let Some(root) = root else {
+                            continue;
+                        };
+                        if content.type_info == super::CompiledTypeInfo::Extension {
+                            self.check_extension_slice(
+                                item,
+                                content,
+                                errors,
+                                &format!("{path}[{index}]"),
+                            );
+                            continue;
+                        }
                         let mut found = Vec::new();
                         self.validate_element_value(
                             item,
@@ -190,6 +268,34 @@ impl FhirValidator {
                             &format!("{path}[{index}]"),
                             root,
                         );
+                        // Type selects the entry without checking its profile.
+                        // After selection, use the enclosing Bundle to resolve
+                        // local targets that ordinary field validation cannot see.
+                        if found.is_empty()
+                            && let Some(types) = content
+                                .children
+                                .get("resource")
+                                .and_then(|field| field.resource_types.as_deref())
+                            && types.discriminator == Some(super::DiscriminatorType::Type)
+                            && types.alternatives.iter().any(|a| {
+                                a.profiles
+                                    .iter()
+                                    .flatten()
+                                    .any(|p| !p.targets.is_empty() || !p.bundled_only.is_empty())
+                            })
+                            && !self.matches_resource_type(
+                                &item["resource"],
+                                types,
+                                true,
+                                Some((&entries, item)),
+                            )
+                        {
+                            found.push(self.structural_issue(
+                                Code::InvalidValue,
+                                &format!("{path}[{index}].resource"),
+                                "Bundled reference is missing or does not match an available target profile",
+                            ));
+                        }
                         for error in found {
                             if !errors
                                 .iter()
@@ -241,4 +347,9 @@ impl FhirValidator {
             }
         }
     }
+}
+
+/// FHIR names reslices as parent/child. The separating slash is ASCII.
+fn ancestors(name: &str) -> impl Iterator<Item = &str> {
+    name.match_indices('/').map(move |(end, _)| &name[..end])
 }

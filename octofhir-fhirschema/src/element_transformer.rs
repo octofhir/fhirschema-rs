@@ -149,6 +149,7 @@ fn preprocess_element(element: &StructureDefinitionElement) -> StructureDefiniti
                 code: "Reference".to_string(),
                 profile: None,
                 target_profile: None,
+                aggregation: None,
                 extension: None,
             }]);
         }
@@ -485,6 +486,20 @@ pub fn transform_element(
         min: None,
         max: None,
         refers: preprocessed.refers.clone(),
+        bundled_only: element
+            .type_info
+            .as_deref()
+            .filter(|types| {
+                !types.is_empty()
+                    && types.iter().all(|ty| {
+                        ty.code == "Reference"
+                            && ty
+                                .aggregation
+                                .as_deref()
+                                .is_some_and(|modes| matches!(modes,[mode] if mode=="bundled"))
+                    })
+            })
+            .map(|_| true),
         element_reference: None,
         content_reference_profile: None,
         short: element.short.clone(),

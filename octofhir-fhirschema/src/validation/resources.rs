@@ -189,6 +189,23 @@ impl FhirValidator {
                     let Some((index, entry)) = origin else {
                         return true;
                     };
+                    for key in &profile.bundled_only {
+                        let Some(value) = resource.get(key) else {
+                            continue;
+                        };
+                        let resolved = |v: &JsonValue| {
+                            v["reference"]
+                                .as_str()
+                                .and_then(|r| index.find(entry, r))
+                                .is_some()
+                        };
+                        if !match value.as_array() {
+                            Some(items) => items.iter().all(resolved),
+                            None => resolved(value),
+                        } {
+                            return false;
+                        }
+                    }
                     profile.targets.iter().all(|(key, targets)| {
                         let conforms = |value: &JsonValue| {
                             let Some(referenced) = value["reference"]

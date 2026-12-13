@@ -32,11 +32,15 @@ impl SchemaCompiler {
                         continue;
                     }
                     if let Ok(profile) = self.compile_loaded(&schema, visiting, depth + 1).await {
+                        let mut bundled_only = HashSet::new();
                         let mut targets = std::collections::HashMap::new();
                         // Only follow references declared on this profile and
                         // only one hop. A root cache lookup could deadlock on
                         // mutually referring profiles compiled concurrently.
                         for (key, element) in schema.elements.iter().flatten() {
+                            if element.bundled_only == Some(true) {
+                                bundled_only.insert(key.clone());
+                            }
                             let Some(refs) = &element.refers else {
                                 continue;
                             };
@@ -56,7 +60,10 @@ impl SchemaCompiler {
                                     choices.push((s.type_name.clone(), Arc::new(body)));
                                 }
                             }
-                            if !choices.is_empty() && choices.len() == refs.len() {
+                            // An explicitly constrained local target needs one
+                            // usable alternative. Missing profiles cannot grant
+                            // permission to accept an arbitrary resource.
+                            if !refs.is_empty() {
                                 targets.insert(key.clone(), choices);
                             }
                         }
@@ -64,6 +71,7 @@ impl SchemaCompiler {
                             kind: schema.type_name.clone(),
                             schema: Arc::new(profile),
                             targets,
+                            bundled_only,
                         });
                     }
                 }

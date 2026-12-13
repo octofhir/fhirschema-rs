@@ -141,12 +141,14 @@ mod tests {
                     code: "string".to_string(),
                     profile: None,
                     target_profile: None,
+                    aggregation: None,
                     extension: None,
                 },
                 StructureDefinitionType {
                     code: "integer".to_string(),
                     profile: None,
                     target_profile: None,
+                    aggregation: None,
                     extension: None,
                 },
             ]),
@@ -163,6 +165,7 @@ mod tests {
                 code: "string".to_string(),
                 profile: None,
                 target_profile: None,
+                aggregation: None,
                 extension: None,
             }]),
             ..Default::default()
@@ -191,6 +194,7 @@ mod tests {
             code: code.to_string(),
             profile: None,
             target_profile: None,
+            aggregation: None,
             extension: must_support.map(|value| {
                 vec![StructureDefinitionExtension {
                     url: TYPE_MUST_SUPPORT.to_string(),
@@ -245,12 +249,14 @@ mod tests {
                     code: "string".to_string(),
                     profile: None,
                     target_profile: None,
+                    aggregation: None,
                     extension: None,
                 },
                 StructureDefinitionType {
                     code: "integer".to_string(),
                     profile: None,
                     target_profile: None,
+                    aggregation: None,
                     extension: None,
                 },
             ]),

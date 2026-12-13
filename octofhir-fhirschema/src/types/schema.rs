@@ -120,6 +120,9 @@ pub struct FhirSchemaElement {
     /// Target profiles for Reference elements
     #[serde(skip_serializing_if = "Option::is_none")]
     pub refers: Option<Vec<String>>,
+    /// Require local resolution when every permitted reference must be bundled.
+    #[serde(rename = "bundledOnly", skip_serializing_if = "Option::is_none")]
+    pub bundled_only: Option<bool>,
     /// Element references (contentReference)
     #[serde(rename = "elementReference", skip_serializing_if = "Option::is_none")]
     pub element_reference: Option<Vec<String>>,

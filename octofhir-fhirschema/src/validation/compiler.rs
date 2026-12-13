@@ -378,6 +378,9 @@ impl SchemaCompiler {
             result.must_support = overlay.must_support;
         }
 
+        if overlay.bundled_only.is_some() {
+            result.bundled_only = overlay.bundled_only;
+        }
         // Overlay refers (reference targets)
         if overlay.refers.is_some() {
             result.refers = overlay.refers.clone();
@@ -788,9 +791,6 @@ impl SchemaCompiler {
         visiting: &HashSet<String>,
         depth: usize,
     ) {
-        if element.type_name.as_deref() == Some("Extension") {
-            return;
-        }
         let Some(slices) = &slicing.slices else {
             return;
         };
@@ -798,6 +798,35 @@ impl SchemaCompiler {
             let Some(schema) = &slice.schema else {
                 continue;
             };
+            if element.type_name.as_deref() == Some("Extension") {
+                // General Extension validation is separate. Retain local
+                // value[x] requirements without recursively expanding Extension.
+                if let Some(values) = &schema.elements
+                    && let Some(target) = compiled.slices.get_mut(name)
+                {
+                    let mut overlay = CompiledElement {
+                        type_info: CompiledTypeInfo::Extension,
+                        ..Default::default()
+                    };
+                    for (key, value) in values {
+                        if key.starts_with("value")
+                            && let Some(required) = &value.required
+                        {
+                            overlay.children.insert(
+                                key.clone(),
+                                CompiledElement {
+                                    required: required.clone(),
+                                    ..Default::default()
+                                },
+                            );
+                        }
+                    }
+                    if !overlay.children.is_empty() {
+                        target.content = Some(Box::new(overlay));
+                    }
+                }
+                continue;
+            }
             let mut base = element.clone();
             base.slicing = None;
             let mut merged = self.merge_elements(&base, schema);

@@ -17,6 +17,9 @@ pub struct StructureDefinitionType {
     /// Target profile URLs for Reference types
     #[serde(rename = "targetProfile", skip_serializing_if = "Option::is_none")]
     pub target_profile: Option<Vec<String>>,
+    /// Allowed reference aggregation modes (bundled, contained, referenced).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aggregation: Option<Vec<String>>,
     /// Extensions on the type
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extension: Option<Vec<StructureDefinitionExtension>>,

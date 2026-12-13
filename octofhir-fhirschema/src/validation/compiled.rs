@@ -124,6 +124,8 @@ pub struct CompiledResourceType {
 pub struct CompiledResourceProfile {
     pub kind: String,
     pub schema: SharedCompiledSchema,
+    /// Reference fields that must resolve to an entry in the enclosing Bundle.
+    pub bundled_only: HashSet<String>,
     /// Direct references with a targetProfile declared by this profile.
     pub targets: HashMap<String, Vec<(String, SharedCompiledSchema)>>,
 }

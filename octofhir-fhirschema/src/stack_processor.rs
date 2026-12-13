@@ -107,6 +107,14 @@ pub(crate) fn build_match_for_slice(slicing: &Value, slice_schema: &Value) -> Va
 
             if let Some(path_str) = path {
                 let path_str = path_str.trim();
+                let path_str = path_str.strip_prefix("$this.").unwrap_or(path_str);
+                if path_str == "url"
+                    && let Some(url) = slice_schema.get("url").and_then(Value::as_str)
+                {
+                    match_obj["url"] =
+                        Value::String(url.split('|').next().unwrap_or(url).to_owned());
+                    continue;
+                }
 
                 if path_str == "$this" {
                     // Merge pattern value from slice schema
@@ -121,8 +129,30 @@ pub(crate) fn build_match_for_slice(slicing: &Value, slice_schema: &Value) -> Va
                     }
                 } else {
                     // Build path to pattern in nested elements
-                    let path_parts: Vec<&str> =
+                    let mut path_parts: Vec<&str> =
                         path_str.split('.').filter(|p| !p.is_empty()).collect();
+                    // A differential uses value[x] while the discriminator
+                    // names value or value.ofType(Identifier). Keep distinct
+                    // schema and wire paths. Other FHIRPath calls stay opaque.
+                    let mut wire_key = None;
+                    if path_parts.first() == Some(&"value")
+                        && slice_schema["elements"].get("value[x]").is_some()
+                    {
+                        path_parts[0] = "value[x]";
+                        if let Some(kind) = path_parts
+                            .get(1)
+                            .and_then(|key| key.strip_prefix("ofType("))
+                            .and_then(|tail| tail.strip_suffix(')'))
+                            .filter(|t| {
+                                !t.is_empty() && t.bytes().all(|b| b.is_ascii_alphanumeric())
+                            })
+                        {
+                            let mut name = kind.to_owned();
+                            name[..1].make_ascii_uppercase();
+                            wire_key = Some(format!("value{name}"));
+                            path_parts.remove(1);
+                        }
+                    }
 
                     // Look for pattern fields in slice schema
                     if let Some(slice_obj) = slice_schema.as_object() {
@@ -145,6 +175,9 @@ pub(crate) fn build_match_for_slice(slicing: &Value, slice_schema: &Value) -> Va
                         // `coding.code` and `coding.system` both go under `coding`: merge
                         // along the path instead of replacing what an earlier
                         // discriminator put there.
+                        if let Some(name) = &wire_key {
+                            path_parts[0] = name;
+                        }
                         insert_at_path(obj, &path_parts, pattern_value.clone());
                     }
                 }
