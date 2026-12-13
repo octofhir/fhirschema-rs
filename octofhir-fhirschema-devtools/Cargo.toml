@@ -12,7 +12,8 @@ octofhir-fhirschema = { path = "../octofhir-fhirschema", features = ["ucum"] }
 # Use the SQLite fix until the first crates.io release containing ecc3d51.
 octofhir-canonical-manager = { git = "https://github.com/octofhir/canonical-manager-rs", rev = "ecc3d51b091931ecbb1e7c9591f9bd5a2f47c0b2", default-features = false, features = ["sqlite", "http"] }
 octofhir-fhir-model = { version = "0.1.19", features = ["caching", "http-client"] }
-octofhir-fhirpath = "0.5.10"
+# Keep Bundle fragment and invariant scopes until the first release containing 613f25d.
+octofhir-fhirpath = { git = "https://github.com/octofhir/fhirpath-rs", rev = "613f25ddfccc862794c7590d2e560f8c10e81a3a" }
 anyhow = "1"
 serde = { workspace = true }
 serde_json = { workspace = true }

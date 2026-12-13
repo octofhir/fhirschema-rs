@@ -80,23 +80,43 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **784 of 920**
-checks (85.22%). Error counts matched on 691 checks.
+The default run agreed with the pinned HL7 expectations on **786 of 920**
+checks (85.43%). Error counts matched on 692 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 519 | 72 | 17 | 118 |
+| R4 | 608 | 521 | 72 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 258 | 44 | 2 | 32 |
-| Total | 920 | 784 | 117 | 19 | 151 |
+| Total | 920 | 786 | 117 | 17 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 733 | 111 | 19 | 113 |
+| Base | 863 | 735 | 111 | 17 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## FHIRPath resource scope in Bundles
+
+The development tools now pin [FHIRPath 613f25d](https://github.com/octofhir/fhirpath-rs/commit/613f25ddfccc862794c7590d2e560f8c10e81a3a).
+The library continues to accept an evaluator from the host. Compared with
+[63486f4](https://github.com/octofhir/fhirschema-rs/commit/63486f451910ec65d00219d65a90b48869807efc),
+two more R4 inputs agree on both the pinned and contextual comparisons.
+There were no lost verdicts or changed skips.
+
+- `bundle-resolve-deep.json` resolves the Observation's fragment inside the
+  entry containing the device. Another entry can reuse the same local ID.
+- `bundle-invariant-instance.json` evaluates the invariant on the entry
+  resource with the Bundle as its owner. Child constraints enter the nested
+  resource scope while keeping the original root.
+- `contained-invariant-instance.json` still fails. Its error count fell
+  from five to four. Complex child types and profile overlays remain a gap.
+- The wrong XHTML namespace in `list-xhtml-wrongns1.json` still fails.
+  The evaluator additionally reports `txt-1` and `txt-2`, increasing the
+  error count from three to five. On the isolated comparison verdicts
+  remain at 580 of 773 while exact error counts fell from 499 to 498.
 
 ## Local code systems and mapping scopes
 
@@ -260,9 +280,10 @@ profiles and supported case options. Of the 920 checks above, 116 required
 unsupported configurations and 10 produced no usable Java outcome. For the
 remaining 794, agreement rose from 658 to 669 after the profile checks, to 673
 after the terminology checks, to 678 after the XHTML checks, to 681 after the
-Questionnaire and Timing changes, to 684 after checking canonical targets and
-to **690** after resolving local codes and scopes.
-No verdict lost agreement. Error counts matched on 624. These results are
+Questionnaire and Timing changes, to 684 after checking canonical targets,
+to 690 after resolving local codes and scopes and to **692** with the
+updated FHIRPath engine.
+No verdict lost agreement. Error counts matched on 625. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus
