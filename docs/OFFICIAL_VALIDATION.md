@@ -79,22 +79,22 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-At [adf6002](https://github.com/octofhir/fhirschema-rs/commit/adf60028b6c073ddfefd8981da2a83def0cf8923),
-**706 of 888** compared checks agreed (79.50%). Error counts matched on 620.
+At [86aaace](https://github.com/octofhir/fhirschema-rs/commit/86aaace1564db9dd21336cd8f2770406c63f6bb3),
+**710 of 888** compared checks agreed (79.95%). Error counts matched on 624.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 599 | 489 | 91 | 19 | 118 |
+| R4 | 599 | 490 | 91 | 18 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 281 | 210 | 66 | 5 | 32 |
-| Total | 888 | 706 | 158 | 24 | 151 |
+| R5 | 281 | 213 | 66 | 2 | 32 |
+| Total | 888 | 710 | 158 | 20 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 831 | 655 | 152 | 24 | 113 |
+| Base | 831 | 659 | 152 | 20 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
 
 ## What changed
@@ -127,6 +127,14 @@ new disagreements are `sig-bundle.json`, `sig-xhtml-example` and
 having contained resources of their own. That restriction applies to
 `DomainResource.contained`. Removing the false positives exposed differences
 in extension availability, terminology checks and reference resolution.
+
+From [706 agreements](https://github.com/octofhir/fhirschema-rs/commit/adf60028b6c073ddfefd8981da2a83def0cf8923)
+to 710, four more checks agreed and none regressed or changed skip status.
+A reslice now contributes to the cardinalities of all its ancestors. A
+Bundle entry selected by type also checks its structural profile's direct
+reference targets. When a reference allows only bundled aggregation,
+a supplied reference must resolve in that Bundle. An optional reference
+can still be absent.
 
 ## Embedded resources, identities and slicing
 
