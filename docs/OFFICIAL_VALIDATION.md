@@ -18,7 +18,7 @@ jq -r '.cases[] | select(.actual_valid != null and .actual_valid != .expected_va
 
 The first command selects up to 25 runs. Both commands write the same report
 path, so run the full suite last. The runner downloads the pinned
-[HL7 corpus](https://github.com/FHIR/fhir-test-cases/tree/bde5d07950c72143c025919be776c4b2938649f4/validator)
+[HL7 corpus](https://github.com/FHIR/fhir-test-cases/tree/7872e11b347d9662703c3c2944ea2d53d9b387e4/validator)
 once and caches the JSON files under `target/official-fhir-runner/fhir-test-cases`.
 For an offline run, use a populated cache or pass `--archive` with a ZIP of that
 revision. Use `--force-download` to refresh the cache.
@@ -60,10 +60,11 @@ The report records whether terminology was enabled, without its URL.
 
 ## What gets counted
 
-The manifest contains 1,340 cases. A test with a profile can have two separate
-Java outcomes, producing 1,548 possible checks. The default library run excludes
-20 disabled checks, 449 non-JSON inputs and 40 unsupported release checks.
-Of the remaining 1,039, 151 could not run. The JSON records their reasons in
+The manifest contains 1,374 cases. A test with a profile can have two separate
+Java outcomes, producing 1,582 possible checks. The default library run excludes
+20 disabled checks, 449 non-JSON inputs 40 unsupported release checks and
+two checks with no recorded Java outcome.
+Of the remaining 1,071, 151 could not run. The JSON records their reasons in
 `skip_reason`, for example an unavailable schema, missing resource type,
 unreadable supporting profile or an input that fails JSON parsing. These checks
 have `actual_valid: null` and do not enter the denominator.
@@ -79,25 +80,34 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-At [86aaace](https://github.com/octofhir/fhirschema-rs/commit/86aaace1564db9dd21336cd8f2770406c63f6bb3),
-**710 of 888** compared checks agreed (79.95%). Error counts matched on 624.
+At [94a322f](https://github.com/octofhir/fhirschema-rs/commit/94a322fa655e0875a9e50056cb28b3d498f67e1a),
+**741 of 920** compared checks agreed (80.54%). Error counts matched on 650.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 599 | 490 | 91 | 18 | 118 |
+| R4 | 608 | 499 | 91 | 18 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 281 | 213 | 66 | 2 | 32 |
-| Total | 888 | 710 | 158 | 20 | 151 |
+| R5 | 304 | 235 | 67 | 2 | 32 |
+| Total | 920 | 741 | 159 | 20 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 831 | 659 | 152 | 20 | 113 |
+| Base | 863 | 690 | 153 | 20 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
 
-## What changed
+## Moving to the 13 December corpus
+
+The final run on the [10 December inputs](https://github.com/FHIR/fhir-test-cases/tree/bde5d07950c72143c025919be776c4b2938649f4/validator)
+agreed on **721 of 888**. All those verdicts, Java expectations and the
+151 prior skips were unchanged on the new inputs. Of 32 additional comparisons,
+20 agreed. Eleven new disagreements concern JAdES signatures and one concerns
+a ValueSet expansion display. The structural validator does not verify digital signatures.
+Compare reports with the same corpus revision when measuring a code change.
+
+## What changed on the 10 December inputs
 
 The first run on the original validation code at `b110b5a`
 agreed on 623 of the same 888 checks. The first nine corrections covered
@@ -135,6 +145,12 @@ Bundle entry selected by type also checks its structural profile's direct
 reference targets. When a reference allows only bundled aggregation,
 a supplied reference must resolve in that Bundle. An optional reference
 can still be absent.
+
+The next 11 agreements came from validating StructureDefinitions themselves.
+The validator checks the sum of sibling minima, conflicting child cardinalities,
+inverted bounds of comparable types and invalid contentReferenceProfile targets
+in both snapshots and differentials. Together with the four improvements above,
+this produced 15 additional agreements since 706, with no new disagreements.
 
 ## Embedded resources, identities and slicing
 
