@@ -299,20 +299,37 @@ impl SchemaCompiler {
 
         let mut merged = (*chain[0]).clone();
 
-        Self::apply_r4_questionnaire_erratum(&mut merged);
+        Self::apply_core_errata(&mut merged);
         for schema in chain.iter().skip(1) {
             merged = self.merge_schemas(merged, schema);
-            Self::apply_r4_questionnaire_erratum(&mut merged);
+            Self::apply_core_errata(&mut merged);
         }
 
         merged
     }
 
-    /// R4 que-12 says “more than one” but its expression says “> 2”.
-    /// Apply the R4B correction to the exact R4 core expression before profiles
-    /// overlay it. Leave source schemas and other constraints unchanged.
-    /// <https://hl7.org/fhir/R4B/questionnaire-definitions.html#Questionnaire.item.enableBehavior>
-    fn apply_r4_questionnaire_erratum(schema: &mut FhirSchema) {
+    /// Apply corrections to exact core expressions before profiles overlay them.
+    /// Preserve the original schemas and any independently authored rules.
+    fn apply_core_errata(schema: &mut FhirSchema) {
+        // In R4 and R4B repeat.when is a collection. The original tim-9 put
+        // it on the singleton side of `in`. Use R5's per-event test instead.
+        // https://hl7.org/fhir/R5/datatypes-definitions.html#Timing.repeat.offset
+        if schema.url == "http://hl7.org/fhir/StructureDefinition/Timing"
+            && matches!(schema.version.as_deref(), Some("4.0.1" | "4.3.0"))
+            && let Some(rule) = schema
+                .elements
+                .as_mut()
+                .and_then(|m| m.get_mut("repeat"))
+                .and_then(|e| e.constraint.as_mut())
+                .and_then(|c| c.get_mut("tim-9"))
+            && rule.expression
+                == "offset.empty() or (when.exists() and ((when in ('C' | 'CM' | 'CD' | 'CV')).not()))"
+        {
+            rule.expression = "offset.empty() or (when.exists() and when.select($this in ('C' | 'CM' | 'CD' | 'CV')).allFalse())".into();
+        }
+
+        // R4 que-12 says “more than one” but its expression says “> 2”.
+        // https://hl7.org/fhir/R4B/questionnaire-definitions.html#Questionnaire.item.enableBehavior
         if schema.url == "http://hl7.org/fhir/StructureDefinition/Questionnaire"
             && schema.version.as_deref() == Some("4.0.1")
             && let Some(rule) = schema

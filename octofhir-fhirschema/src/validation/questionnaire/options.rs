@@ -69,6 +69,14 @@ pub(super) fn same_code(a: &JsonValue, b: &JsonValue) -> bool {
     a["code"].is_string() && a["code"] == b["code"] && a["system"] == b["system"]
 }
 
+pub(super) fn matches_option(option: &JsonValue, key: &str, value: &JsonValue) -> bool {
+    option.get(key).is_some_and(|v| match key {
+        "valueCoding" => same_code(v, value),
+        "valueReference" if v["reference"].is_string() => v["reference"] == value["reference"],
+        _ => v == value,
+    })
+}
+
 /// A filter, imported set or exclusion needs a terminology service. In those
 /// cases absence from the literal concepts tells us nothing about membership.
 fn outside_contained_set(form: &JsonValue, url: &str, answer: &JsonValue) -> bool {
@@ -132,15 +140,7 @@ pub(super) fn validate(
     }
 
     if let Some(opts) = item.obj.get("answerOption").and_then(JsonValue::as_array) {
-        let selected = opts.iter().find(|opt| {
-            opt.get(key).is_some_and(|v| match key {
-                "valueCoding" => same_code(v, value),
-                "valueReference" if v["reference"].is_string() => {
-                    v["reference"] == value["reference"]
-                }
-                _ => v == value,
-            })
-        });
+        let selected = opts.iter().find(|opt| matches_option(opt, key, value));
         if let Some(opt) = selected {
             if multiple
                 && opt["extension"].as_array().is_some_and(|exts| {

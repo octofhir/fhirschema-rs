@@ -80,23 +80,52 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **772 of 920**
-checks (83.91%). Error counts matched on 680 checks.
+The default run agreed with the pinned HL7 expectations on **775 of 920**
+checks (84.24%). Error counts matched on 682 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 513 | 77 | 18 | 118 |
+| R4 | 608 | 514 | 77 | 17 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 252 | 50 | 2 | 32 |
-| Total | 920 | 772 | 128 | 20 | 151 |
+| R5 | 304 | 254 | 48 | 2 | 32 |
+| Total | 920 | 775 | 126 | 19 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 721 | 122 | 20 | 113 |
+| Base | 863 | 724 | 120 | 19 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Questionnaire derivation and repeated timing events
+
+Compared with [134b4f9](https://github.com/octofhir/fhirschema-rs/commit/134b4f96dd19d98261b6de4a8a17fe79516abf02),
+three more checks agreed. No agreement was lost and no skip status changed.
+
+- Both R5 derived Questionnaires now fail validation when the parent form is
+  available. For an explicit `questionnaire-derivationType` coding, the validator
+  compares nested item identifiers, types, cardinalities and literal options.
+  The `compliesWith` form must preserve item order and can restrict answers.
+  An `extends` form must still accept the parent's answers and can offer more.
+  These are partial checks. They do not resolve imported answer sets or prove
+  conditional requirements. They skip unresolved parents and `inspiredBy`.
+- The R4 care plan now passes. In R4 and R4B, the original core `tim-9`
+  expression used a singleton operator on the repeating `Timing.repeat.when`
+  field. Compilation substitutes the R5 per-event check only for the unchanged
+  core expression. With an offset, at least one event is required and none
+  can be `C`, `CM`, `CD` or `CV`.
+
+A separate comparison used 62 synthetic examples and fresh Java 7.0.4
+outcomes. Agreement on timing rose from 10 to 14 of 14 across R4 and R4B.
+On the R5 Questionnaire examples it fell from 34 to 33 of 48, with nine
+gains and ten losses. For example, Java accepted a form omitting a required
+parent item and rejected an extension that added an answer option. The
+validator follows the direction defined in the
+[derivation code system](https://hl7.org/fhir/extensions/5.3.0/CodeSystem-questionnaire-derivationType.html)
+from `hl7.fhir.uv.extensions#5.3.0`. On the pinned `q-derived-extends.json`
+example both validators reject the form, with eight local errors and ten
+Java errors. The synthetic examples are outside the pinned totals.
 
 ## Narrative XHTML
 
@@ -161,9 +190,10 @@ Java validator 7.0.4 run (`26ac5363b325`, `-no-http-access -tx n/a
 profiles and supported case options. Of the 920 checks above, 116 required
 unsupported configurations and 10 produced no usable Java outcome. For the
 remaining 794, agreement rose from 658 to 669 after the profile checks, to 673
-after the terminology checks and to **678** after the XHTML checks. No verdict
-lost agreement. Error counts matched on 613. These local results are separate
-from the pinned HL7 expectations used by `just official-fhir-runner`.
+after the terminology checks, to 678 after the XHTML checks and to **681**
+after the Questionnaire and Timing changes. No verdict lost agreement.
+Error counts matched on 615. These local results are separate from the pinned
+HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus
 
@@ -302,3 +332,16 @@ The median was **33,949 validations/s** over 60,000 validations per run. The
 fixtures are the R4 resources in `octofhir-fhirschema/tests/fixtures/r4`.
 This is a baseline for this small workload. Concurrent builds affected earlier
 measurements, so the samples cannot establish a speedup.
+
+A paired release run compared `134b4f9` with the Questionnaire and Timing
+changes above. The order alternated across four pairs. All 12 fixtures
+retained their verdicts and error counts in all eight runs.
+
+| Build | Validations/s in each run | Median validations/s |
+| --- | --- | ---: |
+| `134b4f9` | 33,607, 29,301, 31,805, 33,878 | 32,706 |
+| Updated | 33,123, 32,634, 33,460, 33,478 | 33,291 |
+
+These figures measure the general validation loop on the local R4 fixtures.
+The set does not exercise R5 Questionnaire derivations. Other workloads
+shared this machine, so the difference between medians is descriptive only.

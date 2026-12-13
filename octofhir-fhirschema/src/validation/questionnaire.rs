@@ -6,6 +6,7 @@
 //! local options, extension-defined limits and attachment metadata.
 //! Required, unknown and disabled items are controlled by [`QrStrictness`].
 
+mod derivation;
 mod limits;
 mod options;
 

@@ -68,6 +68,7 @@ impl FhirValidator {
     ) {
         match kind {
             "SearchParameter" => self.check_search_parameter(resource, errors, path),
+            "Questionnaire" => self.check_derivations(resource, errors, path).await,
             "ValueSet"
             | "CodeSystem"
             | "ConceptMap"

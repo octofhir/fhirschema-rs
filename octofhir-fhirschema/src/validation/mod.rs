@@ -828,7 +828,8 @@ impl FhirValidator {
         // answers are checked against the form definition (answer types,
         // group/display/repeats, answerOption membership).
         if resource.get("resourceType").and_then(|v| v.as_str()) == Some("QuestionnaireResponse")
-            && let Some(questionnaire) = self.resolve_questionnaire(resource).await
+            && let Some(canonical) = resource["questionnaire"].as_str()
+            && let Some(questionnaire) = self.resolve_questionnaire(resource, canonical).await
         {
             questionnaire::validate_questionnaire_response(
                 resource,
@@ -1203,16 +1204,16 @@ impl FhirValidator {
         Some((type_name.to_string(), is_profile))
     }
 
-    /// Resolve the `Questionnaire` a `QuestionnaireResponse` answers, either
-    /// from a contained resource (`questionnaire: "#id"`) or via the configured
-    /// `QuestionnaireProvider` (a canonical URL, optionally `|version`). Returns
-    /// `None` when it cannot be resolved, so form-based checks are skipped
-    /// rather than reported as failures.
-    async fn resolve_questionnaire(&self, qr: &JsonValue) -> Option<Arc<JsonValue>> {
-        let canonical = qr.get("questionnaire").and_then(|v| v.as_str())?;
-
+    /// Resolve a form referenced by a response or by a derived Questionnaire.
+    /// Local identifiers belong to the referencing resource. Preserve versions
+    /// when delegating a canonical lookup to the configured provider.
+    async fn resolve_questionnaire(
+        &self,
+        resource: &JsonValue,
+        canonical: &str,
+    ) -> Option<Arc<JsonValue>> {
         if let Some(id) = canonical.strip_prefix('#') {
-            let contained = qr.get("contained").and_then(|v| v.as_array())?;
+            let contained = resource.get("contained").and_then(|v| v.as_array())?;
             return contained
                 .iter()
                 .find(|c| {
