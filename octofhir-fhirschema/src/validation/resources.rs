@@ -59,7 +59,7 @@ impl<'a> Scope<'a> {
 impl FhirValidator {
     /// Cross-field rules apply once per resource, including embedded resources,
     /// even when multiple profiles are validated.
-    pub(super) fn check_resource_fields(
+    pub(super) async fn check_resource_fields(
         &self,
         kind: &str,
         resource: &JsonValue,
@@ -73,7 +73,8 @@ impl FhirValidator {
             | "ConceptMap"
             | "NamingSystem"
             | "TerminologyCapabilities" => {
-                self.check_terminology_resource(kind, resource, errors, path);
+                self.check_terminology_resource(kind, resource, errors, path)
+                    .await;
             }
             "ImplementationGuide" => {
                 // The guide dependency rule does not apply to arbitrary URI values.
@@ -203,7 +204,7 @@ impl FhirValidator {
         match self.compiler.compile(kind).await {
             Ok(schema) if schema.is_resource && !matches!(kind, "Resource" | "DomainResource") => {
                 self.validate_resource(value, &schema, errors, path);
-                self.check_resource_fields(kind, value, errors, path);
+                self.check_resource_fields(kind, value, errors, path).await;
                 if kind == "Bundle" {
                     self.validate_bundle(value, errors, path).await;
                 }

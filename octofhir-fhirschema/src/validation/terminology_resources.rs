@@ -5,6 +5,9 @@ use super::{
     is_absolute_uri,
 };
 
+mod filter_expressions;
+mod properties;
+
 fn uri_issue(uri: &str) -> Option<&'static str> {
     // The primitive validator already diagnoses missing values and wrong types.
     if uri.is_empty() {
@@ -22,7 +25,7 @@ fn uri_issue(uri: &str) -> Option<&'static str> {
 }
 
 impl FhirValidator {
-    pub(super) fn check_terminology_resource(
+    pub(super) async fn check_terminology_resource(
         &self,
         kind: &str,
         resource: &Value,
@@ -35,6 +38,7 @@ impl FhirValidator {
 
         if kind == "CodeSystem" {
             self.check_supplement(resource, errors, path);
+            self.check_code_properties(resource, errors, path);
         }
         if kind != "ValueSet" {
             return;
@@ -42,11 +46,23 @@ impl FhirValidator {
 
         // Include and exclude both use ConceptSetComponent. A contained system
         // is identified by its full URL, never by a local '#id' in system.
+        let mut parameters = None;
         for field in ["include", "exclude"] {
             let Some(sets) = resource["compose"][field].as_array() else {
                 continue;
             };
             for (i, set) in sets.iter().enumerate() {
+                if let Some(filters) = set["filter"].as_array() {
+                    let names = parameters
+                        .get_or_insert_with(|| filter_expressions::parameter_names(resource));
+                    self.check_filter_expressions(
+                        filters,
+                        names,
+                        errors,
+                        &format!("{path}.compose.{field}[{i}]"),
+                    )
+                    .await;
+                }
                 let Some(system) = set["system"].as_str() else {
                     continue;
                 };

@@ -141,3 +141,112 @@ async fn a_system_version_is_separate_and_ordinary_uri_fields_can_still_be_relat
         json!({"resourceType":"Parameters","parameter":[{"name":"link","valueUri":"#fragment"}]});
     assert!(paths(&v, &params).await.is_empty());
 }
+
+#[tokio::test]
+async fn duplicate_code_system_properties_report_the_later_declaration() {
+    let v = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let mut cs = json!({"resourceType":"CodeSystem","status":"active","content":"complete",
+        "property":[{"code":"rank","uri":"urn:test:rank","type":"integer"},
+                    {"code":"Rank","uri":"urn:test:other","type":"integer"},
+                    {"code":"active","type":"boolean"}]});
+    assert!(paths(&v, &cs).await.is_empty());
+    cs["property"][1]["uri"] = json!("urn:test:rank");
+    cs["property"][2]["code"] = json!("rank");
+    assert_eq!(
+        paths(&v, &cs).await,
+        ["CodeSystem.property[1].uri", "CodeSystem.property[2].code"]
+    );
+}
+
+#[tokio::test]
+async fn declared_property_types_apply_to_descendants_and_primitive_extensions() {
+    let v = FhirValidator::from_embedded(FhirVersion::R5, None);
+    let mut cs = json!({"resourceType":"CodeSystem","status":"active","content":"complete",
+    "property":[{"code":"rank","type":"integer"},{"code":"label","type":"code"},
+                {"code":"alias","type":"Coding"}],
+    "concept":[{"code":"top","concept":[{"code":"child","property":[
+        {"code":"rank","valueInteger":1},{"code":"label","valueCode":"abc"},
+        {"code":"alias","valueCoding":{"code":"other"}},{"code":"undeclared","valueString":"open"}
+    ]}]}]});
+    assert!(paths(&v, &cs).await.is_empty());
+    cs["concept"][0]["concept"][0]["property"] = json!([
+        {"code":"rank","valueString":"1"},{"code":"label","valueString":"abc"},
+        {"code":"alias","valueCode":"other"},
+        {"code":"rank","_valueBoolean":{"extension":[{"url":"https://example.org/missing","valueString":"unknown"}]}}
+    ]);
+    assert_eq!(
+        paths(&v, &cs).await,
+        [
+            "CodeSystem.concept[0].concept[0].property[0].valueString",
+            "CodeSystem.concept[0].concept[0].property[1].valueString",
+            "CodeSystem.concept[0].concept[0].property[2].valueCode",
+            "CodeSystem.concept[0].concept[0].property[3]._valueBoolean"
+        ]
+    );
+}
+
+fn parameterized_set() -> Value {
+    json!({"resourceType":"ValueSet","status":"active",
+        "extension":[{"url":"http://hl7.org/fhir/tools/StructureDefinition/valueset-parameter",
+            "extension":[{"url":"name","valueCode":"include-old"},{"url":"documentation","valueMarkdown":"Include historical codes"}]}],
+        "compose":{"include":[{"system":"urn:test:cs"}],
+            "exclude":[{"system":"urn:test:cs","filter":[{"op":"=","property":"retired",
+                "_value":{"extension":[{"url":"http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                    "valueExpression":{"language":"text/fhirpath","expression":"%include-old"}}]}}]}]}})
+}
+
+#[tokio::test]
+async fn filter_expressions_use_local_parameter_names_and_fhirpath() {
+    let v = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let mut vs = parameterized_set();
+    assert!(paths(&v, &vs).await.is_empty());
+    let pointer = "/compose/exclude/0/filter/0/_value/extension/0/valueExpression";
+    vs.pointer_mut(pointer).unwrap()["expression"] = json!("%include-new");
+    assert_eq!(
+        paths(&v, &vs).await,
+        ["ValueSet.compose.exclude[0].filter[0]._value.extension[0].valueExpression.expression"]
+    );
+    vs.pointer_mut(pointer).unwrap()["language"] = json!("text/cql");
+    assert_eq!(
+        paths(&v, &vs).await,
+        ["ValueSet.compose.exclude[0].filter[0]._value.extension[0].valueExpression.language"]
+    );
+    vs["compose"]["exclude"][0]["filter"][0]["_value"]["extension"][0]["url"] =
+        json!("https://example.org/other");
+    assert!(paths(&v, &vs).await.is_empty());
+}
+
+#[tokio::test]
+async fn filter_parameters_are_scoped_to_the_value_set_even_inside_a_bundle() {
+    let v = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let mut vs = parameterized_set();
+    let field = "/compose/exclude/0/filter/0/_value/extension/0/valueExpression/expression";
+    for expression in [
+        "%include-old and true",
+        "%`include-old`",
+        "('%literal' = 'ok') /* %comment */",
+        "%resource.exists()",
+    ] {
+        *vs.pointer_mut(field).unwrap() = json!(expression);
+        assert!(paths(&v, &vs).await.is_empty(), "{expression}");
+    }
+    *vs.pointer_mut(field).unwrap() = json!("%include-old and %missing");
+    assert_eq!(
+        paths(&v, &vs).await,
+        ["ValueSet.compose.exclude[0].filter[0]._value.extension[0].valueExpression.expression"]
+    );
+    let mut bundle = json!({"resourceType":"Bundle","type":"collection","entry":[
+        {"fullUrl":"https://example.org/ValueSet/first","resource":parameterized_set()},
+        {"fullUrl":"https://example.org/ValueSet/second","resource":parameterized_set()}
+    ]});
+    bundle["entry"][1]["resource"]
+        .as_object_mut()
+        .unwrap()
+        .remove("extension");
+    assert_eq!(
+        paths(&v, &bundle).await,
+        [
+            "Bundle.entry[1].resource.compose.exclude[0].filter[0]._value.extension[0].valueExpression.expression"
+        ]
+    );
+}

@@ -803,7 +803,8 @@ impl FhirValidator {
                 self.check_definition(resource, &mut errors).await;
             }
             if schema.is_resource {
-                self.check_resource_fields(&root_path, resource, &mut errors, &root_path);
+                self.check_resource_fields(&root_path, resource, &mut errors, &root_path)
+                    .await;
             }
             if schema.is_resource && root_path == "Bundle" {
                 self.validate_bundle(resource, &mut errors, &root_path)

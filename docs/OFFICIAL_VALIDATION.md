@@ -80,23 +80,37 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **763 of 920**
-checks (82.93%). Error counts matched on 674 checks.
+The default run agreed with the pinned HL7 expectations on **767 of 920**
+checks (83.37%). Error counts matched on 677 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 507 | 83 | 18 | 118 |
+| R4 | 608 | 511 | 79 | 18 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 249 | 53 | 2 | 32 |
-| Total | 920 | 763 | 137 | 20 | 151 |
+| Total | 920 | 767 | 133 | 20 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 712 | 131 | 20 | 113 |
+| Base | 863 | 716 | 127 | 20 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Offline terminology checks
+
+Compared with [955fb90](https://github.com/octofhir/fhirschema-rs/commit/955fb903afb427b896d0c09e78cc16c8e2836190),
+four more R4 cases agreed. No agreement was lost and no check changed skip status.
+
+- `CodeSystem` checks duplicate property codes and URIs. A concept property
+  must use the declared value type, including in nested concepts. The
+  `cs-bad-props.json` verdict now agrees, though Java reports seven errors
+  and the local declaration checks report four.
+- `ValueSet` checks `cqf-expression` on filter values in both `compose.include`
+  and `compose.exclude`. Parameter names are scoped to the current ValueSet.
+  The expression must use `text/fhirpath`. With a FHIRPath evaluator configured,
+  the validator also checks syntax without running the expression.
 
 ## Profile compliance
 
@@ -117,15 +131,16 @@ rose from 13 to 24. Two differences remain. The validator does not compute
 subsets of contained ValueSets. It also permits a closed set of slices to
 omit an optional slice where the recorded Java outcome rejects the claim.
 
-### Separate offline Java comparison
+## Separate offline Java comparison
 
-The same change was checked against saved OperationOutcomes from a local
+Both changes were checked against saved OperationOutcomes from a local
 Java validator 7.0.4 run (`26ac5363b325`, `-no-http-access -tx n/a
 -allow-example-urls=true`). The local run used available supporting resources,
 profiles and supported case options. Of the 920 checks above, 116 required
 unsupported configurations and 10 produced no usable Java outcome. For the
-remaining 794, agreement rose from **658 to 669**, with no lost agreements.
-Error counts matched on 607. These local results are separate from the pinned
+remaining 794, agreement rose from 658 to 669 after the profile checks, then to
+**673** after the terminology checks. Neither change lost any agreements. Error counts
+matched on 610. These local results are separate from the pinned
 HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus
