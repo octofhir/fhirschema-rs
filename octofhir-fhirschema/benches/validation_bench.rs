@@ -369,8 +369,40 @@ fn bench_provider_reuse(c: &mut Criterion) {
     group.finish();
 }
 
+/// Compare only accepted inputs, with a warm compiled profile and a local ValueSet.
+/// Repeating an accepted coding isolates lookup costs from error construction.
+fn bench_required_binding(c: &mut Criterion) {
+    use octofhir_fhirschema::InMemoryTerminologyService;
+    use std::sync::Arc;
+    let runtime = create_runtime();
+    let mut terminology = InMemoryTerminologyService::new();
+    let value_set = "http://hl7.org/fhir/ValueSet/condition-clinical|4.0.1";
+    let system = "http://terminology.hl7.org/CodeSystem/condition-clinical";
+    terminology.add_code(value_set, "active", Some(system), None);
+    let validator = FhirValidator::from_schemas(get_schemas(FhirVersion::R4).clone(), None)
+        .with_terminology_service(Arc::new(terminology));
+    let mut group = c.benchmark_group("required_binding");
+    for count in [1, 8] {
+        let coding = json!({"system": system, "code": "active"});
+        let condition = json!({
+            "resourceType": "Condition",
+            "subject": {"reference": "Patient/1"},
+            "clinicalStatus": {"coding": vec![coding; count]},
+        });
+        let validate = || {
+            runtime
+                .block_on(validator.validate(black_box(&condition), vec!["Condition".to_string()]))
+        };
+        let result = validate();
+        assert!(result.valid && result.warnings.is_empty(), "{result:?}");
+        group.bench_function(BenchmarkId::from_parameter(count), |b| b.iter(validate));
+    }
+    group.finish();
+}
+
 criterion_group!(
     benches,
+    bench_required_binding,
     bench_provider_reuse,
     bench_schema_lookup,
     bench_validate_patient,

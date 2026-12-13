@@ -30,7 +30,7 @@ pub use questionnaire::{QrStrictness, QuestionnaireProvider};
 use crate::reference::{
     ReferenceResolutionResult, ReferenceResolver, ReferenceResult, reference_resource_type,
 };
-use crate::terminology::TerminologyService;
+use crate::terminology::{TerminologyError, TerminologyService};
 use crate::types::{FhirSchema, FhirSchemaSlicing, ValidationError, ValidationResult};
 use async_trait::async_trait;
 use octofhir_fhir_model::FhirPathEvaluator;
@@ -47,6 +47,12 @@ use std::sync::LazyLock;
 struct ConstraintContext<'a> {
     root: &'a HashMap<String, CompiledElement>,
     variables: &'a HashMap<String, Arc<JsonValue>>,
+}
+
+/// Keep inconclusive terminology lookups separate from failed constraints.
+struct ConstraintIssues<'a> {
+    errors: &'a mut Vec<ValidationError>,
+    warnings: &'a mut Vec<ValidationError>,
 }
 
 /// Default maximum recursion depth for `targetProfile` conformance validation.
@@ -694,7 +700,10 @@ impl FhirValidator {
                             resource,
                             &compiled,
                             &variables,
-                            &mut errors,
+                            &mut ConstraintIssues {
+                                errors: &mut errors,
+                                warnings: &mut warnings,
+                            },
                             &mut root_path,
                             &mut constraint_cache,
                         )
@@ -2599,7 +2608,7 @@ impl FhirValidator {
         data: &JsonValue,
         schema: &CompiledSchema,
         variables: &HashMap<String, Arc<JsonValue>>,
-        errors: &mut Vec<ValidationError>,
+        issues: &mut ConstraintIssues<'_>,
         path: &mut String,
         cache: &mut Option<prepared::ConstraintRun>,
     ) {
@@ -2611,7 +2620,7 @@ impl FhirValidator {
             data,
             &schema.constraints,
             variables,
-            errors,
+            issues.errors,
             path,
             // The resource root describes itself through `resourceType`.
             None,
@@ -2632,7 +2641,7 @@ impl FhirValidator {
                 root: &schema.elements,
                 variables,
             },
-            errors,
+            issues,
             path,
             cache,
         )
@@ -2644,7 +2653,7 @@ impl FhirValidator {
         obj: &serde_json::Map<String, JsonValue>,
         elements: &HashMap<String, CompiledElement>,
         context: ConstraintContext<'_>,
-        errors: &mut Vec<ValidationError>,
+        issues: &mut ConstraintIssues<'_>,
         path: &mut String,
         cache: &mut Option<prepared::ConstraintRun>,
     ) {
@@ -2675,7 +2684,7 @@ impl FhirValidator {
                 path.push('.');
             }
             path.push_str(key);
-            self.validate_element_constraints(value, element, context, errors, path, cache)
+            self.validate_element_constraints(value, element, context, issues, path, cache)
                 .await;
             path.truncate(parent_len);
         }
@@ -2687,7 +2696,7 @@ impl FhirValidator {
         value: &JsonValue,
         element: &compiled::CompiledElement,
         context: ConstraintContext<'_>,
-        errors: &mut Vec<ValidationError>,
+        issues: &mut ConstraintIssues<'_>,
         path: &mut String,
         cache: &mut Option<prepared::ConstraintRun>,
     ) {
@@ -2697,13 +2706,13 @@ impl FhirValidator {
             for (i, item) in arr.iter().enumerate() {
                 write!(path, "[{i}]").unwrap();
                 self.validate_single_element_constraints(
-                    item, element, context, errors, path, cache,
+                    item, element, context, issues, path, cache,
                 )
                 .await;
                 path.truncate(parent_len);
             }
         } else {
-            self.validate_single_element_constraints(value, element, context, errors, path, cache)
+            self.validate_single_element_constraints(value, element, context, issues, path, cache)
                 .await;
         }
     }
@@ -2714,7 +2723,7 @@ impl FhirValidator {
         value: &JsonValue,
         element: &compiled::CompiledElement,
         context: ConstraintContext<'_>,
-        errors: &mut Vec<ValidationError>,
+        issues: &mut ConstraintIssues<'_>,
         path: &mut String,
         cache: &mut Option<prepared::ConstraintRun>,
     ) {
@@ -2723,7 +2732,7 @@ impl FhirValidator {
             value,
             &element.constraints,
             context.variables,
-            errors,
+            issues.errors,
             path,
             element.context_type(),
             None,
@@ -2732,14 +2741,14 @@ impl FhirValidator {
         .await;
 
         // Validate required ValueSet bindings via the terminology service.
-        self.validate_binding(value, element, errors, path).await;
+        self.validate_binding(value, element, issues, path).await;
 
         if let JsonValue::Object(obj) = value {
             Box::pin(self.validate_child_constraints::<false>(
                 obj,
                 &element.children,
                 context,
-                errors,
+                issues,
                 path,
                 cache,
             ))
@@ -2899,98 +2908,125 @@ impl FhirValidator {
         }
     }
 
-    /// Validate a code value against its bound ValueSet via the configured
-    /// `TerminologyService`. Only `required` bindings trigger a hard error
-    /// here; weaker strengths (extensible/preferred/example) are advisory and
-    /// left to other checks. If no terminology service is configured, this
-    /// silently no-ops — callers wire one via `with_terminology_service`.
+    /// FHIR R4 §4.1.5.1: a required CodeableConcept needs one member of
+    /// the ValueSet. Other codings may translate that concept for local use.
+    /// Repeating elements reach this method once per occurrence.
     async fn validate_binding(
         &self,
         value: &JsonValue,
-        element: &compiled::CompiledElement,
-        errors: &mut Vec<ValidationError>,
+        element: &CompiledElement,
+        issues: &mut ConstraintIssues<'_>,
         path: &str,
     ) {
         let Some(binding) = &element.binding else {
             return;
         };
-        if !matches!(binding.strength, compiled::BindingStrength::Required) {
+        if binding.strength != BindingStrength::Required {
             return;
         }
         let Some(terminology) = self.terminology_service.as_ref() else {
             return;
         };
 
-        // Resolve (code, system) pairs from the element's actual shape.
-        // - primitive `code`: value is a JSON string, no system
-        // - `Coding`: { system?, code? }
-        // - `CodeableConcept`: { coding: [{ system?, code? }, ...] }
-        let mut codes: Vec<(
-            std::string::String,
-            Option<std::string::String>,
-            std::string::String,
-        )> = Vec::new();
-        match value {
-            JsonValue::String(s) => codes.push((s.clone(), None, path.to_string())),
-            JsonValue::Object(obj) => {
-                if let Some(JsonValue::Array(arr)) = obj.get("coding") {
-                    for (i, c) in arr.iter().enumerate() {
-                        if let JsonValue::Object(cobj) = c {
-                            let code = cobj
-                                .get("code")
-                                .and_then(|v| v.as_str())
-                                .map(str::to_string);
-                            let system = cobj
-                                .get("system")
-                                .and_then(|v| v.as_str())
-                                .map(str::to_string);
-                            if let Some(code) = code {
-                                let p = format!("{}.coding[{}]", path, i);
-                                codes.push((code, system, p));
-                            }
-                        }
-                    }
-                } else if let Some(code) = obj.get("code").and_then(|v| v.as_str()) {
-                    let system = obj
-                        .get("system")
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string);
-                    codes.push((code.to_string(), system, path.to_string()));
-                }
+        // A text-only concept has no "coding" key in the instance. Its
+        // compiled child definitions still identify it as a concept.
+        let (concept, candidates) = match value {
+            JsonValue::Object(obj)
+                if obj.contains_key("coding") || element.children.contains_key("coding") =>
+            {
+                (
+                    true,
+                    obj.get("coding")
+                        .and_then(JsonValue::as_array)
+                        .map(Vec::as_slice)
+                        .unwrap_or_default(),
+                )
             }
+            JsonValue::Object(_) | JsonValue::String(_) => (false, std::slice::from_ref(value)),
             _ => return,
-        }
+        };
 
-        for (code, system, code_path) in codes {
+        // Borrow the input and allocate diagnostic data only on failure.
+        let mut unavailable = None;
+        let mut rejected = None;
+        for (index, candidate) in candidates.iter().enumerate() {
+            let (code, system) = match candidate {
+                JsonValue::String(code) if !concept => (code.as_str(), None),
+                JsonValue::Object(fields) => {
+                    let Some(code) = fields
+                        .get("code")
+                        .and_then(JsonValue::as_str)
+                        .filter(|s| !s.is_empty())
+                    else {
+                        continue;
+                    };
+                    (code, fields.get("system").and_then(JsonValue::as_str))
+                }
+                _ => continue,
+            };
             match terminology
-                .validate_code(&binding.value_set, &code, system.as_deref())
+                .validate_code(&binding.value_set, code, system)
                 .await
             {
-                Ok(result) if !result.valid => {
-                    let msg = format!(
-                        "Code '{}' is not valid in required ValueSet {}",
-                        code, binding.value_set
-                    );
-                    errors.push(ValidationError {
-                        error_type: FhirSchemaErrorCode::BindingViolation.to_string(),
-                        path: self.path_to_vec(&code_path),
-                        message: Some(msg),
-                        value: Some(JsonValue::String(code.clone())),
-                        expected: Some(JsonValue::String(binding.value_set.clone())),
-                        got: Some(JsonValue::String(code.clone())),
-                        schema_path: None,
-                        constraint_key: None,
-                        constraint_expression: None,
-                        constraint_severity: Some("error".to_string()),
-                    });
-                }
-                Ok(_) => {}
-                Err(_) => {
-                    // Lookup failure (unknown ValueSet, transport error, etc.): leave
-                    // as advisory rather than hard error to avoid false negatives when
-                    // the terminology backend is incomplete.
+                Ok(result) if result.valid => return,
+                Ok(_)
+                | Err(
+                    TerminologyError::CodeNotInValueSet { .. }
+                    | TerminologyError::RequiredBindingViolation { .. },
+                ) => rejected = Some(code),
+                Err(error) => {
+                    // A later coding may prove membership. If none does, an
+                    // unchecked candidate prevents a definitive rejection.
+                    unavailable.get_or_insert((index, error.code()));
                 }
             }
         }
+
+        if !concept && rejected.is_none() && unavailable.is_none() {
+            return;
+        }
+        let value_set = &binding.value_set;
+        let mut issue = ValidationError {
+            path: self.path_to_vec(path),
+            expected: Some(JsonValue::String(value_set.clone())),
+            error_type: String::new(),
+            message: None,
+            value: None,
+            got: None,
+            schema_path: None,
+            constraint_key: None,
+            constraint_expression: None,
+            constraint_severity: None,
+        };
+        if let Some((index, reason)) = unavailable {
+            // Do not expose service or transport details in resource diagnostics.
+            if concept {
+                issue
+                    .path
+                    .push(JsonValue::String(format!("coding[{index}]")));
+            }
+            issue.error_type = reason.to_string();
+            issue.constraint_severity = Some("warning".into());
+            issue.message = Some(format!(
+                "Could not verify membership in required ValueSet {value_set}"
+            ));
+            issues.warnings.push(issue);
+            return;
+        }
+
+        issue.error_type = FhirSchemaErrorCode::BindingViolation.to_string();
+        issue.constraint_severity = Some("error".into());
+        if concept {
+            issue.message = Some(format!(
+                "At least one coding must belong to required ValueSet {value_set}"
+            ));
+        } else if let Some(code) = rejected {
+            issue.message = Some(format!(
+                "Code '{code}' is not valid in required ValueSet {value_set}"
+            ));
+            issue.got = Some(JsonValue::String(code.to_owned()));
+            issue.value = issue.got.clone();
+        }
+        issues.errors.push(issue);
     }
 }
