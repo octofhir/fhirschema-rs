@@ -167,6 +167,7 @@ impl SchemaCompiler {
 
         Ok(CompiledSchema {
             url: schema.url.clone(),
+            type_name: schema.type_name.clone(),
             name: schema.name.clone(),
             elements,
             constraints,

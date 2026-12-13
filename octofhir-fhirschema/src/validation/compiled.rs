@@ -15,6 +15,8 @@ pub struct CompiledSchema {
     pub url: String,
     /// Schema name (e.g., "Patient", "HumanName")
     pub name: String,
+    /// Declared root type. A constraint profile's name may differ from this type.
+    pub type_name: String,
     /// Root element definitions with all types expanded inline
     pub elements: HashMap<String, CompiledElement>,
     /// All FHIRPath constraints collected from the type hierarchy

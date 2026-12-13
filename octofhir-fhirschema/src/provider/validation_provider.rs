@@ -251,15 +251,19 @@ mod tests {
 
         let result = validation_provider
             .validate(
-                &json!({"resourceType": "Patient", "id": "test"}),
+                &json!({"resourceType": "Patient"}),
                 "http://example.org/StructureDefinition/TestProfile",
             )
             .await;
 
-        // Should succeed (not crash) whether validation passes or fails
-        assert!(
-            result.is_ok(),
-            "ValidationProvider should handle requests gracefully"
-        );
+        assert!(result.unwrap());
+        let other_type = validation_provider
+            .validate(
+                &json!({"resourceType": "Organization"}),
+                "http://example.org/StructureDefinition/TestProfile",
+            )
+            .await
+            .unwrap();
+        assert!(!other_type, "Patient profiles must reject Organization");
     }
 }

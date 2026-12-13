@@ -1312,6 +1312,35 @@ impl FhirValidator {
             return;
         };
 
+        // A resource profile constrains its declared type, even if all the
+        // supplied fields also exist on a different resource.
+        if schema.is_resource
+            && !schema.type_name.is_empty()
+            && let Some(actual) = obj.get("resourceType")
+            && !actual
+                .as_str()
+                .is_some_and(|ty| !ty.is_empty() && base_type_covers(&schema.type_name, ty))
+        {
+            let mut field = self.path_to_vec(path);
+            field.push(JsonValue::String("resourceType".into()));
+            errors.push(ValidationError {
+                error_type: FhirSchemaErrorCode::WrongType.to_string(),
+                path: field,
+                message: Some(format!(
+                    "Expected resourceType {} for {}",
+                    schema.type_name, schema.url
+                )),
+                value: None,
+                expected: Some(JsonValue::String(schema.type_name.clone())),
+                got: Some(actual.clone()),
+                schema_path: None,
+                constraint_key: None,
+                constraint_expression: None,
+                constraint_severity: None,
+            });
+            return;
+        }
+
         if schema.url == "http://hl7.org/fhir/StructureDefinition/Attachment" {
             self.validate_attachment(data, errors, path);
         }
