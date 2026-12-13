@@ -57,6 +57,30 @@ impl<'a> Scope<'a> {
 }
 
 impl FhirValidator {
+    /// The base cardinality of component is 0..*. Its conditional minimum
+    /// applies once per resource, even when multiple profiles are validated.
+    pub(super) fn check_search_parameter(
+        &self,
+        resource: &JsonValue,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        if resource["type"] != "composite" {
+            return;
+        }
+        // Empty arrays and non-arrays already have structural diagnostics.
+        match resource.get("component") {
+            None => {}
+            Some(JsonValue::Array(items)) if items.len() == 1 => {}
+            _ => return,
+        }
+        errors.push(self.structural_issue(
+            Code::CardinalityViolation,
+            &format!("{path}.component"),
+            "A composite SearchParameter requires at least two components",
+        ));
+    }
+
     pub(super) fn check_contained_ids(
         &self,
         resources: &[JsonValue],
@@ -141,6 +165,9 @@ impl FhirValidator {
         match self.compiler.compile(kind).await {
             Ok(schema) if schema.is_resource && !matches!(kind, "Resource" | "DomainResource") => {
                 self.validate_resource(value, &schema, errors, path);
+                if kind == "SearchParameter" {
+                    self.check_search_parameter(value, errors, path);
+                }
                 if kind == "Bundle" {
                     self.validate_bundle(value, errors, path).await;
                 }

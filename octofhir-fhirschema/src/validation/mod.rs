@@ -755,6 +755,9 @@ impl FhirValidator {
             if schema.is_resource && root_path == "StructureDefinition" {
                 self.check_definition(resource, &mut errors).await;
             }
+            if schema.is_resource && root_path == "SearchParameter" {
+                self.check_search_parameter(resource, &mut errors, &root_path);
+            }
             if schema.is_resource && root_path == "Bundle" {
                 self.validate_bundle(resource, &mut errors, &root_path)
                     .await;
