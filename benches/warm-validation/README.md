@@ -9,24 +9,26 @@ one machine. The validators agreed on 11 of the 12 pass/fail verdicts.
 ## Results
 
 Recorded 2026-12-14 on Apple M1, macOS 26.5, rustc 1.100.0 and OpenJDK
-22.0.1. The Rust worker used the library at
-[38672b4](https://github.com/octofhir/fhirschema-rs/commit/38672b408a41962dfaf0ce7e4bc88946ad44e3ee).
+22.0.1. The Rust worker used
+[FHIRSchema fa0bbc2](https://github.com/octofhir/fhirschema-rs/commit/fa0bbc2fc9e3bbd149b9385d0c89593fee23a0ee)
+with [FHIRPath 613f25d](https://github.com/octofhir/fhirpath-rs/commit/613f25ddfccc862794c7590d2e560f8c10e81a3a).
 
 | Input set | Timed validations per worker | FHIRSchema µs/resource | HL7 Java µs/resource | Paired Java/Rust time, median (range) |
 | --- | ---: | ---: | ---: | ---: |
-| All 12 files | 14,400 | 36.56 | 363.08 | 10.28× (6.76–15.61×) |
-| 11 matching verdicts | 13,200 | 32.53 | 275.30 | 8.15× (7.39–10.68×) |
+| All 12 files | 14,400 | 27.69 | 299.68 | 11.01× (8.29–16.80×) |
+| 11 matching verdicts | 13,200 | 26.09 | 230.93 | 8.55× (7.52–11.23×) |
 
-The [previous run](https://github.com/octofhir/fhirschema-rs/tree/e2eb7965d8e5f657055da46a8982c3ae5cba970f/benches/warm-validation)
-used the same 12 input files and workers. It recorded 35.90 µs in Rust and
-417.63 µs in Java per resource on that full corpus. The matching subset grew
-from 10 to 11 after the Bundle fix. Its timings cover different work and
-cannot be used to measure a speed change.
+The [previous run](https://github.com/octofhir/fhirschema-rs/tree/63486f451910ec65d00219d65a90b48869807efc/benches/warm-validation)
+used FHIRPath 0.5.10. It measured 36.56 µs in Rust and 363.08 µs in Java
+per resource on all 12 files, and 32.53 µs and 275.30 µs respectively on
+the same 11 matching files. Input and worker source hashes, Java packages,
+verdicts and error counts were unchanged across the two runs.
 
 **Host load was substantial.** During this run two background WebKit processes
-each used roughly one CPU core. The ranges above show the variation across
-pairs. Changes in machine load and the validator code between runs prevent
-attributing the timing difference to the Bundle check in isolation.
+each used roughly one CPU core. A third browser process was also active.
+The ranges above show the variation across pairs. The measurements cannot
+isolate the effect of changing the FHIRPath dependency from normal run-to-run
+variation.
 
 [Raw observations](results.json) include input digests, package versions,
 error counts in manifest order and every batch duration in nanoseconds.
@@ -39,7 +41,7 @@ inputs. They do not measure individual request latency or server throughput.
 
 Both workers rejected the four files under `base/invalid`, two files
 containing an unrecognized `_comment` property and `bundle_with_entries.json`.
-Each now reports both invalid UUIDs in the Bundle entry URLs, `urn:uuid:patient-1`
+Each reports both invalid UUIDs in the Bundle entry URLs, `urn:uuid:patient-1`
 and `urn:uuid:observation-1`. Both accepted four other files.
 
 The remaining disagreement is `observation_simple.json`. FHIRSchema accepted
@@ -49,8 +51,8 @@ and effective[x].
 
 The second run takes **every** input with a matching pass/fail verdict
 from the first run and starts two fresh processes. This removes only the
-Observation above. Agreement does not imply
-identical diagnostics or rule coverage. For example, `patient_wrong_type.json`
+Observation above. Agreement does not imply identical
+diagnostics or rule coverage. For example, `patient_wrong_type.json`
 produced two errors in Rust and four in Java. The US Core example declares
 a profile, but this experiment does not install US Core or test IG conformance.
 

@@ -2,7 +2,7 @@
   "date": "2026-12-14",
   "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
   "cpu": "Apple M1",
-  "rust_source": "38672b408a41962dfaf0ce7e4bc88946ad44e3ee",
+  "rust_source": "fa0bbc2fc9e3bbd149b9385d0c89593fee23a0ee",
   "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
   "worker_sha256": {
     "rust": "a77e4300ed0ed30095bba6d8c4b0e41eead5710dc32e59b9995ecc8a26be71f2",
@@ -99,109 +99,109 @@
     },
     "warmup_ns": [
       {
-        "java": 1836974291,
-        "rust": 54257958
+        "java": 1205034084,
+        "rust": 42114458
       },
       {
-        "rust": 58947833,
-        "java": 953913458
+        "rust": 53288584,
+        "java": 788541041
       },
       {
-        "java": 755307000,
-        "rust": 79042958
+        "java": 515049791,
+        "rust": 33367292
       },
       {
-        "rust": 66774916,
-        "java": 688747667
+        "rust": 48206209,
+        "java": 615613416
       },
       {
-        "java": 816869291,
-        "rust": 50101584
+        "java": 416584708,
+        "rust": 35213833
       },
       {
-        "rust": 53084792,
-        "java": 621385583
+        "rust": 40039583,
+        "java": 435728500
       },
       {
-        "java": 745606041,
-        "rust": 43254792
+        "java": 419215750,
+        "rust": 49085292
       },
       {
-        "rust": 37261917,
-        "java": 539465792
+        "rust": 276815791,
+        "java": 859913666
       },
       {
-        "java": 576802042,
-        "rust": 57687167
+        "java": 471810542,
+        "rust": 36692542
       },
       {
-        "rust": 40953417,
-        "java": 492458750
+        "rust": 40373292,
+        "java": 416734167
       }
     ],
     "timed_ns": [
       {
-        "java": 629355625,
-        "rust": 40305375
+        "java": 337591542,
+        "rust": 32151208
       },
       {
-        "rust": 39454583,
-        "java": 378994625
+        "rust": 39326750,
+        "java": 660722167
       },
       {
-        "java": 495155833,
-        "rust": 46808292
+        "java": 359499250,
+        "rust": 32608667
       },
       {
-        "rust": 49495917,
-        "java": 442535625
+        "rust": 31810833,
+        "java": 349999750
       },
       {
-        "java": 414424000,
-        "rust": 40249250
+        "java": 362020583,
+        "rust": 33026459
       },
       {
-        "rust": 40187875,
-        "java": 542922041
+        "rust": 74292417,
+        "java": 882092833
       },
       {
-        "java": 374573291,
-        "rust": 45391458
+        "java": 443418958,
+        "rust": 33424125
       },
       {
-        "rust": 37624250,
-        "java": 385960209
+        "rust": 34548500,
+        "java": 346834166
       },
       {
-        "java": 365768584,
-        "rust": 54120333
+        "java": 318342375,
+        "rust": 33682208
       },
       {
-        "rust": 43605542,
-        "java": 484670167
+        "rust": 34971542,
+        "java": 289750541
       },
       {
-        "java": 428850000,
-        "rust": 61070125
+        "java": 471847417,
+        "rust": 32948583
       },
       {
-        "rust": 44140084,
-        "java": 495195542
+        "rust": 32184125,
+        "java": 359742417
       }
     ],
     "summary": {
       "java": {
-        "median_ms_per_sweep": 4.3569,
-        "median_us_per_resource": 363.077,
-        "resources_per_second": 2754.2
+        "median_ms_per_sweep": 3.5962,
+        "median_us_per_resource": 299.684,
+        "resources_per_second": 3336.8
       },
       "rust": {
-        "median_ms_per_sweep": 0.4387,
-        "median_us_per_resource": 36.561,
-        "resources_per_second": 27351.8
+        "median_ms_per_sweep": 0.3323,
+        "median_us_per_resource": 27.688,
+        "resources_per_second": 36117.1
       }
     },
-    "median_paired_java_over_rust": 10.277
+    "median_paired_java_over_rust": 11.014
   },
   "matching_verdicts": 11,
   "matched": {
@@ -258,108 +258,108 @@
     },
     "warmup_ns": [
       {
-        "java": 1012934333,
-        "rust": 32736167
+        "java": 1071154041,
+        "rust": 28248584
       },
       {
-        "rust": 33147750,
-        "java": 505085250
+        "rust": 28793875,
+        "java": 405677667
       },
       {
-        "java": 472508500,
-        "rust": 39369916
+        "java": 444193167,
+        "rust": 31686500
       },
       {
-        "rust": 36807458,
-        "java": 416537667
+        "rust": 27907292,
+        "java": 436715791
       },
       {
-        "java": 646528292,
-        "rust": 52580417
+        "java": 386617958,
+        "rust": 31807542
       },
       {
-        "rust": 41369958,
-        "java": 441729458
+        "rust": 29717542,
+        "java": 423227042
       },
       {
-        "java": 369003417,
-        "rust": 44325958
+        "java": 359283708,
+        "rust": 29243875
       },
       {
-        "rust": 34387041,
-        "java": 334278500
+        "rust": 28359542,
+        "java": 287159667
       },
       {
-        "java": 467437333,
-        "rust": 48615666
+        "java": 349586417,
+        "rust": 28462875
       },
       {
-        "rust": 37324334,
-        "java": 315100083
+        "rust": 34571291,
+        "java": 271503833
       }
     ],
     "timed_ns": [
       {
-        "java": 318542416,
-        "rust": 39009375
+        "java": 257925792,
+        "rust": 28369333
       },
       {
-        "rust": 34936542,
-        "java": 328269917
+        "rust": 27981375,
+        "java": 278018666
       },
       {
-        "java": 374537917,
-        "rust": 35070542
+        "java": 316848750,
+        "rust": 28211792
       },
       {
-        "rust": 32806125,
-        "java": 266630541
+        "rust": 27878541,
+        "java": 224477250
       },
       {
-        "java": 268902416,
-        "rust": 35851833
+        "java": 249758291,
+        "rust": 28415209
       },
       {
-        "rust": 33952250,
-        "java": 257092417
+        "rust": 29661084,
+        "java": 259299250
       },
       {
-        "java": 303523459,
-        "rust": 41076584
+        "java": 217864625,
+        "rust": 28981125
       },
       {
-        "rust": 35723000,
-        "java": 302135250
+        "rust": 27900917,
+        "java": 223858459
       },
       {
-        "java": 366092375,
-        "rust": 35717375
+        "java": 253115833,
+        "rust": 30310958
       },
       {
-        "rust": 36143000,
-        "java": 288768958
+        "rust": 30693167,
+        "java": 254923083
       },
       {
-        "java": 333846834,
-        "rust": 39428791
+        "java": 237500375,
+        "rust": 29894334
       },
       {
-        "rust": 36474750,
-        "java": 271237125
+        "rust": 30655667,
+        "java": 275741000
       }
     ],
     "summary": {
       "java": {
-        "median_ms_per_sweep": 3.0283,
-        "median_us_per_resource": 275.299,
-        "resources_per_second": 3632.4
+        "median_ms_per_sweep": 2.5402,
+        "median_us_per_resource": 230.927,
+        "resources_per_second": 4330.4
       },
       "rust": {
-        "median_ms_per_sweep": 0.3579,
-        "median_us_per_resource": 32.534,
-        "resources_per_second": 30737.1
+        "median_ms_per_sweep": 0.287,
+        "median_us_per_resource": 26.089,
+        "resources_per_second": 38330.0
       }
     },
-    "median_paired_java_over_rust": 8.147
+    "median_paired_java_over_rust": 8.546
   }
 }
