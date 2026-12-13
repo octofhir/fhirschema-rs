@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
   "cpu": "Apple M1",
-  "rust_source": "c65c11f1d3d335a0115c2da4279bd492d5278529",
+  "rust_source": "38672b408a41962dfaf0ce7e4bc88946ad44e3ee",
   "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
   "worker_sha256": {
     "rust": "a77e4300ed0ed30095bba6d8c4b0e41eead5710dc32e59b9995ecc8a26be71f2",
@@ -94,116 +94,116 @@
         1,
         1,
         0,
-        0
+        2
       ]
     },
     "warmup_ns": [
       {
-        "java": 1732916625,
-        "rust": 53150000
+        "java": 1836974291,
+        "rust": 54257958
       },
       {
-        "rust": 43160125,
-        "java": 961499958
+        "rust": 58947833,
+        "java": 953913458
       },
       {
-        "java": 804737916,
-        "rust": 44239750
+        "java": 755307000,
+        "rust": 79042958
       },
       {
-        "rust": 49392208,
-        "java": 930385083
+        "rust": 66774916,
+        "java": 688747667
       },
       {
-        "java": 606892500,
-        "rust": 58015416
+        "java": 816869291,
+        "rust": 50101584
       },
       {
-        "rust": 59661041,
-        "java": 676902792
+        "rust": 53084792,
+        "java": 621385583
       },
       {
-        "java": 576264875,
-        "rust": 42183834
+        "java": 745606041,
+        "rust": 43254792
       },
       {
-        "rust": 47461500,
-        "java": 639534416
+        "rust": 37261917,
+        "java": 539465792
       },
       {
-        "java": 594399791,
-        "rust": 63336750
+        "java": 576802042,
+        "rust": 57687167
       },
       {
-        "rust": 71517084,
-        "java": 435627541
+        "rust": 40953417,
+        "java": 492458750
       }
     ],
     "timed_ns": [
       {
-        "java": 636410500,
-        "rust": 49189083
+        "java": 629355625,
+        "rust": 40305375
       },
       {
-        "rust": 43461250,
-        "java": 473186917
+        "rust": 39454583,
+        "java": 378994625
       },
       {
-        "java": 555294000,
-        "rust": 52661833
+        "java": 495155833,
+        "rust": 46808292
       },
       {
-        "rust": 51216625,
-        "java": 437032834
+        "rust": 49495917,
+        "java": 442535625
       },
       {
-        "java": 448839333,
-        "rust": 61051958
+        "java": 414424000,
+        "rust": 40249250
       },
       {
-        "rust": 42704166,
-        "java": 513669375
+        "rust": 40187875,
+        "java": 542922041
       },
       {
-        "java": 488642791,
-        "rust": 40592750
+        "java": 374573291,
+        "rust": 45391458
       },
       {
-        "rust": 37602625,
-        "java": 516625125
+        "rust": 37624250,
+        "java": 385960209
       },
       {
-        "java": 632366375,
-        "rust": 40481417
+        "java": 365768584,
+        "rust": 54120333
       },
       {
-        "rust": 38738875,
-        "java": 392689666
+        "rust": 43605542,
+        "java": 484670167
       },
       {
-        "java": 387906000,
-        "rust": 48226625
+        "java": 428850000,
+        "rust": 61070125
       },
       {
-        "rust": 38614625,
-        "java": 519870333
+        "rust": 44140084,
+        "java": 495195542
       }
     ],
     "summary": {
       "java": {
-        "median_ms_per_sweep": 5.0116,
-        "median_us_per_resource": 417.63,
-        "resources_per_second": 2394.5
+        "median_ms_per_sweep": 4.3569,
+        "median_us_per_resource": 363.077,
+        "resources_per_second": 2754.2
       },
       "rust": {
-        "median_ms_per_sweep": 0.4308,
-        "median_us_per_resource": 35.902,
-        "resources_per_second": 27853.4
+        "median_ms_per_sweep": 0.4387,
+        "median_us_per_resource": 36.561,
+        "resources_per_second": 27351.8
       }
     },
-    "median_paired_java_over_rust": 11.458
+    "median_paired_java_over_rust": 10.277
   },
-  "matching_verdicts": 10,
+  "matching_verdicts": 11,
   "matched": {
     "paths": [
       "base/invalid/observation_missing_required.json",
@@ -215,7 +215,8 @@
       "base/valid/patient_simple.json",
       "constraints/patient_with_identifier.json",
       "profiles/required_gender_patient.json",
-      "profiles/us_core_patient_example.json"
+      "profiles/us_core_patient_example.json",
+      "slicing/bundle_with_entries.json"
     ],
     "java_packages": [
       "hl7.fhir.r4.core#4.0.1",
@@ -238,7 +239,8 @@
         0,
         1,
         1,
-        0
+        0,
+        2
       ],
       "rust": [
         2,
@@ -250,113 +252,114 @@
         0,
         1,
         1,
-        0
+        0,
+        2
       ]
     },
     "warmup_ns": [
       {
-        "java": 1072019000,
-        "rust": 32339208
+        "java": 1012934333,
+        "rust": 32736167
       },
       {
-        "rust": 25493292,
-        "java": 545939000
+        "rust": 33147750,
+        "java": 505085250
       },
       {
-        "java": 461210583,
-        "rust": 29024584
+        "java": 472508500,
+        "rust": 39369916
       },
       {
-        "rust": 32741666,
-        "java": 351455375
+        "rust": 36807458,
+        "java": 416537667
       },
       {
-        "java": 473766166,
-        "rust": 29012417
+        "java": 646528292,
+        "rust": 52580417
       },
       {
-        "rust": 33002917,
-        "java": 301277709
+        "rust": 41369958,
+        "java": 441729458
       },
       {
-        "java": 367289958,
-        "rust": 32085583
+        "java": 369003417,
+        "rust": 44325958
       },
       {
-        "rust": 28318208,
-        "java": 303908542
+        "rust": 34387041,
+        "java": 334278500
       },
       {
-        "java": 342257000,
-        "rust": 28589417
+        "java": 467437333,
+        "rust": 48615666
       },
       {
-        "rust": 38544583,
-        "java": 332068000
+        "rust": 37324334,
+        "java": 315100083
       }
     ],
     "timed_ns": [
       {
-        "java": 263567667,
-        "rust": 31495334
+        "java": 318542416,
+        "rust": 39009375
       },
       {
-        "rust": 31913459,
-        "java": 260663917
+        "rust": 34936542,
+        "java": 328269917
       },
       {
-        "java": 322298667,
-        "rust": 38240167
+        "java": 374537917,
+        "rust": 35070542
       },
       {
-        "rust": 34240375,
-        "java": 224026125
+        "rust": 32806125,
+        "java": 266630541
       },
       {
-        "java": 305201209,
-        "rust": 45759542
+        "java": 268902416,
+        "rust": 35851833
       },
       {
-        "rust": 44996750,
-        "java": 296041125
+        "rust": 33952250,
+        "java": 257092417
       },
       {
-        "java": 291732333,
-        "rust": 26081167
+        "java": 303523459,
+        "rust": 41076584
       },
       {
-        "rust": 25967167,
-        "java": 183257833
+        "rust": 35723000,
+        "java": 302135250
       },
       {
-        "java": 250063750,
-        "rust": 31939333
+        "java": 366092375,
+        "rust": 35717375
       },
       {
-        "rust": 35681500,
-        "java": 184228708
+        "rust": 36143000,
+        "java": 288768958
       },
       {
-        "java": 283887333,
-        "rust": 39159417
+        "java": 333846834,
+        "rust": 39428791
       },
       {
-        "rust": 31184250,
-        "java": 315180166
+        "rust": 36474750,
+        "java": 271237125
       }
     ],
     "summary": {
       "java": {
-        "median_ms_per_sweep": 2.7373,
-        "median_us_per_resource": 273.728,
-        "resources_per_second": 3653.3
+        "median_ms_per_sweep": 3.0283,
+        "median_us_per_resource": 275.299,
+        "resources_per_second": 3632.4
       },
       "rust": {
-        "median_ms_per_sweep": 0.3309,
-        "median_us_per_resource": 33.09,
-        "resources_per_second": 30220.7
+        "median_ms_per_sweep": 0.3579,
+        "median_us_per_resource": 32.534,
+        "resources_per_second": 30737.1
       }
     },
-    "median_paired_java_over_rust": 7.539
+    "median_paired_java_over_rust": 8.147
   }
 }
