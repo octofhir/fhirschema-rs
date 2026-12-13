@@ -278,6 +278,34 @@ const REFERENCE_ELEMENTS: [&str; 6] = [
     "display",
 ];
 
+/// Check relative conditional references of the form ResourceType?name=value.
+/// Absolute URLs, fragment references and REST identities are separate forms.
+/// Split before decoding so an escaped delimiter stays part of the value.
+fn malformed_conditional_reference(reference: &str) -> bool {
+    let Some((kind, query)) = reference.split_once('?') else {
+        return false;
+    };
+    if !kind.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
+        || !kind.bytes().all(|b| b.is_ascii_alphanumeric())
+    {
+        return false;
+    }
+
+    static NAME: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"^(?:[A-Za-z0-9_.:-]|%[A-Fa-f0-9]{2})+$").unwrap());
+    let mut found = false;
+    for pair in query.split('&').filter(|pair| !pair.is_empty()) {
+        let Some((name, value)) = pair.split_once('=') else {
+            return true;
+        };
+        if !NAME.is_match(name) || value.contains('=') || value.contains(char::is_whitespace) {
+            return true;
+        }
+        found = true;
+    }
+    !found
+}
+
 /// Error codes for FHIR Schema validation (following FS001-FS011 pattern)
 #[derive(Debug, Clone, PartialEq)]
 pub enum FhirSchemaErrorCode {
@@ -2171,7 +2199,15 @@ impl FhirValidator {
 
         // Basic structure check - must have reference, identifier, or display, unless an
         // extension stands in for them, as data-absent-reason does.
-        let has_reference = obj.get("reference").is_some_and(|v| v.is_string());
+        let reference = obj.get("reference").and_then(JsonValue::as_str);
+        if reference.is_some_and(malformed_conditional_reference) {
+            errors.push(self.structural_issue(
+                FhirSchemaErrorCode::InvalidValue,
+                &format!("{path}.reference"),
+                "A conditional reference requires a search query with name=value pairs",
+            ));
+        }
+        let has_reference = reference.is_some();
         let has_identifier = obj.contains_key("identifier");
         let has_display = obj.get("display").is_some_and(|v| v.is_string());
         let has_extension = obj

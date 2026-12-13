@@ -133,3 +133,47 @@ async fn non_restful_origin_cannot_resolve_relative_references_by_guessing_an_id
     composition["contained"] = json!([{"resourceType":"Practitioner","id":"inner"}]);
     assert!(paths(&v, &doc).await.is_empty());
 }
+
+#[tokio::test]
+async fn conditional_reference_checks_parameter_pairs_without_rejecting_empty_values() {
+    // The official bundle-conditional-reference-good/bad pair differs only in the final pair.
+    for version in [
+        FhirVersion::R4,
+        FhirVersion::R4B,
+        FhirVersion::R5,
+        FhirVersion::R6,
+    ] {
+        let v = FhirValidator::from_embedded(version, None);
+        let mut bundle = json!({"resourceType":"Bundle","type":"transaction","entry":[{
+            "request":{"method":"POST","url":"Observation"},
+            "resource":{"resourceType":"Observation","status":"final","code":{"text":"Example"}}
+        }]});
+        for reference in [
+            "Device?identifier=1234&what=",
+            "Device?identifier=x&identifier=y",
+            "Device?identifier:of-type=urn:oid:1.2.3|abc",
+            "Device?organization.name=North%20Lab",
+            "Device?identifier=encoded%3Dvalue",
+            "https://example.org/Device/1?opaque",
+            "Device/1",
+        ] {
+            bundle["entry"][0]["resource"]["device"] = json!({"reference":reference});
+            let issues = paths(&v, &bundle).await;
+            assert!(issues.is_empty(), "{version:?} {reference} {issues:?}");
+        }
+        for reference in [
+            "Device?identifier=1234&?==",
+            "Device?identifier=1234&missing",
+            "Device?identifier=x&what?=1",
+            "Device?identifier=has space",
+            "Device?",
+        ] {
+            bundle["entry"][0]["resource"]["device"] = json!({"reference":reference});
+            assert_eq!(
+                paths(&v, &bundle).await,
+                ["Bundle.entry[0].resource.device.reference"],
+                "{version:?} {reference}"
+            );
+        }
+    }
+}
