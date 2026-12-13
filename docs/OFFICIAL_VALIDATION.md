@@ -80,23 +80,45 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **767 of 920**
-checks (83.37%). Error counts matched on 677 checks.
+The default run agreed with the pinned HL7 expectations on **772 of 920**
+checks (83.91%). Error counts matched on 680 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 511 | 79 | 18 | 118 |
+| R4 | 608 | 513 | 77 | 18 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 249 | 53 | 2 | 32 |
-| Total | 920 | 767 | 133 | 20 | 151 |
+| R5 | 304 | 252 | 50 | 2 | 32 |
+| Total | 920 | 772 | 128 | 20 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 716 | 127 | 20 | 113 |
+| Base | 863 | 721 | 122 | 20 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Narrative XHTML
+
+Compared with [638e03c](https://github.com/octofhir/fhirschema-rs/commit/638e03c3a2a7cb70b7e544c0f5a37ff07e6d5dfb),
+agreement rose from 767 to 772. No check lost agreement or changed skip status.
+
+The offline validator requires a single div in the XHTML namespace. It accepts
+predefined XML entities and numeric character references. It rejects document
+type declarations, scripts, event handlers and active scripting schemes in URL
+attributes. Link checks use the decoded attribute value. A local fragment must
+resolve to an anchor within the same narrative, including forward links and
+UTF-8 percent escapes. No link is fetched.
+
+These checks run without a FHIRPath evaluator. They cover a subset of the
+narrative rules. Applications displaying untrusted content still need their
+own HTML sanitization.
+
+A separate local probe ran 37 synthetic narratives against Java 7.0.4 for
+each of R4 and R5. Agreement rose from 34 to 62 of 74, with 32 gains and four
+lost agreements. The local Java run accepted two sibling root elements and a
+mixed-case script URL in each release. The structural validator rejects both.
+These probes are outside the pinned HL7 totals.
 
 ## Offline terminology checks
 
@@ -133,15 +155,15 @@ omit an optional slice where the recorded Java outcome rejects the claim.
 
 ## Separate offline Java comparison
 
-Both changes were checked against saved OperationOutcomes from a local
+These changes were checked against saved OperationOutcomes from a local
 Java validator 7.0.4 run (`26ac5363b325`, `-no-http-access -tx n/a
 -allow-example-urls=true`). The local run used available supporting resources,
 profiles and supported case options. Of the 920 checks above, 116 required
 unsupported configurations and 10 produced no usable Java outcome. For the
-remaining 794, agreement rose from 658 to 669 after the profile checks, then to
-**673** after the terminology checks. Neither change lost any agreements. Error counts
-matched on 610. These local results are separate from the pinned
-HL7 expectations used by `just official-fhir-runner`.
+remaining 794, agreement rose from 658 to 669 after the profile checks, to 673
+after the terminology checks and to **678** after the XHTML checks. No verdict
+lost agreement. Error counts matched on 613. These local results are separate
+from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus
 

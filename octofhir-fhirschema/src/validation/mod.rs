@@ -21,6 +21,7 @@ mod prepared;
 mod resources;
 mod slicing;
 mod terminology_resources;
+mod xhtml;
 use resources::Scope;
 pub mod questionnaire;
 
@@ -1923,7 +1924,20 @@ impl FhirValidator {
                 // zeros etc but we lean on JSON parser. Skip extra regex here.
                 None
             }
-            String | Markdown | Xhtml => {
+            Xhtml => {
+                let mut report = |message: &'static str| {
+                    errors.push(self.structural_issue(
+                        FhirSchemaErrorCode::InvalidValue,
+                        path,
+                        message,
+                    ));
+                };
+                if let Err(issue) = xhtml::check(value.as_str().unwrap_or_default(), &mut report) {
+                    report(issue);
+                }
+                None
+            }
+            String | Markdown => {
                 let s = value.as_str().unwrap_or("");
                 if s.is_empty() {
                     Some(format!("{} must not be empty", ptype.as_str()))

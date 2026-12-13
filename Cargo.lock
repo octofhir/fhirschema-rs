@@ -1895,6 +1895,7 @@ dependencies = [
  "octofhir-fhir-model",
  "octofhir-ucum",
  "proptest",
+ "quick-xml",
  "rand 0.10.3",
  "regex",
  "reqwest 0.13.5",
