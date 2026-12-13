@@ -4,7 +4,7 @@
 //! https://hl7.org/fhir/R4/documents.html#content.
 
 use super::{
-    FhirSchemaErrorCode as Code, FhirValidator, JsonValue as Value, ValidationError,
+    FhirSchemaErrorCode as Code, FhirValidator, JsonValue as Value, RE_UUID, ValidationError,
     is_absolute_uri,
 };
 use std::collections::HashSet;
@@ -74,6 +74,12 @@ impl FhirValidator {
                     issue("fullUrl", "Bundle fullUrl must be absolute");
                 } else if url.contains("/_history/") {
                     issue("fullUrl", "Bundle fullUrl must be version independent");
+                } else if url.starts_with("urn:uuid:") {
+                    // The fragment is separate from the UUID and may contain uppercase text.
+                    let urn = url.split_once('#').map_or(url, |(urn, _)| urn);
+                    if !RE_UUID.is_match(urn) || urn.bytes().any(|b| b.is_ascii_uppercase()) {
+                        issue("fullUrl", "A UUID URN must contain a valid lowercase UUID");
+                    }
                 } else if let (Some((_, url_type, url_id)), Some(actual)) =
                     (rest_parts(url), resource_type)
                 {
