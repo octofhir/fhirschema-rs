@@ -54,6 +54,31 @@ fn lookup<'a>(schema: &'a FhirSchema, path: &[String]) -> Option<&'a FhirSchemaE
 }
 
 impl SchemaCompiler {
+    /// Resolve one declaration without expanding recursive child profiles.
+    pub(in crate::validation) async fn has_content_target(&self, canonical: &str) -> bool {
+        let Some(path) = profile_path(canonical) else {
+            return false;
+        };
+        let (url, version) = path[0]
+            .split_once('|')
+            .map_or((path[0].as_str(), None), |(url, v)| (url, Some(v)));
+        let Some(schema) = self.schema_provider.get_schema_by_url(url).await else {
+            return false;
+        };
+        if schema.url != url
+            || version.is_some_and(|v| schema.version.as_deref() != Some(v))
+            || canonical
+                .split_once('#')
+                .and_then(|(_, id)| id.split('.').next())
+                != Some(schema.type_name.as_str())
+        {
+            return false;
+        }
+        self.resolve_chain(&schema)
+            .await
+            .is_ok_and(|chain| lookup(&self.merge_chain(&chain), &path).is_some())
+    }
+
     /// Follow additional constraints on the target itself. This is separate
     /// from recursion through child elements. Each definition contributes at
     /// most once, even for two profiles that refer back to each other.
