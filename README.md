@@ -21,7 +21,8 @@ or use the [tested Rust examples](octofhir-fhirschema/README.md).
 Run `just official-fhir-runner` to compare JSON validation with the Java outcomes
 recorded by HL7. The [validation report](docs/OFFICIAL_VALIDATION.md) breaks down
 agreement and skipped checks by FHIR release. The corpus is pinned to
-the December 10, 2026 HL7 revision. For a local throughput measurement,
+the [13 December 2026 HL7 revision](https://github.com/FHIR/fhir-test-cases/tree/7872e11b347d9662703c3c2944ea2d53d9b387e4/validator).
+For a local throughput measurement,
 run `just validation-lab` and see the [benchmark method](docs/VALIDATION_LAB.md).
 The [report comparison command](docs/OFFICIAL_VALIDATION.md#detect-regressions)
 identifies lost agreements and newly skipped checks.

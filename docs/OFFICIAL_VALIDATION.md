@@ -62,7 +62,7 @@ The report records whether terminology was enabled, without its URL.
 
 The manifest contains 1,374 cases. A test with a profile can have two separate
 Java outcomes, producing 1,582 possible checks. The default library run excludes
-20 disabled checks, 449 non-JSON inputs 40 unsupported release checks and
+20 disabled checks, 449 non-JSON inputs, 40 unsupported release checks and
 two checks with no recorded Java outcome.
 Of the remaining 1,071, 151 could not run. The JSON records their reasons in
 `skip_reason`, for example an unavailable schema, missing resource type,
@@ -80,25 +80,58 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-At [94a322f](https://github.com/octofhir/fhirschema-rs/commit/94a322fa655e0875a9e50056cb28b3d498f67e1a),
-**741 of 920** compared checks agreed (80.54%). Error counts matched on 650.
+The default run agreed with the pinned HL7 expectations on **763 of 920**
+checks (82.93%). Error counts matched on 674 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 499 | 91 | 18 | 118 |
+| R4 | 608 | 507 | 83 | 18 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 235 | 67 | 2 | 32 |
-| Total | 920 | 741 | 159 | 20 | 151 |
+| R5 | 304 | 249 | 53 | 2 | 32 |
+| Total | 920 | 763 | 137 | 20 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 690 | 153 | 20 | 113 |
+| Base | 863 | 712 | 131 | 20 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
 
+## Profile compliance
+
+Compared with [a21bd88](https://github.com/octofhir/fhirschema-rs/commit/a21bd885995dff9aa533bad39d3ef41007b6916c),
+agreement rose from 752 to 763. No check lost agreement or changed skip status.
+All 11 improvements are R5 StructureDefinition resources. They count as base
+validation because the runner validates the profile definition itself.
+
+The validator resolves `structuredefinition-compliesWithProfile` through the
+configured schema provider. It compares inherited cardinalities, required
+invariant expressions, binding strengths, fixed values and patterns. It also
+checks closed slicing and matches simple string discriminators by value,
+so equivalent slices can have different names. Unresolved bases and ambiguous
+discriminators do not establish a conflict.
+
+Agreement on the [26 profile claims](https://github.com/FHIR/fhir-test-cases/tree/7872e11b347d9662703c3c2944ea2d53d9b387e4/validator/compliesWith)
+rose from 13 to 24. Two differences remain. The validator does not compute
+subsets of contained ValueSets. It also permits a closed set of slices to
+omit an optional slice where the recorded Java outcome rejects the claim.
+
+### Separate offline Java comparison
+
+The same change was checked against saved OperationOutcomes from a local
+Java validator 7.0.4 run (`26ac5363b325`, `-no-http-access -tx n/a
+-allow-example-urls=true`). The local run used available supporting resources,
+profiles and supported case options. Of the 920 checks above, 116 required
+unsupported configurations and 10 produced no usable Java outcome. For the
+remaining 794, agreement rose from **658 to 669**, with no lost agreements.
+Error counts matched on 607. These local results are separate from the pinned
+HL7 expectations used by `just official-fhir-runner`.
+
 ## Moving to the 13 December corpus
+
+At [94a322f](https://github.com/octofhir/fhirschema-rs/commit/94a322fa655e0875a9e50056cb28b3d498f67e1a),
+**741 of 920** compared checks agreed (80.54%). Error counts matched on 650.
 
 The final run on the [10 December inputs](https://github.com/FHIR/fhir-test-cases/tree/bde5d07950c72143c025919be776c4b2938649f4/validator)
 agreed on **721 of 888**. All those verdicts, Java expectations and the

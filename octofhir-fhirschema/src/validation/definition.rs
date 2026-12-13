@@ -4,6 +4,8 @@ use super::{FhirSchemaErrorCode as Code, FhirValidator, ValidationError};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
+mod compliance;
+
 const CONTENT: &str = "http://hl7.org/fhir/StructureDefinition/contentReferenceProfile";
 
 fn elements<'a>(sd: &'a Value, part: &str) -> &'a [Value] {
@@ -55,6 +57,7 @@ fn contradictory(min: &Value, max: &Value) -> bool {
 
 impl FhirValidator {
     pub(super) async fn check_definition(&self, sd: &Value, errors: &mut Vec<ValidationError>) {
+        self.check_compliance(sd, errors).await;
         let mut checked = HashSet::new();
         let ids: HashSet<_> = ["snapshot", "differential"]
             .into_iter()

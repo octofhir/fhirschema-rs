@@ -43,7 +43,7 @@ impl std::error::Error for CompileError {}
 
 /// How deep types and overlays expand. FHIR elements nest far less than this; a cycle gets here,
 /// and each level costs stack.
-const MAX_EXPANSION_DEPTH: usize = 32;
+pub(super) const MAX_EXPANSION_DEPTH: usize = 32;
 
 /// Inline expansion stack. A repeated named choice arm can link back to its
 /// first occurrence, just like a recursive FHIR contentReference. Borrow all
@@ -269,6 +269,26 @@ impl SchemaCompiler {
         // Reverse so base comes first
         chain.reverse();
         Ok(chain)
+    }
+
+    /// Compare profile declarations without expanding every referenced type.
+    /// An unresolved or cyclic base could supply missing constraints.
+    pub(super) async fn profile_rules(
+        &self,
+        schema: &Arc<FhirSchema>,
+    ) -> Option<FhirSchemaElement> {
+        let chain = self.resolve_chain(schema).await.ok()?;
+        if chain.first()?.base.is_some() {
+            return None;
+        }
+        let merged = self.merge_chain(&chain);
+        Some(FhirSchemaElement {
+            elements: merged.elements,
+            required: merged.required,
+            excluded: merged.excluded,
+            constraint: merged.constraint,
+            ..Default::default()
+        })
     }
 
     /// Merge inheritance chain into single schema
