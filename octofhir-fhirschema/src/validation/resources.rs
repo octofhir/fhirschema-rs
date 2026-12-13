@@ -68,6 +68,13 @@ impl FhirValidator {
     ) {
         match kind {
             "SearchParameter" => self.check_search_parameter(resource, errors, path),
+            "ValueSet"
+            | "CodeSystem"
+            | "ConceptMap"
+            | "NamingSystem"
+            | "TerminologyCapabilities" => {
+                self.check_terminology_resource(kind, resource, errors, path);
+            }
             "ImplementationGuide" => {
                 // The guide dependency rule does not apply to arbitrary URI values.
                 if let Some(dependencies) = resource["dependsOn"].as_array() {

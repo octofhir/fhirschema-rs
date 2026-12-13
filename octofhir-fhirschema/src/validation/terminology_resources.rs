@@ -1,0 +1,103 @@
+//! Offline structural rules for terminology resources. Ordinary FHIR uri
+//! fields can be relative, but a canonical identity or system cannot.
+use super::{
+    FhirSchemaErrorCode as Code, FhirValidator, JsonValue as Value, RE_UUID, ValidationError,
+    is_absolute_uri,
+};
+
+fn uri_issue(uri: &str) -> Option<&'static str> {
+    // The primitive validator already diagnoses missing values and wrong types.
+    if uri.is_empty() {
+        return None;
+    }
+    if !is_absolute_uri(uri) || uri.contains(char::is_whitespace) {
+        return Some("Expected an absolute URI without whitespace");
+    }
+    if uri.starts_with("urn:uuid:")
+        && (!RE_UUID.is_match(uri) || uri.bytes().any(|b| b.is_ascii_uppercase()))
+    {
+        return Some("A UUID URN must contain a valid lowercase UUID");
+    }
+    None
+}
+
+impl FhirValidator {
+    pub(super) fn check_terminology_resource(
+        &self,
+        kind: &str,
+        resource: &Value,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        if let Some(message) = resource["url"].as_str().and_then(uri_issue) {
+            errors.push(self.structural_issue(Code::InvalidValue, &format!("{path}.url"), message));
+        }
+
+        if kind == "CodeSystem" {
+            self.check_supplement(resource, errors, path);
+        }
+        if kind != "ValueSet" {
+            return;
+        }
+
+        // Include and exclude both use ConceptSetComponent. A contained system
+        // is identified by its full URL, never by a local '#id' in system.
+        for field in ["include", "exclude"] {
+            let Some(sets) = resource["compose"][field].as_array() else {
+                continue;
+            };
+            for (i, set) in sets.iter().enumerate() {
+                let Some(system) = set["system"].as_str() else {
+                    continue;
+                };
+                let issue = if system.contains('|') {
+                    Some("Put the system version in the separate version field")
+                } else {
+                    uri_issue(system)
+                };
+                if let Some(message) = issue {
+                    errors.push(self.structural_issue(
+                        Code::InvalidValue,
+                        &format!("{path}.compose.{field}[{i}].system"),
+                        message,
+                    ));
+                }
+            }
+        }
+    }
+
+    fn check_supplement(&self, resource: &Value, errors: &mut Vec<ValidationError>, path: &str) {
+        let Some(content) = resource["content"].as_str() else {
+            return;
+        };
+        if content == "supplement" {
+            // Later releases also express this direction as the csd-4
+            // invariant. Do not duplicate an existing FHIRPath diagnostic.
+            if resource.get("supplements").is_none()
+                && resource.get("_supplements").is_none()
+                && !errors.iter().any(|e| {
+                    e.constraint_key.as_deref() == Some("csd-4")
+                        && e.path
+                            .iter()
+                            .map(Value::as_str)
+                            .eq(path.split('.').map(Some))
+                })
+            {
+                errors.push(self.structural_issue(
+                    Code::CardinalityViolation,
+                    &format!("{path}.supplements"),
+                    "A supplement must identify the CodeSystem it supplements",
+                ));
+            }
+        } else if resource["supplements"]
+            .as_str()
+            .is_some_and(|s| !s.is_empty())
+        {
+            errors.push(self.structural_issue(
+                Code::InvalidValue,
+                &format!("{path}.content"),
+                "A CodeSystem with supplements must have content 'supplement'",
+            ));
+        }
+    }
+}

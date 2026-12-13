@@ -20,6 +20,7 @@ mod definition;
 mod prepared;
 mod resources;
 mod slicing;
+mod terminology_resources;
 use resources::Scope;
 pub mod questionnaire;
 
@@ -138,6 +139,24 @@ static RE_UUID: LazyLock<Regex> = LazyLock::new(|| {
     )
     .unwrap()
 });
+
+fn is_absolute_uri(uri: &str) -> bool {
+    uri.split_once(':').is_some_and(|(scheme, rest)| {
+        scheme
+            .as_bytes()
+            .first()
+            .is_some_and(u8::is_ascii_alphabetic)
+            && scheme
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
+            && !rest.is_empty()
+            && (!matches!(scheme, "http" | "https")
+                || rest
+                    .strip_prefix("//")
+                    .is_some_and(|s| !s.is_empty() && !s.starts_with(['/', '?', '#'])))
+    })
+}
+
 /// Calendar validity for a FHIR date/dateTime/instant date portion. Accepts
 /// partial dates (`YYYY`, `YYYY-MM`) — only `YYYY-MM-DD` triggers a day-level
 /// check (e.g. rejects `2024-02-31`, `2023-02-29`).

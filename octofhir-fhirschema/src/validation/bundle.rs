@@ -3,25 +3,11 @@
 //! See https://hl7.org/fhir/R4/bundle.html#references and
 //! https://hl7.org/fhir/R4/documents.html#content.
 
-use super::{FhirSchemaErrorCode as Code, FhirValidator, JsonValue as Value, ValidationError};
+use super::{
+    FhirSchemaErrorCode as Code, FhirValidator, JsonValue as Value, ValidationError,
+    is_absolute_uri,
+};
 use std::collections::HashSet;
-
-fn absolute(uri: &str) -> bool {
-    uri.split_once(':').is_some_and(|(scheme, rest)| {
-        scheme
-            .as_bytes()
-            .first()
-            .is_some_and(u8::is_ascii_alphabetic)
-            && scheme
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
-            && !rest.is_empty()
-            && (!matches!(scheme, "http" | "https")
-                || rest
-                    .strip_prefix("//")
-                    .is_some_and(|s| !s.is_empty() && !s.starts_with(['/', '?', '#'])))
-    })
-}
 
 /// Parse a candidate REST identity. An arbitrary absolute URL can also be
 /// a fullUrl, so the caller must confirm the type against the model.
@@ -84,7 +70,7 @@ impl FhirValidator {
                 ))
             };
             if let Some(url) = entry["fullUrl"].as_str() {
-                if !absolute(url) {
+                if !is_absolute_uri(url) {
                     issue("fullUrl", "Bundle fullUrl must be absolute");
                 } else if url.contains("/_history/") {
                     issue("fullUrl", "Bundle fullUrl must be version independent");
@@ -212,7 +198,7 @@ impl<'a> EntryIndex<'a> {
             .rsplit_once("/_history/")
             .map_or((target, None), |(url, v)| (url, Some(v)));
         let resolved;
-        let key = if !absolute(url) {
+        let key = if !is_absolute_uri(url) {
             let (base, kind, _) = rest_parts(source["fullUrl"].as_str()?)?;
             if source["resource"]["resourceType"] != kind {
                 return None;
