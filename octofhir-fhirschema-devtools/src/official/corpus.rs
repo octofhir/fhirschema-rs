@@ -14,7 +14,7 @@ use std::io::{Cursor, Read, Seek};
 use std::path::{Component, Path, PathBuf};
 use zip::ZipArchive;
 
-pub const REVISION: &str = "bde5d07950c72143c025919be776c4b2938649f4";
+pub const REVISION: &str = "7872e11b347d9662703c3c2944ea2d53d9b387e4";
 
 pub fn suite_url() -> String {
     format!("https://codeload.github.com/FHIR/fhir-test-cases/zip/{REVISION}")
