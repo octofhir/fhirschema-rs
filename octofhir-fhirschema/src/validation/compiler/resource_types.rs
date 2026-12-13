@@ -31,7 +31,10 @@ impl SchemaCompiler {
                     {
                         continue;
                     }
-                    if let Ok(profile) = self.compile_loaded(&schema, visiting, depth + 1).await {
+                    if let Ok(profile) = self
+                        .compile_loaded(&schema, visiting, depth + 1, None)
+                        .await
+                    {
                         let mut bundled_only = HashSet::new();
                         let mut targets = std::collections::HashMap::new();
                         // Only follow references declared on this profile and
@@ -55,7 +58,7 @@ impl SchemaCompiler {
                                     && (version.is_none() || version == s.version.as_deref())
                                     && let Ok(next) = Self::enter_schema(&schema, visiting)
                                     && let Ok(body) =
-                                        self.compile_loaded(&s, &next, depth + 2).await
+                                        self.compile_loaded(&s, &next, depth + 2, None).await
                                 {
                                     choices.push((s.type_name.clone(), Arc::new(body)));
                                 }

@@ -45,6 +45,40 @@ impl std::error::Error for CompileError {}
 /// and each level costs stack.
 const MAX_EXPANSION_DEPTH: usize = 32;
 
+/// Inline expansion stack. A repeated named choice arm can link back to its
+/// first occurrence, just like a recursive FHIR contentReference. Borrow all
+/// names and allocate a path only when the arm actually recurs.
+struct InlinePath<'a> {
+    parent: Option<&'a InlinePath<'a>>,
+    name: &'a str,
+    choice_owner: Option<&'a str>,
+}
+
+impl<'a> InlinePath<'a> {
+    fn root(name: &'a str) -> Self {
+        Self {
+            parent: None,
+            name,
+            choice_owner: None,
+        }
+    }
+
+    fn recursive_choice(&self) -> Option<Vec<String>> {
+        let owner = self.choice_owner?;
+        let mut cursor = self.parent?;
+        while cursor.name != self.name || cursor.choice_owner != Some(owner) {
+            cursor = cursor.parent?;
+        }
+        let mut path = vec![cursor.name.to_owned()];
+        while let Some(parent) = cursor.parent {
+            path.extend(["elements".to_owned(), parent.name.to_owned()]);
+            cursor = parent;
+        }
+        path.reverse();
+        Some(path)
+    }
+}
+
 /// Schema compiler with caching
 pub struct SchemaCompiler {
     /// Schema provider for loading raw schemas
@@ -119,7 +153,7 @@ impl SchemaCompiler {
                 schema_name: Some(schema_name.to_string()),
             })?;
 
-        self.compile_loaded(&schema, visiting, 0).await
+        self.compile_loaded(&schema, visiting, 0, None).await
     }
 
     #[async_recursion]
@@ -128,8 +162,18 @@ impl SchemaCompiler {
         schema: &Arc<FhirSchema>,
         visiting: &HashSet<String>,
         depth: usize,
+        parent: Option<&InlinePath<'_>>,
     ) -> Result<CompiledSchema, CompileError> {
-        let visiting = Self::enter_schema(schema, visiting)?;
+        let root = InlinePath::root(&schema.url);
+        let path = parent.unwrap_or(&root);
+        // A concrete [x] alternative starts a new expansion chain. R6
+        // Dosage.condition.valueDosage can repeat, but selecting a different
+        // arm terminates it. Ordinary type cycles still fail in enter_schema.
+        let visiting = if path.choice_owner.is_some() {
+            Self::enter_schema(schema, &HashSet::new())?
+        } else {
+            Self::enter_schema(schema, visiting)?
+        };
 
         // 2. Resolve inheritance chain and merge
         let chain = self.resolve_chain(schema).await?;
@@ -146,7 +190,13 @@ impl SchemaCompiler {
 
         // 3. Recursively expand all element types
         let elements = self
-            .expand_elements(merged.elements.as_ref(), &visiting, depth)
+            .expand_elements(
+                merged.elements.as_ref(),
+                &visiting,
+                depth,
+                path,
+                Some(&schema.url),
+            )
             .await?;
 
         // 4. Collect all constraints from the chain
@@ -536,6 +586,8 @@ impl SchemaCompiler {
         elements: Option<&HashMap<String, FhirSchemaElement>>,
         visiting: &HashSet<String>,
         depth: usize,
+        parent: &InlinePath<'_>,
+        owner: Option<&str>,
     ) -> Result<HashMap<String, CompiledElement>, CompileError> {
         let Some(elements) = elements else {
             return Ok(HashMap::new());
@@ -546,13 +598,20 @@ impl SchemaCompiler {
         for (name, element) in elements {
             // An overlay can narrow a choice without redeclaring the inherited
             // concrete elements it disallows.
+            let mut path = InlinePath {
+                parent: Some(parent),
+                name,
+                choice_owner: None,
+            };
             if let Some(stem) = element.choice_of.as_deref()
                 && let Some(allowed) = elements.get(stem).and_then(|stem| stem.choices.as_ref())
-                && !allowed.contains(name)
             {
-                continue;
+                if !allowed.contains(name) {
+                    continue;
+                }
+                path.choice_owner = owner.filter(|url| !url.is_empty());
             }
-            let compiled = self.expand_element(name, element, visiting, depth).await?;
+            let compiled = self.expand_element(&path, element, visiting, depth).await?;
             result.insert(name.clone(), compiled);
         }
 
@@ -563,11 +622,13 @@ impl SchemaCompiler {
     #[async_recursion]
     async fn expand_element(
         &self,
-        name: &str,
+        path: &InlinePath<'_>,
         element: &FhirSchemaElement,
         visiting: &HashSet<String>,
         depth: usize,
     ) -> Result<CompiledElement, CompileError> {
+        let name = path.name;
+        let mut element_reference = element.element_reference.clone();
         if depth >= MAX_EXPANSION_DEPTH {
             return Err(CompileError {
                 message: format!("Recursive or excessively deep inline element expansion: {name}"),
@@ -609,27 +670,42 @@ impl SchemaCompiler {
                                 Some(&merged_children),
                                 visiting,
                                 depth + 1,
+                                path,
+                                None,
                             ))
                             .await?;
                         } else {
-                            children =
-                                Box::pin(self.expand_elements(Some(nested), visiting, depth + 1))
-                                    .await?;
+                            children = Box::pin(self.expand_elements(
+                                Some(nested),
+                                visiting,
+                                depth + 1,
+                                path,
+                                None,
+                            ))
+                            .await?;
                         }
+                    } else if let Some(target) = path.recursive_choice() {
+                        element_reference = Some(target);
                     } else if let Some(type_schema) =
                         self.schema_provider.get_schema_by_url(type_name).await
                     {
                         // Never await another root's in-flight cache entry:
                         // concurrent A -> B and B -> A must not deadlock.
                         let compiled = self
-                            .compile_loaded(&type_schema, visiting, depth + 1)
+                            .compile_loaded(&type_schema, visiting, depth + 1, Some(path))
                             .await?;
                         required.extend(compiled.required.iter().cloned());
                         children = compiled.elements;
                     }
                 } else if let Some(nested) = &element.elements {
-                    children =
-                        Box::pin(self.expand_elements(Some(nested), visiting, depth + 1)).await?;
+                    children = Box::pin(self.expand_elements(
+                        Some(nested),
+                        visiting,
+                        depth + 1,
+                        path,
+                        None,
+                    ))
+                    .await?;
                 }
             }
             _ => {
@@ -663,7 +739,7 @@ impl SchemaCompiler {
             required,
             max: element.max,
             children,
-            element_reference: element.element_reference.clone(),
+            element_reference,
             unresolved_content_profile: element.content_reference_profile.as_deref().map(Arc::from),
             binding,
             resource_types: if let Some(types) = &element.resource_types {
@@ -833,7 +909,13 @@ impl SchemaCompiler {
             let mut merged = self.merge_elements(&base, schema);
             merged.slicing = None;
             merged.array = Some(false);
-            let content = Box::pin(self.expand_element(name, &merged, visiting, depth + 1)).await;
+            let content = Box::pin(self.expand_element(
+                &InlinePath::root(name),
+                &merged,
+                visiting,
+                depth + 1,
+            ))
+            .await;
             if let (Ok(mut content), Some(target)) = (content, compiled.slices.get_mut(name)) {
                 for d in &compiled.discriminators {
                     if !matches!(

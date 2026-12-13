@@ -2939,11 +2939,26 @@ impl FhirValidator {
             return;
         };
 
+        // In R5+ the binding on a CodeableReference constrains only its
+        // CodeableConcept. A reference on its own has no code to check.
+        let wrapped =
+            element.children.contains_key("concept") && element.children.contains_key("reference");
+        let value = if wrapped {
+            let Some(concept @ JsonValue::Object(_)) = value.get("concept") else {
+                return;
+            };
+            concept
+        } else {
+            value
+        };
+
         // A text-only concept has no "coding" key in the instance. Its
         // compiled child definitions still identify it as a concept.
         let (concept, candidates) = match value {
             JsonValue::Object(obj)
-                if obj.contains_key("coding") || element.children.contains_key("coding") =>
+                if wrapped
+                    || obj.contains_key("coding")
+                    || element.children.contains_key("coding") =>
             {
                 (
                     true,
@@ -3009,6 +3024,9 @@ impl FhirValidator {
             constraint_expression: None,
             constraint_severity: None,
         };
+        if wrapped {
+            issue.path.push(JsonValue::String("concept".into()));
+        }
         if let Some((index, reason)) = unavailable {
             // Do not expose service or transport details in resource diagnostics.
             if concept {

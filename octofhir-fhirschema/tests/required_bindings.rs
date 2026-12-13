@@ -209,3 +209,91 @@ async fn extensible_concepts_are_unchanged_and_standalone_coding_is_checked() {
     assert_eq!(result.errors[0].got, Some(json!("bad")));
     assert_eq!(result.errors[0].path, [json!("Trace"), json!("single")]);
 }
+
+#[tokio::test]
+async fn codeable_reference_binds_only_its_concept() {
+    const SERVICES: &str = "https://example.org/ValueSet/services";
+    for version in [FhirVersion::R5, FhirVersion::R6] {
+        let mut schemas = get_schemas(version).clone();
+        let profile = octofhir_fhirschema::translate(serde_json::from_value(json!({
+            "resourceType":"StructureDefinition", "type":"ServiceRequest", "kind":"resource",
+            "url":"https://example.org/BoundService", "name":"BoundService", "status":"active",
+            "baseDefinition":"http://hl7.org/fhir/StructureDefinition/ServiceRequest",
+            "derivation":"constraint", "differential":{"element":[
+                {"path":"ServiceRequest.code","binding":{"strength":"required","valueSet":SERVICES}}
+            ]}
+        })).unwrap(),None).unwrap();
+        let url = profile.url.clone();
+        schemas.insert(url.clone(), profile);
+        let mut tx = octofhir_fhirschema::InMemoryTerminologyService::new();
+        tx.add_code(SERVICES, "allowed", None, None);
+        let validator =
+            FhirValidator::from_schemas(schemas, None).with_terminology_service(Arc::new(tx));
+        let reference = json!({"reference":"ActivityDefinition/1"});
+        for (code, valid) in [
+            (json!({"reference":reference}), true),
+            (
+                json!({"concept":{"coding":[{"code":"other"},{"code":"allowed"}]}}),
+                true,
+            ),
+            (
+                json!({"concept":{"coding":[{"code":"other"}]},"reference":reference}),
+                false,
+            ),
+            (json!({"concept":{"text":"allowed"}}), false),
+        ] {
+            let request = json!({"resourceType":"ServiceRequest","intent":"order","status":"active",
+                "subject":{"reference":"Patient/1"},"code":code});
+            let result = validator.validate(&request, vec![url.clone()]).await;
+            assert_eq!(result.valid, valid, "{version:?}: {code} {result:?}");
+            assert!(
+                !result
+                    .warnings
+                    .iter()
+                    .any(|w| w.expected == Some(json!(SERVICES)))
+            );
+            if !valid {
+                assert_eq!(result.errors.len(), 1);
+                let issue = &result.errors[0];
+                assert_eq!(issue.error_type, "FS1012");
+                assert_eq!(
+                    issue.path,
+                    [json!("ServiceRequest"), json!("code"), json!("concept")]
+                );
+                assert_eq!(issue.expected, Some(json!(SERVICES)));
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_unavailable_r6_annunciator_value_set_warns_on_the_nested_coding() {
+    let validator = FhirValidator::from_embedded(FhirVersion::R6, None).with_terminology_service(
+        Arc::new(octofhir_fhirschema::InMemoryTerminologyService::new()),
+    );
+    let alert = json!({
+        "resourceType":"DeviceAlert", "status":"active", "code":{"text":"Example"},
+        "subject":{"reference":"Patient/1"}, "occurrence":{"start":"2026-01-01"},
+        "signal":[{"activationState":{"text":"Example"},
+            "annunciator":{"concept":{"coding":[{"code":"example"}]}}}]
+    });
+    let result = validator.validate(&alert, vec!["DeviceAlert".into()]).await;
+    assert!(result.valid, "{result:?}");
+    let value_set = "http://terminology.hl7.org/ValueSet/devicealert-annunciation|1.0.0";
+    let warning = result
+        .warnings
+        .iter()
+        .find(|w| w.expected == Some(json!(value_set)))
+        .unwrap_or_else(|| panic!("{result:?}"));
+    assert_eq!(warning.error_type, "VS1001");
+    assert_eq!(
+        json!(warning.path),
+        json!([
+            "DeviceAlert",
+            "signal[0]",
+            "annunciator",
+            "concept",
+            "coding[0]"
+        ])
+    );
+}
