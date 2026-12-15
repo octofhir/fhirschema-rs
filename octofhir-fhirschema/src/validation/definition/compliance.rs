@@ -168,25 +168,36 @@ fn compare(path: &str, actual: &Element, target: &Element) -> Result<(), String>
     Ok(())
 }
 
-type SliceValues<'a> = BTreeMap<&'a str, (&'a str, &'a FhirSchemaSliceMatch)>;
+type SliceValues<'a> = BTreeMap<Vec<&'a str>, (&'a str, &'a FhirSchemaSliceMatch)>;
 
 // Only index fully discriminated, unique string values. The slice name is
 // local to a profile. Complex, partial and overlapping keys are inconclusive.
-fn value_slices(slicing: &FhirSchemaSlicing) -> Option<(&str, SliceValues<'_>)> {
-    let [disc] = slicing.discriminator.as_deref()? else {
+fn value_slices(slicing: &FhirSchemaSlicing) -> Option<(Vec<&str>, SliceValues<'_>)> {
+    let discs = slicing.discriminator.as_deref()?;
+    if discs.is_empty()
+        || discs
+            .iter()
+            .any(|d| !matches!(d.type_name.as_str(), "value" | "pattern"))
+    {
         return None;
-    };
-    if !matches!(disc.type_name.as_str(), "value" | "pattern") {
+    }
+    let mut paths: Vec<_> = discs.iter().map(|d| d.path.as_str()).collect();
+    paths.sort_unstable();
+    if paths.windows(2).any(|pair| pair[0] == pair[1]) {
         return None;
     }
     let mut values = BTreeMap::new();
     for (name, slice) in slicing.slices.as_ref()? {
-        let value = slice.match_value.as_ref()?.get(&disc.path)?.as_str()?;
+        let matches = slice.match_value.as_ref()?;
+        let value = paths
+            .iter()
+            .map(|path| matches.get(*path)?.as_str())
+            .collect::<Option<Vec<_>>>()?;
         if values.insert(value, (name.as_str(), slice)).is_some() {
             return None;
         }
     }
-    Some((&disc.path, values))
+    Some((paths, values))
 }
 
 fn compare_slices(
@@ -225,7 +236,7 @@ fn compare_slices(
     }
     if closed {
         for (value, (name, slice)) in ours {
-            if !theirs.contains_key(value) && slice.max != Some(0) {
+            if !theirs.contains_key(&value) && slice.max != Some(0) {
                 return Err(format!(
                     "{path}:{name} is outside the claimed closed slicing"
                 ));

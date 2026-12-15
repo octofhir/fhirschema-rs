@@ -191,3 +191,128 @@ async fn an_unresolved_or_unrelated_claim_does_not_add_an_error() {
     ]);
     check(&v, &sd, None).await;
 }
+
+fn paired(name: &str, use_code: &str, reverse: bool) -> Value {
+    let mut rows = identifiers("closed", name, "urn:one", 1);
+    let keys = rows[0]["slicing"]["discriminator"].as_array_mut().unwrap();
+    keys.push(json!({"type":"value","path":"use"}));
+    if reverse {
+        keys.reverse();
+    }
+    rows.as_array_mut().unwrap().push(json!({"path":"Patient.identifier.use","id":format!("Patient.identifier:{name}.use"),"fixedCode":use_code}));
+    rows
+}
+
+#[tokio::test]
+async fn composite_discriminators_match_by_all_values_in_any_order() {
+    let v = validator(&[profile("Target", paired("primary", "official", false))]);
+    check(&v, &candidate(paired("renamed", "official", true)), None).await;
+    check(
+        &v,
+        &candidate(paired("renamed", "usual", true)),
+        Some("primary"),
+    )
+    .await;
+    let mut incomplete = paired("renamed", "usual", false);
+    incomplete.as_array_mut().unwrap().pop();
+    check(&v, &candidate(incomplete), None).await;
+}
+
+fn extension(name: &str, base: &str, url: &str) -> Value {
+    let mut sd = profile(
+        name,
+        json!([{"id":"Extension.url","path":"Extension.url","fixedUri":url}]),
+    );
+    sd["kind"] = json!("complex-type");
+    sd["type"] = json!("Extension");
+    sd["baseDefinition"] = json!(base);
+    sd
+}
+
+async fn rule_paths(v: &FhirValidator, sd: &Value) -> Vec<String> {
+    v.validate(sd, vec!["StructureDefinition".into()])
+        .await
+        .errors
+        .into_iter()
+        .map(|e| {
+            assert_eq!(e.error_type, "FS1014", "{e:?}");
+            e.path
+                .iter()
+                .map(|p| p.as_str().unwrap())
+                .collect::<Vec<_>>()
+                .join(".")
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn root_extension_url_and_inherited_identity_are_distinct() {
+    let core = "http://hl7.org/fhir/StructureDefinition/Extension";
+    let base = extension("Target", core, TARGET);
+    let v = validator(&[base.clone()]);
+    assert!(rule_paths(&v, &base).await.is_empty());
+    let mut wrong = extension("Child", core, TARGET);
+    wrong["snapshot"] = wrong["differential"].clone();
+    assert_eq!(
+        rule_paths(&v, &wrong).await,
+        ["StructureDefinition.differential.element[0].fixedUri"]
+    );
+    let mut child = extension("Child", TARGET, TARGET);
+    assert!(rule_paths(&v, &child).await.is_empty());
+    child["differential"]["element"][0]["fixedUri"] = child["url"].clone();
+    assert_eq!(
+        rule_paths(&v, &child).await,
+        ["StructureDefinition.differential.element[0].fixedUri"]
+    );
+    child["baseDefinition"] = json!(format!("{TARGET}|unknown"));
+    assert!(rule_paths(&v, &child).await.is_empty());
+}
+
+#[tokio::test]
+async fn choice_paths_use_the_base_variants() {
+    let mut sd = profile(
+        "Reading",
+        json!([{"id":"Observation.valueQuantity","path":"Observation.valueBla"}]),
+    );
+    sd["type"] = json!("Observation");
+    sd["baseDefinition"] = json!("http://hl7.org/fhir/StructureDefinition/Observation");
+    let v = validator(&[]);
+    assert_eq!(
+        rule_paths(&v, &sd).await,
+        ["StructureDefinition.differential.element[0].path"]
+    );
+    for path in ["Observation.value[x]", "Observation.valueQuantity"] {
+        sd["differential"]["element"][0]["path"] = json!(path);
+        assert!(rule_paths(&v, &sd).await.is_empty());
+    }
+}
+
+#[tokio::test]
+async fn inherited_patterns_allow_extra_fields_but_fixed_objects_are_exact() {
+    let mut sd = profile(
+        "Child",
+        json!([{
+            "path":"Patient.maritalStatus",
+            "fixedCodeableConcept":{"coding":[{"system":"urn:example","code":"M"}],"text":"Married"}
+        }]),
+    );
+    sd["baseDefinition"] = json!(TARGET);
+    for key in ["patternCodeableConcept", "fixedCodeableConcept"] {
+        let base = profile(
+            "Target",
+            json!([{
+                "path":"Patient.maritalStatus", (key):{"coding":[{"system":"urn:example","code":"M"}]}
+            }]),
+        );
+        let v = validator(&[base]);
+        let paths = rule_paths(&v, &sd).await;
+        if key == "patternCodeableConcept" {
+            assert!(paths.is_empty());
+        } else {
+            assert_eq!(
+                paths,
+                ["StructureDefinition.differential.element[0].fixedCodeableConcept"]
+            );
+        }
+    }
+}

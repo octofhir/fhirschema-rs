@@ -80,23 +80,42 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **789 of 920**
-checks (85.76%). Error counts matched on 694 checks.
+The default run agreed with the pinned HL7 expectations on **793 of 920**
+checks (86.20%). Error counts matched on 695 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 524 | 69 | 15 | 118 |
+| R4 | 608 | 526 | 67 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 258 | 44 | 2 | 32 |
-| Total | 920 | 789 | 114 | 17 | 151 |
+| R5 | 304 | 260 | 42 | 2 | 32 |
+| Total | 920 | 793 | 110 | 17 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 738 | 108 | 17 | 113 |
+| Base | 863 | 742 | 104 | 17 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Inherited constraints and slice identity
+
+Compared with [f0e4e50](https://github.com/octofhir/fhirschema-rs/commit/f0e4e50c7df7670067da797436b1efd8a253fb49),
+four more verdicts agree with the recorded expectations and saved contextual
+Java outcomes. Isolated agreement rose from 580 to 583 of 773. The isolated
+run lacks the base profile for `ext-derived.json`. No verdict regressed or
+changed skip status.
+
+- A direct Extension constraint fixes its root URL to its canonical URL.
+  A derived profile keeps the inherited fixed URL. This catches
+  `ext-derived.json` and both `ext-stds-status-{deprecated,normative}.json`
+  cases. Java reports additional errors in these examples.
+- In `obs-mz.json`, the element ID identifies a known choice variant but
+  the path names a different field. These inherited checks cover top-level
+  fields with a resolvable base.
+- Separate regression tests exercise profile claims with multiple value or
+  pattern discriminators. The comparison uses the full tuple of string
+  values in path order. Partial and ambiguous keys remain inconclusive.
 
 ## Offline ValueSet filters and required bindings
 
@@ -307,8 +326,9 @@ remaining 794, agreement rose from 658 to 669 after the profile checks, to 673
 after the terminology checks, to 678 after the XHTML checks, to 681 after the
 Questionnaire and Timing changes, to 684 after checking canonical targets,
 to 690 after resolving local codes and scopes, to 692 with the updated
-FHIRPath engine and to **695** with local filters and required bindings.
-No verdict lost agreement. Error counts matched on 627. These results are
+FHIRPath engine, to 695 with local filters and required bindings and to
+**699** after checking inherited constraints and choice paths.
+No verdict lost agreement. Error counts matched on 628. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus
