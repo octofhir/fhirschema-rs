@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.4.0
+
+Read the [migration guide](docs/MIGRATION_0_4.md) before upgrading. This release changes public Rust structures and exhaustive enum matches.
+
+- Share compiled plans when reusing an embedded provider. Validate JSON text with duplicate key and numeric precision diagnostics using `parse_resource_json`.
+- Preserve bounds, fixed values, resource type alternatives, reference aggregation and inherited constraints during conversion. Check embedded resources, extension contexts and composite slices.
+- Check required primitive codes against explicit core lists offline. Register local terminology, Measures, global profiles and structure interfaces when the corresponding definitions are available.
+- Validate Questionnaire answers against coded options, optional terminology and declared launch resources. Trusted providers can opt into FHIRPath target constraints on completed and amended responses.
+- Select HTML and publication checks explicitly. The default feature remains `http-client`. The independent offline consumer exercises a build without it.
+
+See the [official suite report](docs/OFFICIAL_VALIDATION.md) for coverage and exclusions.

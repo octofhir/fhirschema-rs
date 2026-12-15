@@ -9,6 +9,8 @@
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License: MIT OR Apache-2.0"></a>
 </p>
 
+Upgrading from 0.3? See the [migration guide](docs/MIGRATION_0_4.md) and [changelog](CHANGELOG.md).
+
 ## Overview
 
 Validate FHIR JSON in Rust, convert StructureDefinitions and generate
@@ -119,14 +121,14 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-octofhir-fhirschema = "0.3"
+octofhir-fhirschema = "0.4"
 ```
 
 For embedded or caller-supplied schemas without HTTP clients:
 
 ```toml
 [dependencies]
-octofhir-fhirschema = { version = "0.3.34", default-features = false }
+octofhir-fhirschema = { version = "0.4", default-features = false }
 ```
 
 `http-client` is enabled by default to preserve the `DefaultTerminologyProvider`

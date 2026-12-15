@@ -4,11 +4,13 @@ Validate FHIR JSON and convert StructureDefinitions to FHIRSchema in Rust.
 The crate includes R4, R4B, R5 and R6 schemas. Local structural validation
 works offline without an HTTP client.
 
+Upgrading from 0.3? See the [migration guide](https://github.com/octofhir/fhirschema-rs/blob/v0.4.0/docs/MIGRATION_0_4.md) and [changelog](https://github.com/octofhir/fhirschema-rs/blob/v0.4.0/CHANGELOG.md).
+
 ## Install
 
 ```toml
 [dependencies]
-octofhir-fhirschema = { version = "0.3.41", default-features = false }
+octofhir-fhirschema = { version = "0.4", default-features = false }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
