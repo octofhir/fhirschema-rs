@@ -81,25 +81,57 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **845 of 927**
-checks (91.15%). Error counts matched on 737 checks.
+The default run agreed with the pinned HL7 expectations on **847 of 927**
+checks (91.37%). Error counts matched on 739 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 560 | 39 | 9 | 118 |
+| R4 | 608 | 562 | 37 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 311 | 278 | 32 | 1 | 32 |
-| Total | 927 | 845 | 72 | 10 | 151 |
+| Total | 927 | 847 | 70 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 870 | 791 | 69 | 10 | 113 |
+| Base | 870 | 793 | 67 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
 
-## Fresh Java comparison on 15 December
+## Release candidate comparison on 15 December
+
+Against 4f41a9d the regression gate reported two improvements, no losses and
+no coverage changes. The two R4 targetConstraint cases now have three and
+two errors respectively. A draft, a passing response and a response without
+the constrained item remain valid. The runner opts into the
+[HL7 target constraint extension](https://hl7.org/fhir/extensions/StructureDefinition-targetConstraint.html)
+for provider-supplied forms.
+
+We ran [Java 7.0.10](https://github.com/hapifhir/org.hl7.fhir.core/releases/tag/7.0.10)
+(build a483447cc40f, JDK 26.0.2) with HTTP disabled, terminology set to
+`n/a` and example URLs allowed unless overridden by the case. Each release
+used its own core version (4.0.1, 4.3.0 or 5.0.0). The contextual run
+loaded local definitions and supported manifest flags in a copied engine
+when required. It excluded 116 unsupported configurations and one missing
+outcome for a circular extension. Java also loaded cached extension and
+terminology packages that differ from the embedded tables. These results
+describe offline agreement with those differences.
+
+| Release | Compared | Same verdict | Same error count | Java alone rejected | OctoFHIR alone rejected |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| R4 | 523 | 504 | 453 | 19 | 0 |
+| R4B | 6 | 6 | 6 | 0 | 0 |
+| R5 | 281 | 264 | 227 | 17 | 0 |
+| Total | 810 | 774 | 686 | 36 | 0 |
+
+Reusing these Java outcomes, the candidate gained two matches from 772.
+All 55 compared profile verdicts agreed. The isolated comparison stayed
+at 632/790, with 542 equal error counts. That run deliberately omits
+supporting forms. Different denominators preclude direct trend comparisons
+with the earlier run. See [remaining cases](JAVA_GAPS_2026_12_15.md).
+
+## Earlier Java comparison on 15 December
 
 We ran Java validator 7.0.4 (`26ac5363b325`, JDK 22.0.1) offline with
 `-no-http-access -tx n/a -allow-example-urls=true` on R4, R4B and R5.

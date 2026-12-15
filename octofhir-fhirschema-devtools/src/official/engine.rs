@@ -239,6 +239,7 @@ fn validator(
 ) -> FhirValidator {
     let mut validator = FhirValidator::from_arc_schemas(schemas, Some(engine.clone()))
         .with_hl7_guide_metadata_checks(true)
+        .with_questionnaire_target_constraints(true)
         .with_questionnaire_provider(Arc::new(forms))
         .with_questionnaire_strictness(QrStrictness::java_like());
     if let Some(adapter) = tx {
@@ -382,6 +383,65 @@ mod launch_tests {
             v.validate(&qr, vec!["QuestionnaireResponse".into()])
                 .await
                 .valid
+        );
+    }
+}
+
+#[cfg(test)]
+mod target_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[tokio::test]
+    async fn trusted_targets_are_opt_in_and_scoped_to_completed_answers() {
+        let engine = FhirPathEngine::new(
+            Arc::new(octofhir_fhirpath::create_function_registry()),
+            Arc::new(octofhir_fhirschema::EmbeddedSchemaProvider::r4()),
+        )
+        .await
+        .unwrap();
+        let url = "https://test.org/Questionnaire/check";
+        let constraint = |key: &str, severity: &str, expr: &str| {
+            json!({
+                "url":"http://hl7.org/fhir/StructureDefinition/targetConstraint",
+                "extension":[{"url":"key","valueId":key},{"url":"severity","valueCode":severity},
+                    {"url":"human","valueString":"Check response"},
+                    {"url":"expression","valueExpression":{"language":"text/fhirpath","expression":expr}}]
+            })
+        };
+        let mut forms = MapQuestionnaireProvider::default();
+        forms.add(json!({"resourceType":"Questionnaire","url":url,"status":"active",
+            "extension":[{"url":"http://hl7.org/fhir/StructureDefinition/variable",
+                "valueExpression":{"name":"answered","language":"text/fhirpath","expression":"item.answer.exists()"}},
+                constraint("answered","warning","%answered")],
+            "item":[{"linkId":"x","type":"boolean","extension":[
+                constraint("consent","error","%qitem.linkId = 'x' and %resource.item.answer.value = true")]}]}));
+        let validator = FhirValidator::from_embedded(FhirVersion::R4, Some(Arc::new(engine)))
+            .with_questionnaire_provider(Arc::new(forms));
+        let mut qr = json!({"resourceType":"QuestionnaireResponse","questionnaire":url,"status":"completed",
+            "item":[{"linkId":"x","answer":[{"valueBoolean":false}]}]});
+        let schemas = || vec!["QuestionnaireResponse".to_owned()];
+        assert!(validator.validate(&qr, schemas()).await.valid);
+        let validator = validator.with_questionnaire_target_constraints(true);
+        let result = validator.validate(&qr, schemas()).await;
+        assert_eq!(result.errors.len(), 1, "{result:?}");
+        assert_eq!(result.errors[0].constraint_key.as_deref(), Some("consent"));
+        assert!(!result.warnings.iter().any(|w| w.constraint_key.is_some()));
+        qr["status"] = json!("in-progress");
+        assert!(validator.validate(&qr, schemas()).await.valid);
+        qr["status"] = json!("amended");
+        qr["item"][0]["answer"][0]["valueBoolean"] = json!(true);
+        assert!(validator.validate(&qr, schemas()).await.valid);
+        qr.as_object_mut().unwrap().remove("item");
+        let result = validator.validate(&qr, schemas()).await;
+        assert!(result.valid);
+        assert!(
+            result
+                .warnings
+                .iter()
+                .any(|w| w.constraint_key.as_deref() == Some("answered")
+                    && w.message.as_deref() == Some("Check response")),
+            "{result:?}"
         );
     }
 }

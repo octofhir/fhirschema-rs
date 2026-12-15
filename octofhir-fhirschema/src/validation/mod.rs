@@ -429,6 +429,7 @@ pub struct FhirValidator {
     /// `QuestionnaireResponse` can be validated against its form definition.
     questionnaire_provider: Option<Arc<dyn questionnaire::QuestionnaireProvider>>,
     /// Which QuestionnaireResponse convention checks to enforce.
+    questionnaire_targets: bool,
     questionnaire_strictness: questionnaire::QrStrictness,
     questionnaire_terminology: Option<Arc<dyn TerminologyService>>,
     global_profiles: HashMap<String, Vec<String>>,
@@ -469,6 +470,7 @@ impl FhirValidator {
             structure_interfaces: StructureInterfaces::default(),
             reference_resolver: None,
             questionnaire_provider: None,
+            questionnaire_targets: false,
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
@@ -500,6 +502,7 @@ impl FhirValidator {
             structure_interfaces: StructureInterfaces::default(),
             reference_resolver: None,
             questionnaire_provider: None,
+            questionnaire_targets: false,
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
@@ -988,6 +991,23 @@ impl FhirValidator {
             && let Some(canonical) = resource["questionnaire"].as_str()
             && let Some(questionnaire) = self.resolve_questionnaire(resource, canonical).await
         {
+            if self.questionnaire_targets
+                && !canonical.starts_with('#')
+                && matches!(resource["status"].as_str(), Some("completed" | "amended"))
+                && let (Some(root), Some(evaluator)) = (
+                    variables.get("rootResource"),
+                    self.fhirpath_evaluator.as_deref(),
+                )
+            {
+                questionnaire::targets::check(
+                    &questionnaire,
+                    root,
+                    evaluator,
+                    &mut errors,
+                    &mut warnings,
+                )
+                .await;
+            }
             let disabled = if let Some(context) = launch_context {
                 questionnaire::launch::disabled_items(
                     &questionnaire,
@@ -3484,5 +3504,15 @@ impl FhirValidator {
             issue.value = issue.got.clone();
         }
         issues.errors.push(issue);
+    }
+}
+
+impl FhirValidator {
+    /// Evaluate FHIRPath target constraints from trusted provider forms on
+    /// completed or amended responses. Requires a FHIRPath evaluator.
+    /// Contained forms are excluded. Disabled by default.
+    pub fn with_questionnaire_target_constraints(mut self, enabled: bool) -> Self {
+        self.questionnaire_targets = enabled;
+        self
     }
 }
