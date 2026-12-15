@@ -15,6 +15,8 @@ const IMPLEMENTS: &str = "http://hl7.org/fhir/StructureDefinition/structuredefin
 #[derive(Default)]
 pub struct StructureInterfaces {
     declarations: HashMap<String, Declaration>,
+    pub(super) bindings: HashMap<String, super::contained_bindings::Bindings>,
+    pub(in crate::validation) extension_contexts: HashMap<String, Vec<String>>,
 }
 
 struct Declaration {
@@ -23,9 +25,44 @@ struct Declaration {
 }
 
 impl StructureInterfaces {
-    /// Record all implemented interfaces, including an explicitly empty set.
+    /// Record interfaces, resource-relative Extension contexts and contained bindings.
     /// Call before converting the resource with [`crate::translate`].
     pub fn register(&mut self, definition: &Value) {
+        if definition["resourceType"] == "StructureDefinition"
+            && definition["derivation"] == "constraint"
+            && let Some(url) = definition["url"].as_str()
+        {
+            self.bindings.remove(url);
+            if let Some(bindings) = super::contained_bindings::Bindings::read(definition) {
+                self.bindings.insert(url.to_owned(), bindings);
+            }
+        }
+        if definition["resourceType"] == "StructureDefinition"
+            && definition["type"] == "Extension"
+            && definition["derivation"] == "constraint"
+            && let Some(url) = definition["url"].as_str()
+        {
+            self.extension_contexts.remove(url);
+            // Contexts are alternatives. An unsupported alternative means we
+            // cannot safely reject an instance based on the remaining ones.
+            if let Some(entries) = definition["context"].as_array()
+                && !entries.is_empty()
+                && let Some(paths) = entries
+                    .iter()
+                    .map(|entry| {
+                        let expression = entry["expression"].as_str()?;
+                        (entry["type"] == "element"
+                            && expression.split('.').all(|part| {
+                                !part.is_empty() && part.bytes().all(|c| c.is_ascii_alphanumeric())
+                            }))
+                        .then(|| expression.to_owned())
+                    })
+                    .collect::<Option<Vec<_>>>()
+            {
+                self.extension_contexts.insert(url.to_owned(), paths);
+            }
+            return;
+        }
         if definition["resourceType"] != "StructureDefinition"
             || definition["kind"] != "resource"
             || definition["derivation"] != "specialization"
@@ -55,8 +92,7 @@ impl StructureInterfaces {
 }
 
 impl FhirValidator {
-    /// Supply resource interface declarations for validating canonical targets
-    /// in StructureDefinitions. Ordinary resource instances need no registry.
+    /// Supply canonical target interfaces and element contexts for extensions.
     pub fn with_structure_interfaces(mut self, interfaces: StructureInterfaces) -> Self {
         self.structure_interfaces = interfaces;
         self

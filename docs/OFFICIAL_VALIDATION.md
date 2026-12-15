@@ -81,23 +81,49 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **822 of 920**
-checks (89.35%). Error counts matched on 718 checks.
+The default run agreed with the pinned HL7 expectations on **826 of 920**
+checks (89.78%). Error counts matched on 722 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | R4 | 608 | 546 | 53 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 269 | 34 | 1 | 32 |
-| Total | 920 | 822 | 88 | 10 | 151 |
+| R5 | 304 | 273 | 30 | 1 | 32 |
+| Total | 920 | 826 | 84 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 768 | 85 | 10 | 113 |
+| Base | 863 | 772 | 81 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## Extension contexts, contained bindings and supplements
+
+Four R5 verdicts gained agreement with the pinned expectations. No previously
+matching verdict changed in this run and there were no new skips.
+
+Register original StructureDefinitions with `StructureInterfaces::register`
+before conversion and pass the registry to `with_structure_interfaces`.
+The runner does this for supporting profiles. The following checks use that
+metadata without a terminology server.
+
+- Resource-relative element contexts such as `Encounter.meta` constrain
+  extension placement. `Resource.meta` permits Patient metadata. Paths reset
+  at embedded resources and ignore array indexes and primitive underscores.
+  A datatype, FHIRPath or unresolved alternative leaves the result undecided.
+- For a compliance claim, required bindings to explicit contained ValueSets
+  are compared in their respective profile scopes. An extra code in the same
+  system and version can disprove the claim. Filters, imports, exclusions,
+  case-only differences and unresolved versions do not establish a conflict.
+
+The supplement check always compares canonical URLs independently of version.
+Both same-URL inputs match the pinned results and the isolated Java outcomes,
+bringing isolated agreement to **588 of 773**. The saved contextual Java run
+accepts `supplement-same-url.json` when the target includes a version. This
+one lost match is intentional. The pinned test explicitly requires a distinct
+canonical even when the supplement and its base have different versions.
 
 ## Inherited extension types and cohort summary reports
 
@@ -494,8 +520,8 @@ so equivalent slices can have different names. Unresolved bases and ambiguous
 discriminators do not establish a conflict.
 
 Agreement on the [26 profile claims](https://github.com/FHIR/fhir-test-cases/tree/7872e11b347d9662703c3c2944ea2d53d9b387e4/validator/compliesWith)
-rose from 13 to 24. Two differences remain. The validator does not compute
-subsets of contained ValueSets. It also permits a closed set of slices to
+rose from 13 to 24 and then to 25 with explicit contained ValueSets.
+One difference remains. The validator permits a closed set of slices to
 omit an optional slice where the recorded Java outcome rejects the claim.
 
 ## Separate offline Java comparison
@@ -516,8 +542,9 @@ and reference answer checks, to 707 after checking extension slicing, to 709
 after checking the JSON source, to 713 after the guide, snapshot and search
 declaration checks, to 715 with active-only bindings, to 718 with the markup
 policies, to 719 with typed embedded resource overlays, to 721 with the
-example URL policy and to **723** after checking cohort summaries.
-No verdict lost agreement. Error counts matched on 644. These results are
+example URL policy, to 723 after checking cohort summaries and to **725**
+after the context, binding and supplement checks. The last change gained
+three matches and lost one. Error counts matched on 646. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

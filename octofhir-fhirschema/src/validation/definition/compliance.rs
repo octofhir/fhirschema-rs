@@ -1,6 +1,6 @@
 //! Check locally resolvable structuredefinition-compliesWithProfile claims.
-//! Missing dependencies do not establish a contradiction. Neither terminology
-//! subset inference nor general FHIRPath implication is attempted here.
+//! Missing dependencies do not establish a contradiction. Only explicitly enumerated
+//! contained ValueSets are compared. No general FHIRPath implication is attempted.
 use super::{Code, FhirValidator, ValidationError, elements};
 use crate::types::{FhirSchemaElement as Element, FhirSchemaSliceMatch, FhirSchemaSlicing};
 use crate::validation::compiler::MAX_EXPANSION_DEPTH;
@@ -61,7 +61,12 @@ impl FhirValidator {
                 continue;
             }
             if let Some(target) = self.compiler.profile_rules(&claimed).await
-                && let Err(reason) = compare(&profile.type_name, &actual, &target)
+                && let Err(reason) = compare(&profile.type_name, &actual, &target).and_then(|()| {
+                    if let Some(bindings) = self.structure_interfaces.bindings.get(url) {
+                        bindings.check(sd, claimed.version.as_deref(), &actual)?;
+                    }
+                    Ok(())
+                })
             {
                 errors.push(self.structural_issue(
                     Code::InvalidValue,

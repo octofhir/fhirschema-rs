@@ -250,3 +250,15 @@ async fn filter_parameters_are_scoped_to_the_value_set_even_inside_a_bundle() {
         ]
     );
 }
+
+#[tokio::test]
+async fn supplement_identity_is_independent_of_base_version() {
+    let v = FhirValidator::from_embedded(FhirVersion::R5, None);
+    let mut cs = json!({"resourceType":"CodeSystem","status":"active","url":"https://test.org/base","version":"2","content":"supplement"});
+    for reference in ["https://test.org/base", "https://test.org/base|1"] {
+        cs["supplements"] = json!(reference);
+        assert_eq!(paths(&v, &cs).await, ["CodeSystem.url"]);
+    }
+    cs["url"] = json!("https://test.org/base-supplement");
+    assert!(paths(&v, &cs).await.is_empty());
+}

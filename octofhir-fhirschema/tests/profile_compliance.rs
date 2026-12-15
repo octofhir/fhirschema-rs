@@ -454,3 +454,32 @@ async fn invariant_focus_uses_the_type_inherited_from_the_embedded_resource() {
         Some("Reference")
     );
 }
+
+#[tokio::test]
+async fn contained_required_bindings_use_their_own_profile_scope() {
+    use octofhir_fhirschema::StructureInterfaces;
+    let rows = json!([{"id":"Patient.gender","path":"Patient.gender","binding":{"strength":"required","valueSet":"#local"}}]);
+    let mut base = profile("Target", rows.clone());
+    base["contained"] = json!([{"resourceType":"ValueSet","id":"local","status":"active",
+        "compose":{"include":[{"system":"http://hl7.org/fhir/administrative-gender",
+            "concept":[{"code":"male"},{"code":"female"}]}]}}]);
+    let mut interfaces = StructureInterfaces::default();
+    interfaces.register(&base);
+    let v = validator(std::slice::from_ref(&base)).with_structure_interfaces(interfaces);
+    let mut sd = candidate(rows);
+    sd["contained"] = base["contained"].clone();
+    check(&v, &sd, None).await;
+    sd["contained"][0]["compose"]["include"][0]["concept"] = json!([{"code":"female"}]);
+    check(&v, &sd, None).await;
+    sd["contained"][0]["compose"]["include"][0]["concept"] =
+        json!([{"code":"female"},{"code":"other"}]);
+    check(&v, &sd, Some("outside the claimed required ValueSet")).await;
+    sd["contained"][0]["compose"]["include"][0]["version"] = json!("2");
+    check(&v, &sd, None).await;
+    sd["contained"][0]["compose"]["include"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("version");
+    sd["contained"][0]["compose"]["exclude"] = json!([{"system":"http://hl7.org/fhir/administrative-gender","concept":[{"code":"other"}]}]);
+    check(&v, &sd, None).await;
+}

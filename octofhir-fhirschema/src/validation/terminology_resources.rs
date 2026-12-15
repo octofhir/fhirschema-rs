@@ -99,6 +99,17 @@ impl FhirValidator {
             return;
         };
         if content == "supplement" {
+            if let (Some(url), Some(target)) =
+                (resource["url"].as_str(), resource["supplements"].as_str())
+                && !url.is_empty()
+                && target.split('|').next() == Some(url)
+            {
+                errors.push(self.structural_issue(
+                    Code::InvalidValue,
+                    &format!("{path}.url"),
+                    "A supplement must use a different canonical URL from its base CodeSystem",
+                ));
+            }
             // Later releases also express this direction as the csd-4
             // invariant. Do not duplicate an existing FHIRPath diagnostic.
             if resource.get("supplements").is_none()

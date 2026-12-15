@@ -14,6 +14,7 @@
 mod attachment;
 mod bounds;
 mod bundle;
+mod extension_context;
 mod guides;
 mod json_input;
 mod measures;
@@ -929,6 +930,9 @@ impl FhirValidator {
             self.validate_nested(
                 resource,
                 Scope::root(&schema),
+                schema
+                    .is_resource
+                    .then_some((schema.type_name.as_str(), root_path.len())),
                 &mut errors,
                 &mut root_path,
                 &mut base_extension,
@@ -3017,6 +3021,7 @@ impl FhirValidator {
         &self,
         value: &JsonValue,
         scope: Scope<'_>,
+        owner: Option<(&str, usize)>,
         errors: &mut Vec<ValidationError>,
         path: &mut String,
         base_extension: &mut Option<Option<SharedCompiledSchema>>,
@@ -3029,11 +3034,28 @@ impl FhirValidator {
                 } else {
                     None
                 };
+                let owner = if matches!(scope, Scope::Resource { .. }) {
+                    embedded
+                        .as_deref()
+                        .map(|schema| (schema.type_name.as_str(), parent_len))
+                } else {
+                    owner
+                };
                 let scope = embedded.as_deref().map_or(scope, Scope::root);
                 for field in ["extension", "modifierExtension"] {
                     if let Some(JsonValue::Array(exts)) = obj.get(field) {
                         for (i, ext) in exts.iter().enumerate() {
                             write!(path, ".{field}[{i}]").unwrap();
+                            if !self.structure_interfaces.extension_contexts.is_empty() {
+                                self.check_extension_context(
+                                    ext,
+                                    owner,
+                                    &path[..parent_len],
+                                    errors,
+                                    path,
+                                )
+                                .await;
+                            }
                             self.validate_one_extension(ext, errors, path, base_extension)
                                 .await;
                             path.truncate(parent_len);
@@ -3051,6 +3073,7 @@ impl FhirValidator {
                     Box::pin(self.validate_nested(
                         child,
                         scope.child(key),
+                        owner,
                         errors,
                         path,
                         base_extension,
@@ -3068,7 +3091,15 @@ impl FhirValidator {
                         continue;
                     }
                     write!(path, "[{i}]").unwrap();
-                    Box::pin(self.validate_nested(item, scope, errors, path, base_extension)).await;
+                    Box::pin(self.validate_nested(
+                        item,
+                        scope,
+                        owner,
+                        errors,
+                        path,
+                        base_extension,
+                    ))
+                    .await;
                     path.truncate(parent_len);
                 }
             }

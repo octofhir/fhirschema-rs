@@ -5,6 +5,7 @@ use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
 mod compliance;
+mod contained_bindings;
 mod inheritance;
 pub(super) mod interfaces;
 
