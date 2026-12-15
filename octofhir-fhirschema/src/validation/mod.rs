@@ -431,6 +431,7 @@ pub struct FhirValidator {
     questionnaire_terminology: Option<Arc<dyn TerminologyService>>,
     global_profiles: HashMap<String, Vec<String>>,
     measures: measures::Measures,
+    check_hl7_guide_metadata: bool,
     allow_example_urls: bool,
     reject_string_tags: bool,
     #[cfg(feature = "markdown")]
@@ -468,6 +469,7 @@ impl FhirValidator {
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
             measures: measures::Measures::default(),
+            check_hl7_guide_metadata: false,
             allow_example_urls: true,
             reject_string_tags: false,
             #[cfg(feature = "markdown")]
@@ -496,6 +498,7 @@ impl FhirValidator {
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
             measures: measures::Measures::default(),
+            check_hl7_guide_metadata: false,
             allow_example_urls: true,
             reject_string_tags: false,
             #[cfg(feature = "markdown")]

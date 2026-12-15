@@ -234,6 +234,7 @@ fn validator(
     tx: Option<&Arc<TerminologyProviderAdapter>>,
 ) -> FhirValidator {
     let mut validator = FhirValidator::from_arc_schemas(schemas, Some(engine.clone()))
+        .with_hl7_guide_metadata_checks(true)
         .with_questionnaire_provider(Arc::new(forms))
         .with_questionnaire_strictness(QrStrictness::java_like());
     if let Some(adapter) = tx {

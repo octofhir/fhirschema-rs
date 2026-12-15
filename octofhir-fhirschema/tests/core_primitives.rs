@@ -195,3 +195,50 @@ async fn a_guide_dependency_cannot_end_in_an_empty_version_separator() {
         }
     }
 }
+
+#[tokio::test]
+async fn hl7_guide_metadata_is_opt_in_and_scoped_to_the_canonical_namespace() {
+    let mut guide = json!({
+        "resourceType":"ImplementationGuide","name":"Example","packageId":"example.fhir",
+        "url":"http://hl7.org/fhir/test/ImplementationGuide/sample","status":"draft",
+        "fhirVersion":["4.0.1"]
+    });
+    let v = validator(FhirVersion::R4);
+    let default = v.validate(&guide, vec!["ImplementationGuide".into()]).await;
+    assert!(default.valid, "{default:?}");
+    let v = v.with_hl7_guide_metadata_checks(true);
+    let missing = v.validate(&guide, vec!["ImplementationGuide".into()]).await;
+    assert_eq!(missing.errors.len(), 2, "{missing:?}");
+    for issue in missing.errors {
+        assert_eq!(
+            issue.path,
+            vec![json!("ImplementationGuide"), json!("extension")]
+        );
+    }
+    guide["extension"] = json!([{
+        "url":"http://hl7.org/fhir/StructureDefinition/structuredefinition-wg","valueCode":"fhir"
+    }]);
+    let partial = v.validate(&guide, vec!["ImplementationGuide".into()]).await;
+    assert_eq!(partial.errors.len(), 1, "{partial:?}");
+    assert!(
+        partial.errors[0]
+            .message
+            .as_ref()
+            .unwrap()
+            .contains("standards-status")
+    );
+    guide["extension"].as_array_mut().unwrap().push(json!({
+        "url":"http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status","valueCode":"draft"
+    }));
+    let complete = v.validate(&guide, vec!["ImplementationGuide".into()]).await;
+    assert!(complete.valid, "{complete:?}");
+    guide.as_object_mut().unwrap().remove("extension");
+    for url in [
+        "https://hl7.org/fhir-other/ImplementationGuide/sample",
+        "http://hl7.org.example/fhir/ImplementationGuide/sample",
+    ] {
+        guide["url"] = json!(url);
+        let other = v.validate(&guide, vec!["ImplementationGuide".into()]).await;
+        assert!(other.valid, "{other:?}");
+    }
+}

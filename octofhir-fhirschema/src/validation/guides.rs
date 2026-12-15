@@ -1,8 +1,51 @@
-//! Structural rules from explicitly supplied ImplementationGuide.global entries.
+//! Optional HL7 guide metadata checks and explicitly supplied global profiles.
 use super::{FhirSchemaErrorCode as Code, FhirValidator, ValidationError};
 use serde_json::Value;
 
 impl FhirValidator {
+    /// Require explicit standards status and owning workgroup extensions on
+    /// ImplementationGuides under the HL7 FHIR canonical namespace. Disabled
+    /// by default. This checks presence, not terminology or publication readiness.
+    pub fn with_hl7_guide_metadata_checks(mut self, enabled: bool) -> Self {
+        self.check_hl7_guide_metadata = enabled;
+        self
+    }
+
+    pub(super) fn check_guide_metadata(
+        &self,
+        guide: &Value,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        if !guide["url"].as_str().is_some_and(|url| {
+            url.starts_with("http://hl7.org/fhir/") || url.starts_with("https://hl7.org/fhir/")
+        }) {
+            return;
+        }
+        let extensions = guide["extension"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        for (url, label) in [
+            (
+                "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
+                "standards status",
+            ),
+            (
+                "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
+                "owning workgroup",
+            ),
+        ] {
+            if !extensions.iter().any(|ext| ext["url"] == url) {
+                errors.push(self.structural_issue(
+                    Code::CardinalityViolation,
+                    &format!("{path}.extension"),
+                    format!("HL7 ImplementationGuide must declare its {label} using {url}"),
+                ));
+            }
+        }
+    }
+
     /// Apply global structural profiles to matching root and embedded resources.
     /// Supply trusted guides explicitly. Profiles must be available through the
     /// schema provider. This does not load packages or interpret conformsTo().

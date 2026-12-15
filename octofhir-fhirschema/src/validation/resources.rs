@@ -87,6 +87,9 @@ impl FhirValidator {
                     .await;
             }
             "ImplementationGuide" => {
+                if self.check_hl7_guide_metadata {
+                    self.check_guide_metadata(resource, errors, path);
+                }
                 // The guide dependency rule does not apply to arbitrary URI values.
                 if let Some(dependencies) = resource["dependsOn"].as_array() {
                     for (i, dependency) in dependencies.iter().enumerate() {

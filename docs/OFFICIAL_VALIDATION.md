@@ -81,23 +81,36 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **830 of 920**
-checks (90.22%). Error counts matched on 726 checks.
+The default run agreed with the pinned HL7 expectations on **831 of 920**
+checks (90.33%). Error counts matched on 728 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 550 | 49 | 9 | 118 |
+| R4 | 608 | 551 | 48 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 273 | 30 | 1 | 32 |
-| Total | 920 | 830 | 80 | 10 | 151 |
+| Total | 920 | 831 | 79 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 776 | 77 | 10 | 113 |
+| Base | 863 | 777 | 76 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## HL7 guide metadata
+
+The runner enables `validator.with_hl7_guide_metadata_checks(true)`. The library
+leaves this publication policy off by default. For ImplementationGuide URLs
+under `http://hl7.org/fhir/` or `https://hl7.org/fhir/`, it checks for the
+standards status and owning workgroup extensions at the resource root.
+The policy checks presence only. It does not validate the codes.
+
+The R4 guide in `ig-spdx.json` now agrees on rejection in all three comparisons.
+Both R4 and R5 match the pinned error counts. The saved R4 Java result reports
+an additional unresolved URL. Contextual agreement reached **726 of 794** and
+isolated agreement **589 of 773**, with no regressions or new skips.
 
 ## SDC launch context
 
@@ -108,8 +121,8 @@ produce a context issue. All seven launch scenarios now match the pinned
 verdicts and error counts. No check lost agreement or coverage.
 
 The separate contextual Java run excludes these cases because of unsupported
-package and launch settings. It remains at 725 of 794. The isolated run
-without launch resources remains at 588 of 773. Neither comparison starts
+package and launch settings. At that step agreement stayed at 725 of 794. The isolated run
+without launch resources stayed at 588 of 773. Neither comparison starts
 a new JVM.
 
 ## Extension contexts, contained bindings and supplements
@@ -555,9 +568,9 @@ and reference answer checks, to 707 after checking extension slicing, to 709
 after checking the JSON source, to 713 after the guide, snapshot and search
 declaration checks, to 715 with active-only bindings, to 718 with the markup
 policies, to 719 with typed embedded resource overlays, to 721 with the
-example URL policy, to 723 after checking cohort summaries and to **725**
-after the context, binding and supplement checks. The last change gained
-three matches and lost one. Error counts matched on 646. These results are
+example URL policy, to 723 after checking cohort summaries and to 725
+after the context, binding and supplement checks and to **726** after the
+HL7 guide metadata checks. Error counts matched on 646. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus
