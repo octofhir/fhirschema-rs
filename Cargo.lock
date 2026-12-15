@@ -1840,8 +1840,9 @@ dependencies = [
 
 [[package]]
 name = "octofhir-fhirpath"
-version = "0.5.12"
-source = "git+https://github.com/octofhir/fhirpath-rs?rev=a932e2544dc24546898f89a3836355f0bc67d706#a932e2544dc24546898f89a3836355f0bc67d706"
+version = "0.5.13"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "caa4d2bd2ae57de0ebdba3a9213a8b92da4f82b25f3fea17fb9cfd08d424bbcd"
 dependencies = [
  "anyhow",
  "ariadne",

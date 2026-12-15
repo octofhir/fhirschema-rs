@@ -185,7 +185,7 @@ resolvable target profiles. Unknown targets and references without an
 identifiable type remain inconclusive. This check alone cannot establish
 conformance to the target profile's contents.
 
-Development tools pin [FHIRPath a932e25](https://github.com/octofhir/fhirpath-rs/commit/a932e2544dc24546898f89a3836355f0bc67d706)
+Development tools use [FHIRPath 0.5.13](https://crates.io/crates/octofhir-fhirpath/0.5.13)
 for Bundle history and relative references scoped to the source REST base.
 
 ## Inherited constraints and slice identity

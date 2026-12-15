@@ -34,12 +34,16 @@ validator checks nested answers, options, cardinality and value limits locally.
 Enable the optional `ucum` feature to compare different UCUM codes in SDC
 quantity bounds, such as a minimum of 0.5 g and an answer of 500 mg.
 
-```toml
-octofhir-fhirschema = { git = "https://github.com/octofhir/fhirschema-rs", rev = "7d438aa628d863392c7b4db43aec0fe7d0dbf8a9", default-features = false, features = ["ucum"] }
+The `ucum` feature is available in this checkout and is pending release.
+Exercise it from the workspace root with the boundary tests.
+
+```sh
+cargo test -p octofhir-fhirschema --features ucum --test questionnaire_answers
 ```
 
-The feature is available on `main` and requires a version containing these
-changes. See [the offline validation rules](docs/OFFICIAL_VALIDATION.md#questionnaire-answers)
+For external coded answers, configure `with_questionnaire_terminology` with
+a trusted service. The [network smoke test](docs/OFFICIAL_VALIDATION.md#extension-slicing-and-optional-terminology)
+uses synthetic inputs. See [the offline validation rules](docs/OFFICIAL_VALIDATION.md#questionnaire-answers)
 for precision, scope and terminology limits.
 
 ## Project Structure
