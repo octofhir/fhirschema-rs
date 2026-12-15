@@ -82,7 +82,7 @@ a profile, but this experiment does not install US Core or test IG conformance.
 
 Run at the workspace root with Python 3.11+, a Rust toolchain with the
 locked dependencies cached, a JDK (tested on 22.0.1), and the HL7 validator
-7.0.4 CLI JAR. The runner checks its SHA-256. Use an offline validator home
+7.0.10 CLI JAR. The runner checks its SHA-256. Use an offline validator home
 that has the packages shown in `full.java_packages` in `results.json` under
 `.fhir/packages`. Use a dedicated cache with the same versions. The CLI
 may log blocked registry checks before falling back to the local packages.
@@ -99,3 +99,16 @@ python3 benches/warm-validation/run.py
 Results and preflight logs are written to `target/warm-validation`. Rebuild
 after changing Rust sources. The recorded Rust revision defaults to HEAD.
 If reusing a previously built binary, set `RUST_SOURCE_REV` to its build commit.
+
+The current runner pins 7.0.10. The historical results above used 7.0.4.
+For that exact runner, use the source at commit 4f41a9d. The current runner
+starts each process separately and records time from spawn through the first
+untimed validation of all selected files. This includes startup, package
+loading and preflight with the local filesystem cache in its current state.
+On Linux and macOS it samples RSS in KiB after timing while both workers
+are idle. This is a snapshot and can miss peak memory.
+
+The additional single_patient run warms each fresh worker with 10 batches
+of 100 validations of patient_simple.json. Each of the next 100 samples
+times one parse and validation inside the worker. Report the median of those
+samples separately from the multi-file throughput measurements.

@@ -5,15 +5,16 @@ import os
 import platform
 import subprocess as sp
 import sys
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import date
 from pathlib import Path
 from statistics import median
+from time import perf_counter_ns
 
 FIXTURES = Path("octofhir-fhirschema/tests/fixtures/r4")
 OUTPUT = Path("target/warm-validation")
-VERSION = "7.0.4"
-JAR_SHA = "43e29fa8822d670740a909c395ca5b70a3d07fbaa8936f8dedc6a98b007f555b"
+VERSION = "7.0.10"
+JAR_SHA = "ffbde7e60e6a949a0bc6f73461732f06f47fad96e2df13bd95094c83e5143e37"
 JVM = ["-Xmx1400m", "-XX:ActiveProcessorCount=2"]
 CLI = ["-version", "4.0.1", "-no-http-access", "-tx", "n/a", "-allow-example-urls=true"]
 WARMUP, ROUNDS, PASSES = 10, 12, 100
@@ -54,7 +55,7 @@ def read_batch(process, log):
     raise RuntimeError(f"Worker exited early. Inspect {log.name}")
 
 
-def measure(label, files, jar, home):
+def measure(label, files, jar, home, passes=PASSES):
     manifest = OUTPUT / f"{label}.txt"
     manifest.write_text("".join(f"{path}\n" for path in files))
     java = [
@@ -65,19 +66,22 @@ def measure(label, files, jar, home):
     rust = ["target/release/warm-validation", manifest]
     log_path = OUTPUT / f"{label}.log"
     counts, batches = {}, []
-    with log_path.open("w") as log, worker(java) as jvm, worker(rust) as native:
-        processes = {"java": jvm, "rust": native}
-        for name, proc in processes.items():
+    processes, startup, rss = {}, {}, {}
+    with log_path.open("w") as log, ExitStack() as stack:
+        for name, args in (("java", java), ("rust", rust)):
+            start = perf_counter_ns()
+            proc = processes[name] = stack.enter_context(worker(args))
             elapsed, errors = read_batch(proc, log)
+            startup[name] = perf_counter_ns() - start
             if elapsed != 0 or len(errors) != len(files):
                 raise RuntimeError(f"{name} failed preflight")
             counts[name] = errors
         print(label, counts, flush=True)
-        for i in range(WARMUP + ROUNDS):
+        for i in range(WARMUP + (100 if passes == 1 else ROUNDS)):
             sample = {}
             for name in (["java", "rust"] if i % 2 == 0 else ["rust", "java"]):
                 proc = processes[name]
-                proc.stdin.write(f"{PASSES}\n")
+                proc.stdin.write(f"{PASSES if i < WARMUP else passes}\n")
                 proc.stdin.flush()
                 elapsed, errors = read_batch(proc, log)
                 if elapsed <= 0 or errors != counts[name]:
@@ -85,6 +89,10 @@ def measure(label, files, jar, home):
                 sample[name] = elapsed
             batches.append(sample)
             print(label, i + 1, sample, flush=True)
+
+        if sys.platform in ("darwin", "linux"):
+            for name, proc in processes.items():
+                rss[name] = int(command("ps", "-o", "rss=", "-p", str(proc.pid)))
 
     lines = log_path.read_text().splitlines()
     packages = next(line.split("Package Summary: [")[1].split("]")[0].split(", ")
@@ -97,14 +105,18 @@ def measure(label, files, jar, home):
         durations = [sample[name] for sample in timed]
         ns = median(durations)
         summary[name] = {
-            "median_ms_per_sweep": round(ns / PASSES / 1e6, 4),
-            "median_us_per_resource": round(ns / PASSES / len(files) / 1e3, 3),
-            "resources_per_second": round(PASSES * len(files) * 1e9 / ns, 1),
+            "median_ms_per_sweep": round(ns / passes / 1e6, 4),
+            "median_us_per_resource": round(ns / passes / len(files) / 1e3, 3),
+            "resources_per_second": round(passes * len(files) * 1e9 / ns, 1),
         }
     return {
+        "passes_per_batch": passes,
         "paths": [str(f.relative_to(FIXTURES)) for f in files],
         "java_packages": packages,
+        "spawn_to_preflight_ns": startup,
+        "post_batch_rss_kib": rss,
         "error_counts": counts,
+        "warmup_passes_per_batch": PASSES,
         "warmup_ns": batches[:WARMUP],
         "timed_ns": timed,
         "summary": summary,
@@ -156,6 +168,9 @@ def main():
             if [errors[i] for i in matched] != subset["error_counts"][name]:
                 raise RuntimeError("Verdicts changed between runs")
         report["matched"] = subset
+    # One request per batch isolates service time from the multi-file sweeps.
+    patient = next(f for f in files if f.name == "patient_simple.json")
+    report["single_patient"] = measure("single_patient", [patient], jar, home, passes=1)
     for path in files:
         if digest(path) != report["sha256"][str(path.relative_to(FIXTURES))]:
             raise RuntimeError(f"Input changed during benchmark: {path}")
