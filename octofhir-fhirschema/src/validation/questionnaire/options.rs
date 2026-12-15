@@ -174,3 +174,29 @@ pub(super) fn validate(
     }
     true
 }
+
+pub(super) fn external_check(
+    item: &QItem<'_>,
+    coding: &JsonValue,
+    path: &str,
+) -> Option<super::AnswerCheck> {
+    if constraint(item) == Constraint::OrType
+        || item.obj.contains_key("answerOption")
+        || coding.get("version").is_some()
+    {
+        return None;
+    }
+    let url = item.obj.get("answerValueSet")?.as_str()?;
+    let code = coding["code"].as_str()?;
+    if code.is_empty() || url.starts_with('#') || url.is_empty() {
+        return None;
+    }
+    Some(super::AnswerCheck {
+        key: (
+            url.to_owned(),
+            code.to_owned(),
+            coding["system"].as_str().map(str::to_owned),
+        ),
+        path: format!("{path}.valueCoding.code"),
+    })
+}

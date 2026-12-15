@@ -33,7 +33,7 @@ futures-util = { version = "0.3", default-features = false, features = ["alloc"]
 
 # FHIR dependencies
 octofhir-ucum = { version = "0.9.3", optional = true, default-features = false, features = ["platform-math"] }
-octofhir-fhir-model = { version = "0.1.19", features = ["caching"] }
+octofhir-fhir-model = { version = "0.1.20", features = ["caching"] }
 
 [dev-dependencies]
 serde_json = { workspace = true }

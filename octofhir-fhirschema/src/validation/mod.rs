@@ -423,6 +423,7 @@ pub struct FhirValidator {
     questionnaire_provider: Option<Arc<dyn questionnaire::QuestionnaireProvider>>,
     /// Which QuestionnaireResponse convention checks to enforce.
     questionnaire_strictness: questionnaire::QrStrictness,
+    questionnaire_terminology: Option<Arc<dyn TerminologyService>>,
     core_release: Option<crate::FhirVersion>,
     /// When true, references carrying a `targetProfile` are dereferenced (via
     /// the reference resolver) and the referenced resource is validated for
@@ -453,6 +454,7 @@ impl FhirValidator {
             reference_resolver: None,
             questionnaire_provider: None,
             questionnaire_strictness: questionnaire::QrStrictness::default(),
+            questionnaire_terminology: None,
             core_release: None,
             check_target_profile: false,
             max_reference_depth: DEFAULT_MAX_REFERENCE_DEPTH,
@@ -474,6 +476,7 @@ impl FhirValidator {
             reference_resolver: None,
             questionnaire_provider: None,
             questionnaire_strictness: questionnaire::QrStrictness::default(),
+            questionnaire_terminology: None,
             core_release: None,
             check_target_profile: false,
             max_reference_depth: DEFAULT_MAX_REFERENCE_DEPTH,
@@ -555,6 +558,14 @@ impl FhirValidator {
             Some(evaluator) => Self::new_with_fhirpath(provider_arc, evaluator),
             None => Self::new(provider_arc),
         }
+    }
+
+    /// Opt in to external answerValueSet membership checks for coded answers.
+    /// The service receives the ValueSet canonical, system and code. Use a
+    /// trusted endpoint suitable for the sensitivity of those identifiers.
+    pub fn with_questionnaire_terminology(mut self, service: Arc<dyn TerminologyService>) -> Self {
+        self.questionnaire_terminology = Some(service);
+        self
     }
 
     /// Add terminology service for binding validation
@@ -852,13 +863,17 @@ impl FhirValidator {
             && let Some(canonical) = resource["questionnaire"].as_str()
             && let Some(questionnaire) = self.resolve_questionnaire(resource, canonical).await
         {
-            questionnaire::validate_with_model(
+            let checks = questionnaire::validate_with_model(
                 resource,
                 &questionnaire,
                 self.questionnaire_strictness,
                 self.core_release,
+                self.questionnaire_terminology.is_some(),
                 &mut errors,
             );
+            if let Some(service) = self.questionnaire_terminology.as_deref() {
+                questionnaire::check_codes(service, checks, &mut errors, &mut warnings).await;
+            }
         }
 
         // Phase 4: Reference existence validation (async, optional).

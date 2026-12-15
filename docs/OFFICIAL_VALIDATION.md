@@ -80,23 +80,52 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **800 of 920**
-checks (86.96%). Error counts matched on 702 checks.
+The default run agreed with the pinned HL7 expectations on **801 of 920**
+checks (87.07%). Error counts matched on 702 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 530 | 63 | 15 | 118 |
+| R4 | 608 | 531 | 62 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 263 | 39 | 2 | 32 |
-| Total | 920 | 800 | 103 | 17 | 151 |
+| Total | 920 | 801 | 102 | 17 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 749 | 97 | 17 | 113 |
+| Base | 863 | 750 | 96 | 17 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Extension slicing and optional terminology
+
+Compared with [f59a88f](https://github.com/octofhir/fhirschema-rs/commit/f59a88f13578b8c236365433aa497bedb15ad9a7),
+the original Slice23 profile now fails on unknown direct fields in Extension
+discriminators. Java also reports a slicing redefinition. Agreement improved
+by one verdict on all three offline comparisons, reaching 588 of 773 on the
+isolated set. No matching verdict regressed and no skip changed.
+
+The offline reports above exclude external calls. To exercise the R4 adapter
+separately, run the following test with fixed synthetic codes. Set `FHIR_TX_R4`
+to override the default `https://tx.fhir.org/r4` endpoint.
+
+```sh
+cargo test -p octofhir-fhirschema --test questionnaire_terminology public_r4_answer_membership -- --ignored
+```
+
+In the library, enable coded answer checks with
+`validator.with_questionnaire_terminology(service)`. The official runner's
+`--terminology` flag enables both required bindings and answer checks.
+Choose an appropriate endpoint with `--terminology-server`. The service sees
+the ValueSet canonical, code and optional system. These can themselves be
+sensitive. Use public servers only for data suitable for public disclosure.
+
+The validator shares duplicate lookups within one response and preserves
+each answer's location. Service failures produce warnings. Local fragments,
+free text, unrestricted answers and codings with a system version stay local.
+The current service interface cannot convey a separate code system version.
+Membership does not verify the display label.
 
 ## Search parameters and reference answers
 
@@ -370,8 +399,8 @@ Questionnaire and Timing changes, to 684 after checking canonical targets,
 to 690 after resolving local codes and scopes, to 692 with the updated
 FHIRPath engine, to 695 with local filters and required bindings, to
 699 after checking inherited constraints and choice paths, to 701 after
-checking version-specific targets and to **706** with search parameter
-and reference answer checks.
+checking version-specific targets and to 706 with search parameter
+and reference answer checks, and to **707** after checking extension slicing.
 No verdict lost agreement. Error counts matched on 635. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 

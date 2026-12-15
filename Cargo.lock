@@ -1771,8 +1771,9 @@ dependencies = [
 
 [[package]]
 name = "octofhir-canonical-core"
-version = "0.2.15"
-source = "git+https://github.com/octofhir/canonical-manager-rs?rev=ecc3d51b091931ecbb1e7c9591f9bd5a2f47c0b2#ecc3d51b091931ecbb1e7c9591f9bd5a2f47c0b2"
+version = "0.2.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b62ad2d39c4eccb55d0cb9bff681b2380500783625782c78d3fad325877c9733"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -1795,6 +1796,7 @@ dependencies = [
  "regex",
  "reqwest 0.12.28",
  "rusqlite",
+ "rustix",
  "semver",
  "serde",
  "serde_json",
@@ -1813,19 +1815,21 @@ dependencies = [
 
 [[package]]
 name = "octofhir-canonical-manager"
-version = "0.2.15"
-source = "git+https://github.com/octofhir/canonical-manager-rs?rev=ecc3d51b091931ecbb1e7c9591f9bd5a2f47c0b2#ecc3d51b091931ecbb1e7c9591f9bd5a2f47c0b2"
+version = "0.2.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2e202f7d957a6991c896e30bad068b32a1f8a721d2856d56204bf9fbdcfd57f3"
 dependencies = [
  "octofhir-canonical-core",
 ]
 
 [[package]]
 name = "octofhir-fhir-model"
-version = "0.1.19"
+version = "0.1.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d8ec3b5d02b6bf9127b00c70b38a96a5943c40c218d7e048beca143e1d47ce4b"
+checksum = "14af2dc9390cf6c4f6b3519bce4c972c9a0c8f68d0bc41ca34af49694d3c1055"
 dependencies = [
  "async-trait",
+ "form_urlencoded",
  "moka",
  "reqwest 0.13.5",
  "rust_decimal",
@@ -3094,7 +3098,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",

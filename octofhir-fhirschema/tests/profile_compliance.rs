@@ -316,3 +316,31 @@ async fn inherited_patterns_allow_extra_fields_but_fixed_objects_are_exact() {
         }
     }
 }
+
+#[tokio::test]
+async fn extension_discriminators_check_simple_fields_once_across_views() {
+    let v = FhirValidator::from_embedded(FhirVersion::R5, None);
+    for (field, valid) in [
+        ("url", true),
+        ("extension", true),
+        ("id", true),
+        ("$this", true),
+        ("value.ofType(Coding)", true),
+        ("type", false),
+    ] {
+        let mut sd = profile(
+            "Split",
+            json!([{"id":"Patient.extension","path":"Patient.extension","slicing":{"rules":"open","discriminator":[{"type":"value","path":field}]}}]),
+        );
+        sd["snapshot"] = sd["differential"].clone();
+        let issues = rule_paths(&v, &sd).await;
+        if valid {
+            assert!(issues.is_empty(), "{field} {issues:?}");
+        } else {
+            assert_eq!(
+                issues,
+                ["StructureDefinition.differential.element[0].slicing.discriminator[0].path"]
+            );
+        }
+    }
+}

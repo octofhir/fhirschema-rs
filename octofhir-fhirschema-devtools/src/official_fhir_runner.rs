@@ -87,7 +87,7 @@ struct Args {
 
     #[arg(
         long,
-        help = "Enable required-binding validation via a terminology server (default tx.fhir.org/r4). Off by default (offline)."
+        help = "Send codes, systems and ValueSet identifiers for required bindings and coded Questionnaire answers to the selected terminology server. Off by default."
     )]
     terminology: bool,
 

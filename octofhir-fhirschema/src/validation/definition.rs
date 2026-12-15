@@ -63,6 +63,7 @@ impl FhirValidator {
         self.check_inherited_rules(sd, errors).await;
         self.check_canonical_targets(sd, errors).await;
         let mut checked = HashSet::new();
+        let mut checked_paths = HashSet::new();
         let ids: HashSet<_> = ["snapshot", "differential"]
             .into_iter()
             .flat_map(|part| elements(sd, part))
@@ -80,6 +81,37 @@ impl FhirValidator {
                     continue;
                 };
                 let path = || format!("StructureDefinition.{part}.element[{i}]");
+                // Both extension and modifierExtension slice Extension.
+                // Check plain field discriminators only. Functions and deeper
+                // paths need the full discriminator evaluation context.
+                if let Some(release) = self.core_release
+                    && matches!(
+                        e["path"].as_str().and_then(|p| p.rsplit('.').next()),
+                        Some("extension" | "modifierExtension")
+                    )
+                    && let Some(discs) = e["slicing"]["discriminator"].as_array()
+                    && let Some(fields) =
+                        crate::get_schema(release, "Extension").and_then(|s| s.elements.as_ref())
+                {
+                    for (j, disc) in discs.iter().enumerate() {
+                        let Some(field) = disc["path"].as_str() else {
+                            continue;
+                        };
+                        let field = field.strip_prefix("$this.").unwrap_or(field);
+                        if !field.is_empty()
+                            && field.bytes().all(|b| b.is_ascii_alphanumeric())
+                            && !matches!(field, "extension" | "id")
+                            && !fields.contains_key(field)
+                            && checked_paths.insert((id, field))
+                        {
+                            errors.push(self.structural_issue(
+                                Code::InvalidValue,
+                                &format!("{}.slicing.discriminator[{j}].path", path()),
+                                format!("Unknown Extension discriminator field '{field}'"),
+                            ));
+                        }
+                    }
+                }
                 let min = e["min"].as_u64().unwrap_or(0);
                 let parent = id.rsplit_once('.').map_or(id, |(_, tail)| tail);
                 let slice = parent.contains(':');

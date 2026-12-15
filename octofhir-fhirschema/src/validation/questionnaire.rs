@@ -9,6 +9,8 @@
 mod derivation;
 mod limits;
 mod options;
+mod terminology;
+pub(super) use terminology::{AnswerCheck, check_codes};
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -112,7 +114,7 @@ pub fn validate_questionnaire_response(
     strictness: QrStrictness,
     errors: &mut Vec<ValidationError>,
 ) {
-    validate_with_model(qr, questionnaire, strictness, None, errors);
+    validate_with_model(qr, questionnaire, strictness, None, false, errors);
 }
 
 pub(super) fn validate_with_model(
@@ -120,13 +122,16 @@ pub(super) fn validate_with_model(
     questionnaire: &JsonValue,
     strictness: QrStrictness,
     release: Option<crate::FhirVersion>,
+    remote: bool,
     errors: &mut Vec<ValidationError>,
-) {
+) -> Vec<AnswerCheck> {
+    let mut checks = Vec::new();
     let mut answers = HashMap::new();
     if let Some(qr_items) = qr.get("item") {
         collect_qr_answers(qr_items, &mut answers);
     }
     Response {
+        checks: remote.then_some(&mut checks),
         release,
         form: questionnaire,
         scopes: vec![answers],
@@ -139,11 +144,13 @@ pub(super) fn validate_with_model(
         items(qr),
         "QuestionnaireResponse.item",
     );
+    checks
 }
 
 type AnswerIndex<'a> = HashMap<&'a str, Vec<&'a serde_json::Map<String, JsonValue>>>;
 
 struct Response<'a, 'e> {
+    checks: Option<&'e mut Vec<AnswerCheck>>,
     release: Option<crate::FhirVersion>,
     form: &'a JsonValue,
     scopes: Vec<AnswerIndex<'a>>,
@@ -328,6 +335,14 @@ impl<'a> Response<'a, '_> {
                                     &format!("{answer_path}.valueReference.reference"),
                                     format!("Unknown resource type '{ty}' in reference answer"),
                                 ));
+                            }
+                            if enabled
+                                && key == "valueCoding"
+                                && let Some(checks) = self.checks.as_mut()
+                                && let Some(check) =
+                                    options::external_check(&q, &answer[key], &answer_path)
+                            {
+                                checks.push(check);
                             }
                             limits.check(&q, key, &answer[key], &answer_path, self.errors);
                         }

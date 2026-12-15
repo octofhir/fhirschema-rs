@@ -197,7 +197,10 @@ fn validator(
             &args.terminology_server,
         )?;
         let adapter = octofhir_fhirschema::TerminologyProviderAdapter::new(Arc::new(provider));
-        validator = validator.with_terminology_service(Arc::new(adapter));
+        let adapter = Arc::new(adapter);
+        validator = validator
+            .with_terminology_service(adapter.clone())
+            .with_questionnaire_terminology(adapter);
     }
     Ok(validator)
 }
