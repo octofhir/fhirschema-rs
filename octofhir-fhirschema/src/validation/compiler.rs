@@ -268,6 +268,25 @@ impl SchemaCompiler {
 
         // Reverse so base comes first
         chain.reverse();
+
+        // The R5 Base snapshot lists ele-1 with source=Element. Element and
+        // Resource are siblings under Base, so this rule cannot originate on
+        // Base. Correct the declaring schema before both profile merging and
+        // invariant collection, including for previously persisted schemas.
+        // https://hl7.org/fhir/R5/base.profile.json
+        if let Some(root) = chain.first_mut()
+            && root.url == "http://hl7.org/fhir/StructureDefinition/Base"
+            && let Some(rule) = root.constraint.as_ref().and_then(|c| c.get("ele-1"))
+            && rule.expression == "hasValue() or (children().count() > id.count())"
+        {
+            let base = Arc::make_mut(root);
+            if let Some(rules) = &mut base.constraint {
+                rules.remove("ele-1");
+                if rules.is_empty() {
+                    base.constraint = None;
+                }
+            }
+        }
         Ok(chain)
     }
 

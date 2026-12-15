@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-12-15
+
+- R5 resources such as a Patient with only a valid `id` no longer receive an erroneous `ele-1` violation. The compiler now corrects the misplaced Element constraint on the core Base snapshot, including when loading previously stored schemas.
+- Content checks still apply to complex elements such as `Patient.name`. Independent profile rules and identifier format checks remain in effect.
+
+No Rust API or feature changes from 0.4.0.
+
 ## 0.4.0
 
 Read the [migration guide](docs/MIGRATION_0_4.md) before upgrading. This release changes public Rust structures and exhaustive enum matches.

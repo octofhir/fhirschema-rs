@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-12-15
+
+- R5 resources such as a Patient with only a valid `id` no longer receive an erroneous `ele-1` violation. The compiler now corrects the misplaced Element constraint on the core Base snapshot, including when loading previously stored schemas.
+- Content checks still apply to complex elements such as `Patient.name`. Independent profile rules and identifier format checks remain in effect.
+
+No Rust API or feature changes from 0.4.0.
+
 ## 0.3.42 — 2026-11-07
 
 - `OCTOFHIR_FHIR_VERSIONS` at build time (`R4`, or `R4,R5`) embeds only those versions, for
