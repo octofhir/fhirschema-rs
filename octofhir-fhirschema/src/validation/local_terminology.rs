@@ -1,4 +1,4 @@
-//! Optional, offline checks against explicit definitions supplied by the caller.
+//! Offline Coding, literal filter and explicit ValueSet checks against caller-supplied definitions.
 //! This index does not implement terminology expansion or change binding policy.
 use super::{FhirSchemaErrorCode as Code, FhirValidator, ValidationError};
 use serde_json::Value;
@@ -7,11 +7,12 @@ use std::{
     sync::Arc,
 };
 
-/// A release-local index of CodeSystems and simple ConceptMap scopes.
+/// A release-local index of CodeSystems and explicitly enumerated ValueSets.
 /// Register trusted definitions before sharing the index across validators.
 #[derive(Default)]
 pub struct LocalTerminology {
     systems: Versions<System>,
+    coding_properties: Versions<HashSet<String>>,
     scopes: Versions<Option<Vec<Clause>>>,
 }
 
@@ -130,6 +131,18 @@ impl LocalTerminology {
         match resource["resourceType"].as_str() {
             Some("CodeSystem") => {
                 let system = System::read(resource);
+                let properties = resource["property"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter(|property| property["type"] == "Coding")
+                    .filter_map(|property| property["code"].as_str().map(str::to_owned))
+                    .collect();
+                // Keep empty declarations so two releases cannot share a property by accident.
+                self.coding_properties
+                    .entry(url.into())
+                    .or_default()
+                    .insert(version.clone(), properties);
                 self.systems
                     .entry(url.into())
                     .or_default()
@@ -145,11 +158,68 @@ impl LocalTerminology {
         }
     }
 
-    fn outside(&self, canonical: &str, system: &str, version: Option<&str>, code: &str) -> bool {
+    pub(super) fn has_scopes(&self) -> bool {
+        !self.scopes.is_empty()
+    }
+
+    pub(super) fn explicit_scope(&self, canonical: &str) -> Option<ExplicitScope<'_>> {
         let (url, pin) = canonical
             .split_once('|')
             .map_or((canonical, None), |(u, v)| (u, Some(v)));
-        let Some(Some(clauses)) = resolve(&self.scopes, url, pin) else {
+        let clauses = resolve(&self.scopes, url, pin)?.as_deref()?;
+        Some(ExplicitScope {
+            index: self,
+            clauses,
+        })
+    }
+
+    pub(super) fn check_coding_filters(
+        &self,
+        set: &Value,
+        filters: &[Value],
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+        validator: &FhirValidator,
+    ) {
+        let Some(system) = set["system"].as_str() else {
+            return;
+        };
+        let Some(properties) = resolve(&self.coding_properties, system, set["version"].as_str())
+        else {
+            return;
+        };
+        for (i, filter) in filters.iter().enumerate() {
+            if filter["op"] != "="
+                || !filter["property"]
+                    .as_str()
+                    .is_some_and(|p| properties.contains(p))
+            {
+                continue;
+            }
+            let Some(value) = filter["value"].as_str() else {
+                continue;
+            };
+            let message = match parse_filter(value) {
+                None => "Expected a Coding filter value of system#code or system|version#code"
+                    .to_string(),
+                Some((url, version, code)) => match resolve(&self.systems, url, version) {
+                    Some(System::Supplement) => format!("CodeSystem {url} is a supplement"),
+                    Some(system) if system.missing(code) => {
+                        format!("Unknown code '{code}' in CodeSystem {url}")
+                    }
+                    _ => continue,
+                },
+            };
+            errors.push(validator.structural_issue(
+                Code::InvalidValue,
+                &format!("{path}.filter[{i}].value"),
+                message,
+            ));
+        }
+    }
+
+    fn outside(&self, canonical: &str, system: &str, version: Option<&str>, code: &str) -> bool {
+        let Some(ExplicitScope { clauses, .. }) = self.explicit_scope(canonical) else {
             return false;
         };
         let Some(System::Complete { sensitive, .. }) = resolve(&self.systems, system, version)
@@ -170,9 +240,89 @@ impl LocalTerminology {
     }
 }
 
+fn parse_filter(value: &str) -> Option<(&str, Option<&str>, &str)> {
+    // Java also accepts the unversioned search token system|code with a warning.
+    let (system, code) = if let Some(pair) = value.split_once('#') {
+        pair
+    } else {
+        let (url, code) = value.split_once('|')?;
+        if code.contains('|') {
+            return None;
+        }
+        (url, code)
+    };
+    let (url, version) = system
+        .split_once('|')
+        .map_or((system, None), |(url, v)| (url, Some(v)));
+    if !super::is_absolute_uri(url)
+        || system.contains(char::is_whitespace)
+        || version.is_some_and(|v| v.is_empty() || v.contains('|'))
+        || code.is_empty()
+        || code.trim() != code
+        || code.contains("  ")
+        || code.chars().any(|c| c.is_whitespace() && c != ' ')
+    {
+        return None;
+    }
+    Some((url, version, code))
+}
+
+impl System {
+    fn missing(&self, code: &str) -> bool {
+        match self {
+            Self::Complete {
+                sensitive: true,
+                codes,
+            } => !codes.contains(code),
+            Self::Complete {
+                sensitive: false,
+                codes,
+            } => !codes.contains(&code.to_lowercase()),
+            _ => false,
+        }
+    }
+}
+
+pub(super) struct ExplicitScope<'a> {
+    index: &'a LocalTerminology,
+    clauses: &'a [Clause],
+}
+
+impl ExplicitScope<'_> {
+    // A primitive code carries no system. Check all explicit inclusions.
+    // Unknown case policy and unresolved versions must not cause a rejection.
+    pub(super) fn permits(&self, system: Option<&str>, version: Option<&str>, code: &str) -> bool {
+        self.clauses.iter().any(|clause| {
+            if system.is_some_and(|s| s != clause.system) {
+                return false;
+            }
+            if let (Some(pin), Some(actual)) = (clause.version.as_deref(), version)
+                && pin != actual
+            {
+                return true;
+            }
+            if clause.codes.contains(code) {
+                return true;
+            }
+            let resolved = resolve(
+                &self.index.systems,
+                &clause.system,
+                version.or(clause.version.as_deref()),
+            );
+            !matches!(
+                resolved,
+                Some(System::Complete {
+                    sensitive: true,
+                    ..
+                })
+            ) && clause.folded.contains(&code.to_lowercase())
+        })
+    }
+}
+
 impl FhirValidator {
-    /// Enable local Coding and explicit ConceptMap scope checks, independently
-    /// of the optional external ValueSet binding service.
+    /// Enable local Coding, filter and ConceptMap scope checks. With no external
+    /// terminology service, also check required bindings to explicit code lists.
     pub fn with_local_terminology(mut self, index: Arc<LocalTerminology>) -> Self {
         self.local_terminology = Some(index);
         self
@@ -196,13 +346,9 @@ impl FhirValidator {
                 &format!("{path}.system"),
                 format!("CodeSystem {url} is a supplement and cannot be used as Coding.system"),
             )),
-            Some(System::Complete { sensitive, codes }) => {
+            Some(system) => {
                 if let Some(code) = value["code"].as_str().filter(|c| !c.is_empty())
-                    && !(if *sensitive {
-                        codes.contains(code)
-                    } else {
-                        codes.contains(&code.to_lowercase())
-                    })
+                    && system.missing(code)
                 {
                     errors.push(self.structural_issue(
                         Code::InvalidValue,

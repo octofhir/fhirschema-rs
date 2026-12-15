@@ -715,7 +715,7 @@ impl FhirValidator {
         } else {
             resource
         };
-        let check_constraints = constraint_cache.is_some() || self.terminology_service.is_some();
+        let check_constraints = constraint_cache.is_some() || self.check_bindings();
 
         // Start FHIRPath expressions at the resource's resourceType (e.g. "Patient",
         // "Parameters") so issue.expression matches the FHIRPath spec.
@@ -2772,7 +2772,7 @@ impl FhirValidator {
             };
             let element = Self::content(context.root, element);
             let check_invariants = cache.is_some() && !element.constraints.is_empty();
-            let check_binding = self.terminology_service.is_some()
+            let check_binding = self.check_bindings()
                 && element
                     .binding
                     .as_ref()
@@ -3008,6 +3008,14 @@ impl FhirValidator {
         }
     }
 
+    fn check_bindings(&self) -> bool {
+        self.terminology_service.is_some()
+            || self
+                .local_terminology
+                .as_ref()
+                .is_some_and(|index| index.has_scopes())
+    }
+
     /// FHIR R4 §4.1.5.1: a required CodeableConcept needs one member of
     /// the ValueSet. Other codings may translate that concept for local use.
     /// Repeating elements reach this method once per occurrence.
@@ -3024,8 +3032,29 @@ impl FhirValidator {
         if binding.strength != BindingStrength::Required {
             return;
         }
-        let Some(terminology) = self.terminology_service.as_ref() else {
-            return;
+        // A configured terminology service retains its existing authority.
+        let terminology = self.terminology_service.as_ref();
+        let local = if terminology.is_none() {
+            // A Quantity also has system and code, but unit bindings need
+            // quantity-specific semantics. Never infer Coding from JSON keys.
+            if !value.is_string()
+                && element.type_info != CompiledTypeInfo::Coding
+                && !element.children.contains_key("coding")
+                && !(element.children.contains_key("concept")
+                    && element.children.contains_key("reference"))
+            {
+                return;
+            }
+            let Some(scope) = self
+                .local_terminology
+                .as_ref()
+                .and_then(|index| index.explicit_scope(&binding.value_set))
+            else {
+                return;
+            };
+            Some(scope)
+        } else {
+            None
         };
 
         // In R5+ the binding on a CodeableReference constrains only its
@@ -3078,6 +3107,16 @@ impl FhirValidator {
                     (code, fields.get("system").and_then(JsonValue::as_str))
                 }
                 _ => continue,
+            };
+            if let Some(scope) = &local {
+                if scope.permits(system, candidate["version"].as_str(), code) {
+                    return;
+                }
+                rejected = Some(code);
+                continue;
+            }
+            let Some(terminology) = terminology else {
+                return;
             };
             match terminology
                 .validate_code(&binding.value_set, code, system)

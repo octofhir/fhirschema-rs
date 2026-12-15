@@ -80,23 +80,48 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **786 of 920**
-checks (85.43%). Error counts matched on 692 checks.
+The default run agreed with the pinned HL7 expectations on **789 of 920**
+checks (85.76%). Error counts matched on 694 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 521 | 72 | 15 | 118 |
+| R4 | 608 | 524 | 69 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 258 | 44 | 2 | 32 |
-| Total | 920 | 786 | 117 | 17 | 151 |
+| Total | 920 | 789 | 114 | 17 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 735 | 111 | 17 | 113 |
+| Base | 863 | 738 | 108 | 17 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Offline ValueSet filters and required bindings
+
+Compared with [bff02ed](https://github.com/octofhir/fhirschema-rs/commit/bff02ed83e8369caa3d888db35f07a4212daae49),
+three additional R4 verdicts agree with both the recorded expectations and
+the contextual Java outcomes. The cases are `vs-filter-property-bad.json`,
+`vs-filter-property-bad2.json` and `capstmt-format-profile.json`. No verdict
+regressed or changed skip status. The isolated result remains 580 of 773.
+
+Register the relevant CodeSystems and ValueSets with `LocalTerminology`.
+No network requests or FHIRPath evaluator are required for these checks.
+
+- In `compose.include` and `compose.exclude`, literal equality filters on
+  properties declared as `Coding` accept `system#code` and
+  `system|version#code`. The R4 compatibility form `system|code` also
+  passes. Java warns about this legacy spelling in `fr-regulee-finess.json`.
+  This check does not emit that warning. A registered complete target system
+  can reject an unknown code. A fragment cannot prove absence.
+- Without a configured terminology service, required bindings to explicitly
+  enumerated code lists check primitive values, Coding, CodeableConcept and
+  the concept in a CodeableReference. One matching coding suffices. A
+  configured service keeps precedence. This does not expand filtered,
+  imported or excluded sets and does not evaluate Quantity unit bindings.
+- The local index is opt-in. The runner uses only the supporting resources
+  declared for each test. An unmatched version leaves the lookup undecided.
 
 ## FHIRPath resource scope in Bundles
 
@@ -281,9 +306,9 @@ unsupported configurations and 10 produced no usable Java outcome. For the
 remaining 794, agreement rose from 658 to 669 after the profile checks, to 673
 after the terminology checks, to 678 after the XHTML checks, to 681 after the
 Questionnaire and Timing changes, to 684 after checking canonical targets,
-to 690 after resolving local codes and scopes and to **692** with the
-updated FHIRPath engine.
-No verdict lost agreement. Error counts matched on 625. These results are
+to 690 after resolving local codes and scopes, to 692 with the updated
+FHIRPath engine and to **695** with local filters and required bindings.
+No verdict lost agreement. Error counts matched on 627. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

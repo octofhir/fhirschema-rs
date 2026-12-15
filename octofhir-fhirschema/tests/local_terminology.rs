@@ -150,3 +150,150 @@ async fn insensitive_codes_work_for_membership_and_explicit_scopes() {
     e["target"][0]["code"] = json!("a");
     assert!(issues(&v, map).await.is_empty());
 }
+
+fn filters(value: &str) -> Value {
+    json!({"resourceType":"ValueSet","status":"draft","compose":{
+      "include":[{"system":"https://example.org/parent","filter":[{"property":"kind","op":"=","value":value}]}],
+      "exclude":[{"system":"https://example.org/parent","filter":[{"property":"kind","op":"=","value":value}]}]
+    }})
+}
+
+fn parent() -> Value {
+    json!({"resourceType":"CodeSystem","url":"https://example.org/parent","content":"fragment",
+        "property":[{"code":"kind","type":"Coding"},{"code":"label","type":"string"}]})
+}
+
+#[tokio::test]
+async fn coding_filter_checks_syntax_membership_and_version_on_both_sides() {
+    let v = validator(FhirVersion::R4, &[parent(), system()]);
+    for bad in [
+        "A",
+        "https://example.org/cs#",
+        "https://example.org/cs|#A",
+        "https://example.org/cs|1#a",
+        "https://example.org/cs#absent",
+        "https://example.org/cs|absent",
+        "https://example.org/cs|1|A",
+    ] {
+        assert_eq!(
+            issues(&v, filters(bad)).await,
+            [
+                "ValueSet.compose.include[0].filter[0].value",
+                "ValueSet.compose.exclude[0].filter[0].value"
+            ],
+            "{bad}"
+        );
+    }
+    for good in [
+        "https://example.org/cs#A",
+        "https://example.org/cs|A",
+        "https://example.org/cs|1#parent",
+        "https://example.org/cs|2#unknown",
+        "urn:oid:1.2.3#two words",
+    ] {
+        assert!(issues(&v, filters(good)).await.is_empty(), "{good}");
+    }
+}
+
+#[tokio::test]
+async fn coding_filter_needs_a_matching_property_and_literal_equality() {
+    let v = validator(FhirVersion::R4, &[parent(), system()]);
+    let mut vs = filters("true");
+    vs["compose"]["include"][0]["filter"][0]["op"] = json!("exists");
+    vs["compose"]["exclude"][0]["filter"][0]["property"] = json!("label");
+    assert!(issues(&v, vs).await.is_empty());
+    let mut vs = filters("unqualified");
+    vs["compose"]["include"][0]["version"] = json!("unknown");
+    vs["compose"]["exclude"][0]["system"] = json!("https://example.org/missing");
+    assert!(issues(&v, vs).await.is_empty());
+}
+
+fn bound(vs: Value, kind: &str) -> FhirValidator {
+    let schema = serde_json::from_value(json!({
+       "url":"https://example.org/StructureDefinition/Choice","name":"Choice","type":"Choice",
+       "class":"resource","kind":"resource","elements":{"state":{"type":kind,
+       "binding":{"strength":"required","valueSet":format!("{SCOPE}|2")}}}
+    }))
+    .unwrap();
+    let mut local = LocalTerminology::default();
+    local.register(&vs);
+    local.register(&system());
+    let mut schemas = get_schemas(FhirVersion::R4).clone();
+    schemas.insert("Choice".into(), schema);
+    FhirValidator::from_schemas(schemas, None).with_local_terminology(Arc::new(local))
+}
+#[tokio::test]
+async fn explicit_required_binding_works_without_fhirpath_or_network() {
+    let v = bound(explicit_set(), "code");
+    let result = v
+        .validate(
+            &json!({"resourceType":"Choice","state":"parent"}),
+            vec!["Choice".into()],
+        )
+        .await;
+    assert_eq!(result.errors.len(), 1);
+    assert_eq!(result.errors[0].expected, Some(json!(format!("{SCOPE}|2"))));
+    assert!(
+        v.validate(
+            &json!({"resourceType":"Choice","state":"A"}),
+            vec!["Choice".into()]
+        )
+        .await
+        .valid
+    );
+    let mut vs = explicit_set();
+    vs["compose"]["include"][0]["filter"] = json!([{"property":"x","op":"=","value":"1"}]);
+    assert!(
+        bound(vs, "code")
+            .validate(
+                &json!({"resourceType":"Choice","state":"parent"}),
+                vec!["Choice".into()]
+            )
+            .await
+            .valid
+    );
+}
+
+#[tokio::test]
+async fn registered_service_stays_authoritative_for_required_bindings() {
+    let mut service = octofhir_fhirschema::InMemoryTerminologyService::new();
+    service.add_code(&format!("{SCOPE}|2"), "parent", None, None);
+    let v = bound(explicit_set(), "code").with_terminology_service(Arc::new(service));
+    for (state, valid) in [("parent", true), ("A", false)] {
+        let report = v
+            .validate(
+                &json!({"resourceType":"Choice","state":state}),
+                vec!["Choice".into()],
+            )
+            .await;
+        assert_eq!(report.valid, valid, "{report:?}");
+    }
+}
+
+#[tokio::test]
+async fn one_matching_coding_satisfies_a_local_required_binding() {
+    let v = bound(explicit_set(), "CodeableConcept");
+    for (system, valid) in [(SYSTEM, true), ("https://example.org/unrelated", false)] {
+        let report = v
+            .validate(
+                &json!({"resourceType":"Choice","state":{"coding":[
+                    {"system":SYSTEM,"code":"parent"},{"system":system,"code":"A"}
+                ]}}),
+                vec!["Choice".into()],
+            )
+            .await;
+        assert_eq!(report.valid, valid, "{report:?}");
+    }
+}
+
+#[tokio::test]
+async fn local_bindings_do_not_treat_quantities_as_codings() {
+    let v = bound(explicit_set(), "Quantity");
+    let result = v
+        .validate(
+            &json!({"resourceType":"Choice","state":{"value":2,"system":SYSTEM,"code":"parent"}}),
+            vec!["Choice".into()],
+        )
+        .await;
+    assert!(result.valid, "{result:?}");
+}
