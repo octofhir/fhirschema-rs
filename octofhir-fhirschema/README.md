@@ -87,6 +87,41 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+## Validate a stream against a fixed model
+
+In this checkout, load your guide version once and keep its provider fixed.
+Pass the profile URL from the example above to `prepare_validation`, or use
+a core resource name as shown below. Preparation fails if any requested root
+cannot compile or if the list is empty. The plan retains these compiled roots
+across calls. Rebuild it when changing models. Extension, reference and
+terminology lookups still use the validator's configured providers.
+
+Add `futures = "0.3"` for this example. The stream accepts JSON values or
+shared `Arc<Value>` instances. It reads one resource at a time, preserving
+order and continuing after invalid resources. For a borrowed input in an
+existing read loop, call `plan.validate(&resource).await` instead.
+
+```rust
+use futures::{StreamExt, pin_mut, stream};
+use octofhir_fhirschema::{FhirValidator, FhirVersion};
+use serde_json::json;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let validator = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let plan = validator.prepare_validation(vec!["Patient".into()]).await?;
+    let patients = stream::iter([
+        json!({"resourceType": "Patient", "active": "yes"}),
+        json!({"resourceType": "Patient", "active": true}),
+    ]);
+    let results = plan.validate_stream(patients);
+    pin_mut!(results);
+    assert!(!results.next().await.unwrap().valid);
+    assert!(results.next().await.unwrap().valid);
+    Ok(())
+}
+```
+
 ## Further reading
 
 - [Rust API](https://docs.rs/octofhir-fhirschema/)

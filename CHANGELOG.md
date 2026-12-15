@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Call `FhirValidator::prepare_validation` to compile a fixed list of root schemas before processing a batch. An empty list or an unresolved root fails preparation. Existing single-resource methods keep their diagnostic behavior.
+- Use `PreparedValidation::validate_stream` for ordered, one-at-a-time validation of owned or shared JSON resources. Each result has independent diagnostics. Keep a separate validator and provider for each guide version.
+
 ## 0.4.1 — 2026-12-15
 
 - R5 resources such as a Patient with only a valid `id` no longer receive an erroneous `ele-1` violation. The compiler now corrects the misplaced Element constraint on the core Base snapshot, including when loading previously stored schemas.

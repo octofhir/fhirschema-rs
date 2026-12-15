@@ -12,6 +12,9 @@
 //! - `FhirValidator` - Fast validator using compiled schemas
 
 mod attachment;
+mod batch;
+pub use batch::PreparedValidation;
+use batch::Roots;
 mod bounds;
 mod bundle;
 mod extension_context;
@@ -756,7 +759,7 @@ impl FhirValidator {
         self.validate_impl(
             resource,
             None,
-            schema_names,
+            Roots::Names(&schema_names),
             known_references,
             None,
             0,
@@ -777,7 +780,7 @@ impl FhirValidator {
         self.validate_impl(
             resource,
             Some(resource),
-            schema_names,
+            Roots::Names(&schema_names),
             known_references,
             None,
             0,
@@ -801,7 +804,7 @@ impl FhirValidator {
         self.validate_impl(
             resource,
             None,
-            schema_names,
+            Roots::Names(&schema_names),
             None,
             Some(context),
             0,
@@ -819,7 +822,7 @@ impl FhirValidator {
         &self,
         resource: &JsonValue,
         shared_resource: Option<&Arc<JsonValue>>,
-        schema_names: Vec<String>,
+        roots: Roots<'_>,
         known_references: Option<&std::collections::HashSet<String>>,
         launch_context: Option<&HashMap<String, Arc<JsonValue>>>,
         depth: usize,
@@ -836,7 +839,7 @@ impl FhirValidator {
             && depth < self.max_reference_depth;
 
         // Memo of FHIRPath constraint results for this resource, shared across
-        // every schema in `schema_names`. Overlapping profiles (base type +
+        // every schema in `roots`. Overlapping profiles (base type +
         // meta.profile snapshot) repeat the same invariants at the same paths;
         // this evaluates each `(node, constraint, declared type)` once. Errors are still
         // emitted per schema, so output is unchanged.
@@ -850,13 +853,8 @@ impl FhirValidator {
                 .unwrap_or_else(|| Arc::new(resource.clone()));
             variables.insert("rootResource".to_string(), root.clone());
             constraint_cache = Some(
-                prepared::ConstraintRun::new(
-                    evaluator.as_ref(),
-                    root,
-                    &variables,
-                    schema_names.len() > 1,
-                )
-                .await,
+                prepared::ConstraintRun::new(evaluator.as_ref(), root, &variables, roots.len() > 1)
+                    .await,
             );
             variables["rootResource"].as_ref()
         } else {
@@ -873,11 +871,11 @@ impl FhirValidator {
             .unwrap_or_default();
 
         let mut primary_schema = None;
-        for schema_name in &schema_names {
-            // Get or compile schema (single cache lookup)
-            match self.compiler.compile(schema_name).await {
+        for index in 0..roots.len() {
+            let (schema_name, compiled) = roots.resolve(index, &self.compiler).await;
+            match compiled {
                 Ok(compiled) => {
-                    if primary_schema.is_none() || *schema_name == root_path {
+                    if primary_schema.is_none() || schema_name == root_path {
                         primary_schema = Some(compiled.clone());
                     }
                     // Phase 1: Structural validation (sync)
@@ -1357,7 +1355,7 @@ impl FhirValidator {
             let result = Box::pin(self.validate_impl(
                 body,
                 Some(body),
-                vec![target.clone()],
+                Roots::Names(std::slice::from_ref(target)),
                 None,
                 None,
                 depth + 1,
