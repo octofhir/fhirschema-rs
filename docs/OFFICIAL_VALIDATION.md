@@ -132,7 +132,11 @@ cargo test -p octofhir-fhirschema --test questionnaire_terminology public_r4_ans
 In the library, enable coded answer checks with
 `validator.with_questionnaire_terminology(service)`. The official runner's
 `--terminology` flag enables both required bindings and answer checks.
-Choose an appropriate endpoint with `--terminology-server`. The service sees
+With this flag the runner uses `https://tx.fhir.org/r4` for R4 and R4B and
+`https://tx.fhir.org/r5` for R5 and R6. R4B and R6 use the nearest available
+endpoint as a fallback. Supply `--terminology-server` to override the endpoint
+for every release. Each release shares a client and cache across its cases.
+The service sees
 the ValueSet canonical, code and optional system. These can themselves be
 sensitive. Use public servers only for data suitable for public disclosure.
 

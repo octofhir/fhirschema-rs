@@ -13,8 +13,8 @@ use anyhow::{Context, Result, ensure};
 use octofhir_fhirpath::FhirPathEngine;
 use octofhir_fhirschema::{
     DynamicSchemaProvider, FhirSchema, FhirValidator, FhirVersion, LocalTerminology,
-    ModelFhirVersion, QrStrictness, StructureDefinition, StructureInterfaces, get_schemas,
-    translate,
+    ModelFhirVersion, QrStrictness, StructureDefinition, StructureInterfaces,
+    TerminologyProviderAdapter, get_schemas, translate,
 };
 use serde_json::Value;
 use std::collections::HashMap;
@@ -29,6 +29,7 @@ pub struct Engine {
     core: Schemas,
     fhirpath: Arc<FhirPathEngine>,
     validator: FhirValidator,
+    tx: Option<Arc<TerminologyProviderAdapter>>,
 }
 
 impl Engine {
@@ -54,18 +55,27 @@ impl Engine {
             core.insert(key.clone(), shared.clone());
             core.insert(schema.url.clone(), shared);
         }
+        // Share one connection pool and cache across overlays of the same
+        // release. Local schema and Questionnaire registrations stay per run.
+        let tx = endpoint(version, args)
+            .map(|url| {
+                octofhir_fhir_model::terminology::DefaultTerminologyProvider::with_server(url)
+                    .map(|provider| Arc::new(TerminologyProviderAdapter::new(Arc::new(provider))))
+            })
+            .transpose()?;
         let validator = validator(
             core.clone(),
             &fhirpath,
             MapQuestionnaireProvider::default(),
-            args,
-        )?
+            tx.as_ref(),
+        )
         .with_core_release(version);
         Ok(Self {
             version,
             core,
             fhirpath,
             validator,
+            tx,
         })
     }
 
@@ -73,7 +83,6 @@ impl Engine {
         &self,
         run: &Run<'_>,
         root: &Path,
-        args: &Args,
         resource: &Value,
         mut names: Vec<String>,
     ) -> Result<OctofhirCliOutput> {
@@ -120,7 +129,7 @@ impl Engine {
                 names.push(url);
             }
         }
-        let local = validator(schemas, &self.fhirpath, forms, args)?
+        let local = validator(schemas, &self.fhirpath, forms, self.tx.as_ref())
             .with_core_release(self.version)
             .with_structure_interfaces(interfaces)
             .with_local_terminology(Arc::new(terms));
@@ -187,20 +196,53 @@ fn validator(
     schemas: Schemas,
     engine: &Arc<FhirPathEngine>,
     forms: MapQuestionnaireProvider,
-    args: &Args,
-) -> Result<FhirValidator> {
+    tx: Option<&Arc<TerminologyProviderAdapter>>,
+) -> FhirValidator {
     let mut validator = FhirValidator::from_arc_schemas(schemas, Some(engine.clone()))
         .with_questionnaire_provider(Arc::new(forms))
         .with_questionnaire_strictness(QrStrictness::java_like());
-    if args.terminology {
-        let provider = octofhir_fhir_model::terminology::DefaultTerminologyProvider::with_server(
-            &args.terminology_server,
-        )?;
-        let adapter = octofhir_fhirschema::TerminologyProviderAdapter::new(Arc::new(provider));
-        let adapter = Arc::new(adapter);
+    if let Some(adapter) = tx {
         validator = validator
             .with_terminology_service(adapter.clone())
-            .with_questionnaire_terminology(adapter);
+            .with_questionnaire_terminology(adapter.clone());
     }
-    Ok(validator)
+    validator
+}
+
+fn endpoint(release: FhirVersion, args: &Args) -> Option<&str> {
+    if !args.terminology {
+        return None;
+    }
+    Some(args.terminology_server.as_deref().unwrap_or(match release {
+        FhirVersion::R4 | FhirVersion::R4B => "https://tx.fhir.org/r4",
+        FhirVersion::R5 | FhirVersion::R6 => "https://tx.fhir.org/r5",
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+    #[test]
+    fn endpoint_requires_opt_in_and_honors_custom_servers() {
+        let mut args =
+            Args::parse_from(["runner", "--terminology-server", "https://example.org/fhir"]);
+        assert_eq!(endpoint(FhirVersion::R5, &args), None);
+        args.terminology = true;
+        assert_eq!(
+            endpoint(FhirVersion::R4, &args),
+            Some("https://example.org/fhir")
+        );
+        assert_eq!(
+            endpoint(FhirVersion::R5, &args),
+            Some("https://example.org/fhir")
+        );
+        args.terminology_server = None;
+        for release in [FhirVersion::R4, FhirVersion::R4B] {
+            assert_eq!(endpoint(release, &args), Some("https://tx.fhir.org/r4"));
+        }
+        for release in [FhirVersion::R5, FhirVersion::R6] {
+            assert_eq!(endpoint(release, &args), Some("https://tx.fhir.org/r5"));
+        }
+    }
 }

@@ -94,10 +94,9 @@ struct Args {
 
     #[arg(
         long,
-        default_value = "https://tx.fhir.org/r4",
-        help = "Terminology server base URL used when --terminology is set."
+        help = "Override the terminology endpoint for all releases. With --terminology, defaults to tx.fhir.org/r4 for R4 and R4B, tx.fhir.org/r5 for R5 and R6."
     )]
-    terminology_server: String,
+    terminology_server: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum, Serialize, Deserialize, PartialEq)]
@@ -417,7 +416,7 @@ async fn compare(
         let names = case.schema_names(&resource, &kind, args.octofhir_profile_mode);
         engine
             .context("missing validator")?
-            .validate(run, root, args, &resource, names)
+            .validate(run, root, &resource, names)
             .await
     }
     .await;
