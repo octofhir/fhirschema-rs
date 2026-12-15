@@ -19,6 +19,7 @@ mod guides;
 mod json_input;
 mod measures;
 pub use json_input::{ResourceJsonError, SourceIssue, parse_resource_json};
+mod core_codings;
 mod local_terminology;
 pub use local_terminology::LocalTerminology;
 pub mod compiled;
@@ -413,6 +414,7 @@ pub enum SliceClassification {
 pub struct FhirValidator {
     /// Schema compiler with caching
     compiler: SchemaCompiler,
+    core_codings: Option<core_codings::CoreCodings>,
     local_terminology: Option<Arc<LocalTerminology>>,
     structure_interfaces: StructureInterfaces,
     /// Retained evaluator-specific handles, coalesced and bounded per validator.
@@ -462,6 +464,7 @@ impl FhirValidator {
             fhirpath_evaluator: None,
             constraint_plans: moka::future::Cache::new(4096),
             terminology_service: None,
+            core_codings: None,
             local_terminology: None,
             structure_interfaces: StructureInterfaces::default(),
             reference_resolver: None,
@@ -492,6 +495,7 @@ impl FhirValidator {
             fhirpath_evaluator: Some(fhirpath_evaluator),
             constraint_plans: moka::future::Cache::new(4096),
             terminology_service: None,
+            core_codings: None,
             local_terminology: None,
             structure_interfaces: StructureInterfaces::default(),
             reference_resolver: None,

@@ -27,6 +27,21 @@ run `just validation-lab` and see the [benchmark method](docs/VALIDATION_LAB.md)
 The [report comparison command](docs/OFFICIAL_VALIDATION.md#detect-regressions)
 identifies lost agreements and newly skipped checks.
 
+### Offline core Coding checks
+
+Call `validator.with_core_codings(FhirVersion::R4, false)` to check
+`Coding.code` against the matching core package. Use `true` for the
+second argument to also check display labels and designations, with
+whitespace normalized. Leave it false for local translations and synonyms.
+These checks are opt-in. They do not expand ValueSets or contact a server.
+
+The tables cover nonexperimental, complete, case-sensitive systems with
+published concepts under `http://hl7.org/fhir/`. Unknown versions are
+skipped. A CodeSystem registered locally takes precedence. Each enabled
+release shares one index across validators. Rebuild the tables from installed
+packages with `python3 octofhir-fhirschema/scripts/core_codings.py`. Pass
+additional cache roots as arguments if the packages are split across caches.
+
 ### Optional markup checks
 
 In the current checkout, opt in to the policies independently. For example,

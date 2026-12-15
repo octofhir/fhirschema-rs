@@ -1,0 +1,4519 @@
+http://hl7.org/fhir/CodeSystem/administration-subpotent-reason	5.0.0
+	adversestorage	Adverse Storage
+	coldchainbreak	Cold Chain Break
+	expired	Expired Product
+	partialdose	Partial Dose
+	recall	Manufacturer Recall
+	vomited	Vomited
+http://hl7.org/fhir/CodeSystem/biologicallyderivedproductdispense-match-status	5.0.0
+	crossmatched	Crossmatched
+	least-incompatible	Least incompatible
+	selected	Selected
+	unmatched	Unmatched
+http://hl7.org/fhir/CodeSystem/biologicallyderivedproductdispense-origin-relationship	5.0.0
+	allogeneic	Allogeneic
+	autologous	Autologous
+	directed	Directed
+	related	Related
+	xenogenic	Xenogenic
+http://hl7.org/fhir/CodeSystem/biologicallyderivedproductdispense-performer-function	5.0.0
+	antibody-identification	Antibody Identification
+	antibody-screen	Antibody Screen
+	crossmatch	Crossmatch
+	group-and-type	Group and Type
+	receipt	Receipt
+	release	Release
+	transport	Transport
+http://hl7.org/fhir/CodeSystem/devicedispense-status-reason	5.0.0
+	contraindication	Contraindication
+	incompatible-device	Incompatible device
+	off-market	Off market
+	order-expired	Order expired
+	out-of-stock	Out of Stock
+	verbal-order	Verbal order
+http://hl7.org/fhir/CodeSystem/fhirpath-types	5.0.0
+	http://hl7.org/fhirpath/System.Boolean	Boolean
+	http://hl7.org/fhirpath/System.Date	Date
+	http://hl7.org/fhirpath/System.DateTime	DateTime
+	http://hl7.org/fhirpath/System.Decimal	Decimal
+	http://hl7.org/fhirpath/System.Integer	Integer
+	http://hl7.org/fhirpath/System.String	String
+	http://hl7.org/fhirpath/System.Time	Time
+http://hl7.org/fhir/CodeSystem/formularyitem-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/CodeSystem/iana-link-relations	5.0.0
+	P3Pv1	Refers to a P3P privacy policy for the context.
+	about	Refers to a resource that is the subject of the link's context.
+	acl	Asserts that the link target provides an access control description for the link context.
+	alternate	Refers to a substitute for this context
+	amphtml	Used to reference alternative content that uses the AMP profile of the HTML format.
+	appendix	Refers to an appendix.
+	apple-touch-icon	Refers to an icon for the context. Synonym for icon.
+	apple-touch-startup-image	Refers to a launch screen for the context.
+	archives	Refers to a collection of records, documents, or other materials of historical interest.
+	author	Refers to the context's author.
+	blocked-by	Identifies the entity that blocks access to a resource following receipt of a legal demand.
+	bookmark	Gives a permanent link to use for bookmarking purposes.
+	canonical	Designates the preferred version of a resource (the IRI and its contents).
+	chapter	Refers to a chapter in a collection of resources.
+	cite-as	Indicates that the link target is preferred over the link context for the purpose of permanent citation.
+	collection	The target IRI points to a resource which represents the collection resource for the context IRI.
+	contents	Refers to a table of contents.
+	convertedFrom	The document linked to was later converted to the document that contains this link relation. For example, an RFC can have a link to the Internet-Draft that became the RFC; in that case, the link relation would be "convertedFrom".
+	copyright	Refers to a copyright statement that applies to the link's context.
+	create-form	The target IRI points to a resource where a submission form can be obtained.
+	current	Refers to a resource containing the most recent item(s) in a collection of resources.
+	describedby	Refers to a resource providing information about the link's context.
+	describes	The relationship A 'describes' B asserts that resource A provides a description of resource B. There are no constraints on the format or representation of either A or B, neither are there any further constraints on either resource.
+	disclosure	Refers to a list of patent disclosures made with respect to material for which 'disclosure' relation is specified.
+	dns-prefetch	Used to indicate an origin that will be used to fetch required resources for the link context, and that the user agent ought to resolve as early as possible.
+	duplicate	Refers to a resource whose available representations are byte-for-byte identical with the corresponding representations of the context IRI.
+	edit	Refers to a resource that can be used to edit the link's context.
+	edit-form	The target IRI points to a resource where a submission form for editing associated resource can be obtained.
+	edit-media	Refers to a resource that can be used to edit media associated with the link's context.
+	enclosure	Identifies a related resource that is potentially large and might require special handling.
+	external	Refers to a resource that is not part of the same site as the current context.
+	first	An IRI that refers to the furthest preceding resource in a series of resources.
+	glossary	Refers to a glossary of terms.
+	help	Refers to context-sensitive help.
+	hosts	Refers to a resource hosted by the server indicated by the link context.
+	hub	Refers to a hub that enables registration for notification of updates to the context.
+	icon	Refers to an icon representing the link's context.
+	index	Refers to an index.
+	intervalAfter	refers to a resource associated with a time interval that ends before the beginning of the time interval associated with the context resource
+	intervalBefore	refers to a resource associated with a time interval that begins after the end of the time interval associated with the context resource
+	intervalContains	refers to a resource associated with a time interval that begins after the beginning of the time interval associated with the context resource, and ends before the end of the time interval associated with the context resource
+	intervalDisjoint	refers to a resource associated with a time interval that begins after the end of the time interval associated with the context resource, or ends before the beginning of the time interval associated with the context resource
+	intervalDuring	refers to a resource associated with a time interval that begins before the beginning of the time interval associated with the context resource, and ends after the end of the time interval associated with the context resource
+	intervalEquals	refers to a resource associated with a time interval whose beginning coincides with the beginning of the time interval associated with the context resource, and whose end coincides with the end of the time interval associated with the context resource
+	intervalFinishedBy	refers to a resource associated with a time interval that begins after the beginning of the time interval associated with the context resource, and whose end coincides with the end of the time interval associated with the context resource
+	intervalFinishes	refers to a resource associated with a time interval that begins before the beginning of the time interval associated with the context resource, and whose end coincides with the end of the time interval associated with the context resource
+	intervalIn	refers to a resource associated with a time interval that begins before or is coincident with the beginning of the time interval associated with the context resource, and ends after or is coincident with the end of the time interval associated with the context resource
+	intervalMeets	refers to a resource associated with a time interval whose beginning coincides with the end of the time interval associated with the context resource
+	intervalMetBy	refers to a resource associated with a time interval whose end coincides with the beginning of the time interval associated with the context resource
+	intervalOverlappedBy	refers to a resource associated with a time interval that begins before the beginning of the time interval associated with the context resource, and ends after the beginning of the time interval associated with the context resource
+	intervalOverlaps	refers to a resource associated with a time interval that begins before the end of the time interval associated with the context resource, and ends after the end of the time interval associated with the context resource
+	intervalStartedBy	refers to a resource associated with a time interval whose beginning coincides with the beginning of the time interval associated with the context resource, and ends before the end of the time interval associated with the context resource
+	intervalStarts	refers to a resource associated with a time interval whose beginning coincides with the beginning of the time interval associated with the context resource, and ends after the end of the time interval associated with the context resource
+	item	The target IRI points to a resource that is a member of the collection represented by the context IRI.
+	last	An IRI that refers to the furthest following resource in a series of resources.
+	latest-version	Points to a resource containing the latest (e.g., current) version of the context.
+	license	Refers to a license associated with this context.
+	linkset	The link target of a link with the "linkset" relation type provides a set of links, including links in which the link context of the link participates.
+	lrdd	Refers to further information about the link's context, expressed as a LRDD ("Link-based Resource Descriptor Document") resource. See for information about processing this relation type in host-meta documents. When used elsewhere, it refers to additional links and other metadata. Multiple instances indicate additional LRDD resources. LRDD resources MUST have an "application/xrd+xml" representation, and MAY have others.
+	manifest	Links to a manifest file for the context.
+	mask-icon	Refers to a mask that can be applied to the icon for the context.
+	media-feed	Refers to a feed of personalised media recommendations relevant to the link context.
+	memento	The Target IRI points to a Memento, a fixed resource that will not change state anymore.
+	micropub	Links to the context's Micropub endpoint.
+	modulepreload	Refers to a module that the user agent is to preemptively fetch and store for use in the current context.
+	monitor	Refers to a resource that can be used to monitor changes in an HTTP resource.
+	monitor-group	Refers to a resource that can be used to monitor changes in a specified group of HTTP resources.
+	next	Indicates that the link's context is a part of a series, and that the next in the series is the link target.
+	next-archive	Refers to the immediately following archive resource.
+	nofollow	Indicates that the context’s original author or publisher does not endorse the link target.
+	noopener	Indicates that any newly created top-level browsing context which results from following the link will not be an auxiliary browsing context.
+	noreferrer	Indicates that no referrer information is to be leaked when following the link.
+	opener	Indicates that any newly created top-level browsing context which results from following the link will be an auxiliary browsing context.
+	openid2.local_id	Refers to an OpenID Authentication server on which the context relies for an assertion that the end user controls an Identifier.
+	openid2.provider	Refers to a resource which accepts OpenID Authentication protocol messages for the context.
+	original	The Target IRI points to an Original Resource.
+	payment	Indicates a resource where payment is accepted.
+	pingback	Gives the address of the pingback resource for the link context.
+	preconnect	Used to indicate an origin that will be used to fetch required resources for the link context. Initiating an early connection, which includes the DNS lookup, TCP handshake, and optional TLS negotiation, allows the user agent to mask the high latency costs of establishing a connection.
+	predecessor-version	Points to a resource containing the predecessor version in the version history.
+	prefetch	The prefetch link relation type is used to identify a resource that might be required by the next navigation from the link context, and that the user agent ought to fetch, such that the user agent can deliver a faster response once the resource is requested in the future.
+	preload	Refers to a resource that should be loaded early in the processing of the link's context, without blocking rendering.
+	prerender	Used to identify a resource that might be required by the next navigation from the link context, and that the user agent ought to fetch and execute, such that the user agent can deliver a faster response once the resource is requested in the future.
+	prev	Indicates that the link's context is a part of a series, and that the previous in the series is the link target.
+	prev-archive	Refers to the immediately preceding archive resource.
+	preview	Refers to a resource that provides a preview of the link's context.
+	previous	Refers to the previous resource in an ordered series of resources. Synonym for "prev".
+	privacy-policy	Refers to a privacy policy associated with the link's context.
+	profile	Identifying that a resource representation conforms to a certain profile, without affecting the non-profile semantics of the resource representation.
+	publication	Links to a publication manifest. A manifest represents structured information about a publication, such as informative metadata, a list of resources, and a default reading order.
+	related	Identifies a related resource.
+	replies	Identifies a resource that is a reply to the context of the link.
+	restconf	Identifies the root of RESTCONF API as configured on this HTTP server. The "restconf" relation defines the root of the API defined in RFC8040. Subsequent revisions of RESTCONF will use alternate relation values to support protocol versioning.
+	ruleinput	The resource identified by the link target provides an input value to an instance of a rule, where the resource which represents the rule instance is identified by the link context.
+	search	Refers to a resource that can be used to search through the link's context and related resources.
+	section	Refers to a section in a collection of resources.
+	self	Conveys an identifier for the link's context.
+	service	Indicates a URI that can be used to retrieve a service document.
+	service-desc	Identifies service description for the context that is primarily intended for consumption by machines.
+	service-doc	Identifies service documentation for the context that is primarily intended for human consumption.
+	service-meta	Identifies general metadata for the context that is primarily intended for consumption by machines.
+	sponsored	Refers to a resource that is within a context that is sponsored (such as advertising or another compensation agreement).
+	start	Refers to the first resource in a collection of resources.
+	status	Identifies a resource that represents the context's status.
+	stylesheet	Refers to a stylesheet.
+	subsection	Refers to a resource serving as a subsection in a collection of resources.
+	successor-version	Points to a resource containing the successor version in the version history.
+	sunset	Identifies a resource that provides information about the context's retirement policy.
+	tag	Gives a tag (identified by the given address) that applies to the current document.
+	terms-of-service	Refers to the terms of service associated with the link's context.
+	timegate	The Target IRI points to a TimeGate for an Original Resource.
+	timemap	The Target IRI points to a TimeMap for an Original Resource.
+	type	Refers to a resource identifying the abstract semantic type of which the link's context is considered to be an instance.
+	ugc	Refers to a resource that is within a context that is User Generated Content.
+	up	Refers to a parent document in a hierarchy of documents.
+	version-history	Points to a resource containing the version history for the context.
+	via	Identifies a resource that is the source of the information in the link's context.
+	webmention	Identifies a target URI that supports the Webmention protocol. This allows clients that mention a resource in some form of publishing process to contact that endpoint and inform it that this resource has been mentioned.
+	working-copy	Points to a working copy for this resource.
+	working-copy-of	Points to the versioned resource from which this working copy was obtained.
+http://hl7.org/fhir/CodeSystem/knowledge-representation-level	5.0.0
+	executable	Executable
+	narrative	Narrative
+	semi-structured	Semi-Structured
+	structured	Structured
+http://hl7.org/fhir/CodeSystem/measure-aggregate-method	5.0.0
+	average	Average
+	count	Count
+	maximum	Maximum
+	median	Median
+	minimum	Minimum
+	sum	Sum
+http://hl7.org/fhir/CodeSystem/medication-admin-status	5.0.0
+	completed	Completed
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	not-done	Not Done
+	on-hold	On Hold
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/medication-dose-aid	5.0.0
+	blisterpack	Blister Pack
+	dosette	Dosette
+	sachets	Sachets
+http://hl7.org/fhir/CodeSystem/medication-ingredientstrength	5.0.0
+	qs	QS
+	trace	Trace
+http://hl7.org/fhir/CodeSystem/medication-intended-performer-role	5.0.0
+	oncologynurse	Oncology Nurse
+	paincontrolnurse	Pain Control Nurse
+	pharmacist	Pharmacist
+	physician	Physician
+	registerednurse	Registered Nurse
+http://hl7.org/fhir/CodeSystem/medication-statement-adherence	5.0.0
+	not-taking	Not Taking
+	on-hold	On Hold
+	on-hold-as-directed	On Hold As Directed
+	on-hold-not-as-directed	On Hold Not As Directed
+	stopped	Stopped
+	stopped-as-directed	Stopped As Directed
+	stopped-not-as-directed	Stopped Not As Directed
+	taking	Taking
+	taking-as-directed	Taking As Directed
+	taking-not-as-directed	Taking Not As Directed
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/medication-statement-status	5.0.0
+	draft	Draft
+	entered-in-error	Entered in Error
+	recorded	Recorded
+http://hl7.org/fhir/CodeSystem/medication-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/CodeSystem/medicationdispense-status	5.0.0
+	cancelled	Cancelled
+	completed	Completed
+	declined	Declined
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	on-hold	On Hold
+	preparation	Preparation
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/medicationdispense-status-reason	5.0.0
+	altchoice	Try another treatment first
+	clarif	Prescription/Request requires clarification
+	drughigh	Drug level too high
+	frr01	Order Stopped
+	frr02	Stale-dated Order
+	frr03	Incomplete data
+	frr04	Product unavailable
+	frr05	Ethical/religious
+	frr06	Unable to provide care
+	hospadm	Admission to hospital
+	labint	Lab interference issues
+	non-avail	Patient not available
+	offmarket	Drug not available - off market
+	outofstock	Drug not available - out of stock
+	preg	Patient is pregnant or breastfeeding
+	saig	Allergy
+	sddi	Drug interacts with another drug
+	sdupther	Duplicate therapy
+	sintol	Suspected intolerance
+	surg	Patient scheduled for surgery
+	washout	Washout
+http://hl7.org/fhir/CodeSystem/medicationknowledge-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/CodeSystem/medicationrequest-intent	5.0.0
+	filler-order	Filler Order
+	instance-order	Instance Order
+	option	Option
+	order	Order
+	original-order	Original Order
+	plan	Plan
+	proposal	Proposal
+	reflex-order	Reflex Order
+http://hl7.org/fhir/CodeSystem/medicationrequest-status	5.0.0
+	active	Active
+	cancelled	Cancelled
+	completed	Completed
+	draft	Draft
+	ended	Ended
+	entered-in-error	Entered in Error
+	on-hold	On Hold
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/task-code	5.0.0
+	abort	Mark the focal resource as no longer active
+	approve	Activate/approve the focal resource
+	change	Change the focal resource
+	fulfill	Fulfill the focal request
+	instantiate	Instantiate the focal definition
+	replace	Replace the focal resource with the input resource
+	resume	Re-activate the focal resource
+	suspend	Suspend the focal resource
+http://hl7.org/fhir/CodeSystem/transport-code	5.0.0
+	abort	Mark the focal resource as no longer active
+	approve	Activate/approve the focal resource
+	change	Change the focal resource
+	fulfill	Fulfill the focal request
+	instantiate	Instantiate the focal definition
+	replace	Replace the focal resource with the input resource
+	resume	Re-activate the focal resource
+	suspend	Suspend the focal resource
+http://hl7.org/fhir/CodeSystem/usage-context-agreement-scope	5.0.0
+	community	Community
+	domain	Domain
+	knowledge	Knowledge
+	realm-base	Realm Base
+	system-design	System Design
+	system-implementation	System Implementation
+http://hl7.org/fhir/CodeSystem/verificationresult-status	5.0.0
+	attested	Attested
+	entered-in-error	Entered in Error
+	in-process	In process
+	req-revalid	Requires revalidation
+	reval-fail	Re-Validation failed
+	val-fail	Validation failed
+	validated	Validated
+http://hl7.org/fhir/FHIR-version	5.0.0
+	0.0	0.0
+	0.0.80	0.0.80
+	0.0.81	0.0.81
+	0.0.82	0.0.82
+	0.01	0.01
+	0.05	0.05
+	0.06	0.06
+	0.11	0.11
+	0.4	0.4
+	0.4.0	0.4.0
+	0.5	0.5
+	0.5.0	0.5.0
+	1.0	1.0
+	1.0.0	1.0.0
+	1.0.1	1.0.1
+	1.0.2	1.0.2
+	1.1	1.1
+	1.1.0	1.1.0
+	1.4	1.4
+	1.4.0	1.4.0
+	1.6	1.6
+	1.6.0	1.6.0
+	1.8	1.8
+	1.8.0	1.8.0
+	3.0	3.0
+	3.0.0	3.0.0
+	3.0.1	3.0.1
+	3.0.2	3.0.2
+	3.3	3.3
+	3.3.0	3.3.0
+	3.5	3.5
+	3.5.0	3.5.0
+	4.0	4.0
+	4.0.0	4.0.0
+	4.0.1	4.0.1
+	4.1	4.1
+	4.1.0	4.1.0
+	4.2	4.2
+	4.2.0	4.2.0
+	4.3	4.3
+	4.3.0	4.3.0
+	4.3.0-cibuild	4.3.0-cibuild
+	4.3.0-snapshot1	4.3.0-snapshot1
+	4.4	4.4
+	4.4.0	4.4.0
+	4.5	4.5
+	4.5.0	4.5.0
+	4.6	4.6
+	4.6.0	4.6.0
+	5.0	5.0
+	5.0.0	5.0.0
+	5.0.0-ballot	5.0.0-ballot
+	5.0.0-cibuild	5.0.0-cibuild
+	5.0.0-draft-final	5.0.0-draft-final
+	5.0.0-snapshot1	5.0.0-snapshot1
+	5.0.0-snapshot2	5.0.0-snapshot2
+	5.0.0-snapshot3	5.0.0-snapshot3
+http://hl7.org/fhir/account-aggregate	5.0.0
+	insurance	Insurance
+	patient	Patient
+	total	Total
+http://hl7.org/fhir/account-balance-term	5.0.0
+	120	120 day
+	30	30 day
+	60	60 day
+	90	90 day
+	current	Current
+http://hl7.org/fhir/account-relationship	5.0.0
+	guarantor	Guarantor
+	parent	Parent
+http://hl7.org/fhir/account-status	5.0.0
+	active	Active
+	entered-in-error	Entered in error
+	inactive	Inactive
+	on-hold	On Hold
+	unknown	Unknown
+http://hl7.org/fhir/action-cardinality-behavior	5.0.0
+	multiple	Multiple
+	single	Single
+http://hl7.org/fhir/action-code	5.0.0
+	collect-information	Collect information
+	order-service	Order a service
+	prescribe-medication	Prescribe a medication
+	propose-diagnosis	Propose a diagnosis
+	recommend-immunization	Recommend an immunization
+	record-detected-issue	Record a detected issue
+	record-inference	Record an inference
+	report-flag	Report a flag
+	send-message	Send a message
+http://hl7.org/fhir/action-condition-kind	5.0.0
+	applicability	Applicability
+	start	Start
+	stop	Stop
+http://hl7.org/fhir/action-grouping-behavior	5.0.0
+	logical-group	Logical Group
+	sentence-group	Sentence Group
+	visual-group	Visual Group
+http://hl7.org/fhir/action-participant-function	5.0.0
+	author	Author
+	performer	Performer
+	reviewer	Reviewer
+	witness	Witness
+http://hl7.org/fhir/action-participant-type	5.0.0
+	careteam	CareTeam
+	device	Device
+	group	Group
+	healthcareservice	HealthcareService
+	location	Location
+	organization	Organization
+	patient	Patient
+	practitioner	Practitioner
+	practitionerrole	PractitionerRole
+	relatedperson	RelatedPerson
+http://hl7.org/fhir/action-precheck-behavior	5.0.0
+	no	No
+	yes	Yes
+http://hl7.org/fhir/action-reason-code	5.0.0
+	care-gap	Care gap detected
+	drug-drug-interaction	Drug-drug interaction
+	off-pathway	Off pathway
+	quality-measure	Quality measure
+	risk-assessment	Risk assessment
+http://hl7.org/fhir/action-relationship-type	5.0.0
+	after	After
+	after-end	After End
+	after-start	After Start
+	before	Before
+	before-end	Before End
+	before-start	Before Start
+	concurrent	Concurrent
+	concurrent-with-end	Concurrent With End
+	concurrent-with-start	Concurrent With Start
+http://hl7.org/fhir/action-required-behavior	5.0.0
+	could	Could
+	must	Must
+	must-unless-documented	Must Unless Documented
+http://hl7.org/fhir/action-selection-behavior	5.0.0
+	all	All
+	all-or-none	All Or None
+	any	Any
+	at-most-one	At Most One
+	exactly-one	Exactly One
+	one-or-more	One Or More
+http://hl7.org/fhir/address-type	5.0.0
+	both	Postal & Physical
+	physical	Physical
+	postal	Postal
+http://hl7.org/fhir/address-use	5.0.0
+	billing	Billing
+	home	Home
+	old	Old / Incorrect
+	temp	Temporary
+	work	Work
+http://hl7.org/fhir/administrable-dose-form	5.0.0
+	100000073362	Oral suspension
+	100000073363	Oral gel
+	100000073364	Powder for oral solution
+	100000073365	Granules for oral solution
+	100000073367	Lyophilisate for suspension
+	100000073368	Powder for syrup
+	100000073369	Soluble tablet
+	100000073370	Herbal tea
+	100000073371	Instant herbal tea
+	100000073372	Granules
+	100000073373	Gastro-resistant granules
+	100000073374	Modified-release granules
+	100000073375	Capsule, hard
+	100000073376	Gastro-resistant capsule, hard
+	100000073377	Chewable capsule, soft
+	100000073378	Prolonged-release capsule, soft
+	100000073379	Modified-release capsule, soft
+	100000073380	Coated tablet
+	100000073642	Oral drops, solution
+	100000073643	Oral drops, suspension
+	100000073644	Oral drops, emulsion
+	100000073645	Oral liquid
+	100000073646	Oral solution
+	100000073647	Oral emulsion
+	100000073648	Oral paste
+	100000073649	Powder for oral suspension
+	100000073650	Granules for oral suspension
+	100000073652	Syrup
+	100000073653	Granules for syrup
+	100000073654	Dispersible tablet
+	100000073655	Oral powder
+	100000073656	Effervescent powder
+	100000073657	Effervescent granules
+	100000073658	Prolonged-release granules
+	100000073659	Cachet
+	100000073660	Capsule, soft
+	100000073661	Gastro-resistant capsule, soft
+	100000073662	Prolonged-release capsule, hard
+	100000073663	Modified-release capsule, hard
+	100000073664	Tablet
+	100000073665	Film-coated tablet
+	100000073666	Orodispersible tablet
+	100000073667	Gastro-resistant tablet
+	100000073668	Modified-release tablet
+	100000073669	Medicated chewing-gum
+	100000073670	Pillules
+	100000073671	Pulsatile-release intraruminal device
+	100000073672	Premix for medicated feeding stuff
+	100000073673	Gargle
+	100000073674	Gargle, powder for solution
+	100000073675	Oromucosal suspension
+	100000073676	Oromucosal spray
+	100000073677	Mouthwash
+	100000073678	Gingival solution
+	100000073679	Oromucosal paste
+	100000073680	Gingival gel
+	100000073681	Effervescent tablet
+	100000073682	Oral lyophilisate
+	100000073683	Prolonged-release tablet
+	100000073684	Chewable tablet
+	100000073685	Oral gum
+	100000073686	Continuous-release intraruminal device
+	100000073687	Lick block
+	100000073688	Medicated pellets
+	100000073689	Concentrate for gargle
+	100000073690	Gargle, tablet for solution
+	100000073691	Oromucosal solution
+	100000073692	Oromucosal drops
+	100000073693	Sublingual spray
+	100000073694	Mouthwash, tablet for solution
+	100000073695	Oromucosal gel
+	100000073696	Oromucosal cream
+	100000073697	Gingival paste
+	100000073698	Sublingual tablet
+	100000073699	Buccal tablet
+	100000073700	Compressed lozenge
+	100000073701	Oromucosal capsule
+	100000073702	Muco-adhesive buccal tablet
+	100000073703	Lozenge
+	100000073704	Pastille
+	100000073705	Dental gel
+	100000073706	Dental insert
+	100000073707	Dental powder
+	100000073708	Dental suspension
+	100000073709	Toothpaste
+	100000073710	Periodontal gel
+	100000073711	Bath additive
+	100000073712	Cream
+	100000073713	Ointment
+	100000073714	Medicated plaster
+	100000073715	Shampoo
+	100000073716	Cutaneous spray, suspension
+	100000073717	Cutaneous liquid
+	100000073718	Concentrate for cutaneous solution
+	100000073719	Cutaneous emulsion
+	100000073720	Cutaneous patch
+	100000073721	Periodontal powder
+	100000073722	Dental stick
+	100000073723	Dental solution
+	100000073724	Dental emulsion
+	100000073725	Periodontal insert
+	100000073726	Gel
+	100000073727	Cutaneous paste
+	100000073728	Cutaneous foam
+	100000073729	Cutaneous spray, solution
+	100000073730	Cutaneous spray, powder
+	100000073731	Cutaneous solution
+	100000073732	Cutaneous suspension
+	100000073733	Cutaneous powder
+	100000073734	Solution for iontophoresis
+	100000073735	Collodion
+	100000073736	Poultice
+	100000073737	Cutaneous sponge
+	100000073738	Collar
+	100000073739	Ear tag
+	100000073740	Dip suspension
+	100000073741	Transdermal patch
+	100000073742	Medicated nail lacquer
+	100000073743	Cutaneous stick
+	100000073744	Impregnated dressing
+	100000073745	Medicated pendant
+	100000073746	Dip solution
+	100000073747	Dip emulsion
+	100000073748	Concentrate for dip suspension
+	100000073749	Powder for dip solution
+	100000073750	Powder for suspension for fish treatment
+	100000073751	Pour-on suspension
+	100000073752	Spot-on solution
+	100000073753	Spot-on emulsion
+	100000073754	Teat dip suspension
+	100000073755	Teat spray solution
+	100000073756	Solution for skin-prick test
+	100000073757	Plaster for provocation test
+	100000073758	Eye gel
+	100000073759	Eye drops, solution
+	100000073760	Eye drops, suspension
+	100000073761	Concentrate for dip solution
+	100000073762	Concentrate for dip emulsion
+	100000073763	Concentrate for solution for fish treatment
+	100000073764	Pour-on solution
+	100000073765	Pour-on emulsion
+	100000073766	Spot-on suspension
+	100000073767	Teat dip solution
+	100000073768	Teat dip emulsion
+	100000073769	Transdermal system
+	100000073770	Solution for skin-scratch test
+	100000073771	Eye cream
+	100000073772	Eye ointment
+	100000073773	Eye drops, emulsion
+	100000073775	Eye drops, solvent for reconstitution
+	100000073776	Eye lotion
+	100000073777	Ophthalmic insert
+	100000073778	Ear cream
+	100000073779	Ear ointment
+	100000073780	Ear drops, suspension
+	100000073782	Eye drops, prolonged-release
+	100000073783	Eye lotion, solvent for reconstitution
+	100000073784	Ophthalmic strip
+	100000073785	Ear gel
+	100000073786	Ear drops, solution
+	100000073787	Ear drops, emulsion
+	100000073788	Ear powder
+	100000073789	Ear spray, suspension
+	100000073790	Ear wash, solution
+	100000073791	Ear tampon
+	100000073792	Nasal cream
+	100000073793	Nasal gel
+	100000073794	Nasal drops, solution
+	100000073795	Nasal drops, emulsion
+	100000073796	Nasal spray, solution
+	100000073797	Nasal spray, emulsion
+	100000073798	Nasal stick
+	100000073799	Vaginal gel
+	100000073800	Vaginal foam
+	100000073802	Ear spray, solution
+	100000073803	Ear spray, emulsion
+	100000073804	Ear wash, emulsion
+	100000073805	Ear stick
+	100000073806	Nasal ointment
+	100000073807	Nasal drops, suspension
+	100000073808	Nasal powder
+	100000073809	Nasal spray, suspension
+	100000073810	Nasal wash
+	100000073811	Vaginal cream
+	100000073812	Vaginal ointment
+	100000073813	Vaginal solution
+	100000073814	Vaginal emulsion
+	100000073815	Pessary
+	100000073816	Vaginal capsule, soft
+	100000073817	Effervescent vaginal tablet
+	100000073818	Vaginal delivery system
+	100000073819	Rectal cream
+	100000073820	Rectal foam
+	100000073821	Vaginal suspension
+	100000073822	Tablet for vaginal solution
+	100000073823	Vaginal capsule, hard
+	100000073824	Vaginal tablet
+	100000073825	Medicated vaginal tampon
+	100000073826	Vaginal sponge
+	100000073827	Rectal gel
+	100000073863	Solution for injection
+http://hl7.org/fhir/administrative-gender	5.0.0
+	female	Female
+	male	Male
+	other	Other
+	unknown	Unknown
+http://hl7.org/fhir/adverse-event-actuality	5.0.0
+	actual	Adverse Event
+	potential	Potential Adverse Event
+http://hl7.org/fhir/allergy-intolerance-category	5.0.0
+	biologic	Biologic
+	environment	Environment
+	food	Food
+	medication	Medication
+http://hl7.org/fhir/allergy-intolerance-criticality	5.0.0
+	high	High Risk
+	low	Low Risk
+	unable-to-assess	Unable to Assess Risk
+http://hl7.org/fhir/allergy-intolerance-type	5.0.0
+	allergy	Allergy
+	intolerance	Intolerance
+http://hl7.org/fhir/animal-tissue-type	5.0.0
+	100000072091	All relevant tissues
+	100000072092	Fat
+	100000072093	Honey
+	100000072094	Liver
+	100000072095	Fresh Milk
+	100000072096	Muscle and skin in natural proportions
+	100000072104	Eggs
+	100000072105	Skin and fat
+	100000072106	Kidney
+	100000072107	Meat and offal
+	100000072108	Muscle
+	100000072109	Unspecified
+	100000111053	Adipose tissue
+	100000111054	Adrenal
+	100000111055	Blood vessels
+	100000111056	Bone
+	100000111057	Bone marrow
+	100000111058	Brain
+	100000111059	Connective tissue
+	100000111060	Cornea
+	100000111061	Dental pulp
+	100000111062	Duodenum
+	100000111063	Dura mater
+	100000111064	Egg, embryonated
+	100000111065	Egg
+	100000111066	Egg white
+	100000111067	Egg yolk
+	100000111068	Embryos
+	100000111069	Enteric plexuses
+	100000111070	Esophagus
+	100000111071	Feathers
+	100000111072	Foetus
+	100000111073	Fore-stomach (ruminants only)
+	100000111074	Gingival tissue
+	100000111075	Hair
+	100000111076	Heart/pericardium
+	100000111077	Hide
+	100000111078	Hooves
+	100000111079	Ileum
+	100000111080	Jejunum
+	100000111081	Kidney
+	100000111082	Lard/lard oil
+	100000111083	Large intestine
+	100000111084	Liver
+	100000111085	Lung
+	100000111086	Lymph nodes
+	100000111087	Mammary gland
+	100000111088	Udder
+	100000111089	Mammary tumour
+	100000111090	Meat extract
+	100000111091	Nasopharyngeal
+	100000111092	Nictitating membrane
+	100000111093	Nasal mucosa
+	100000111094	Ovary
+	100000111095	Pancreas
+	100000111096	Peripheral nerves
+	100000111097	Pituitary gland
+	100000111098	Placenta
+	100000111099	Prostate
+	100000111100	Epididymis
+	100000111101	Seminal vesicle
+	100000111102	Rennet, calf
+	100000111103	Retina
+	100000111104	Optic nerve
+	100000111105	Salivary gland
+	100000111106	Shank
+	100000111107	Skeletal muscle
+	100000111108	Skin
+	100000111109	Spinal ganglia
+	100000111110	Spinal cord
+	100000111111	Spleen
+	100000111112	Stomach
+	100000111113	Abomasum
+	100000111114	Submaxillary glands
+	100000111115	Tallow
+	100000111116	Tendon
+	100000111117	Testis
+	100000111118	Thymus
+	100000111119	Thyroid gland
+	100000111120	Tongue
+	100000111121	Tonsil
+	100000111122	Trachea
+	100000111123	Trigeminal ganglia
+	100000111124	Tripe
+	100000111125	Uterus (Non-gravid)
+	100000111126	Wool
+	100000111127	Ascites fluid
+	100000111128	Bile
+	100000111129	Blood1
+	100000111130	Blood, foetal
+	100000111131	Colostrum
+	100000111132	Cord blood
+	100000111133	CSF
+	100000111134	Faeces
+	100000111135	Milk
+	100000111136	Nasal mucus
+	100000111137	Placenta fluids
+	100000111138	Plasma
+	100000111139	Saliva
+	100000111140	Secretion from bees
+	100000111141	Semen
+	100000111142	Serum, calf
+	100000111143	Serum, donor adult bovine
+	100000111144	Serum, donor calf
+	100000111145	Serum, foetal bovine
+	100000111146	Serum, newborn calf
+	100000111147	Serum/plasma derivate, adult bovine
+	100000111148	Serum/plasma, adult bovine
+	100000111149	Sweat
+	100000111150	Tears
+	100000111151	Urine
+	100000111152	Venom
+	100000111153	Whey
+	100000111154	Casein
+	100000111155	Fermentation products
+	100000111156	Gelatin
+	100000111157	Lactose
+	100000111158	Protein
+	100000111159	Insulin
+	100000111160	Collagen
+	100000111161	Animal Charcoal
+	100000111162	Peptones
+	100000111163	Fatty acids
+	100000111164	Glycerol
+	100000125717	Not applicable
+	100000136180	Meat and offal, milk
+	100000136181	Agar blood
+	100000136182	Casamino acid
+	100000136183	Casein, hydrolysate
+	100000136184	Casein, pancreatic digest
+	100000136185	Casein, peptides N3
+	100000136186	Cells
+	100000136187	Cells, BHK21
+	100000136188	Cells, CHO
+	100000136189	Cells, CRFK
+	100000136190	Cells, embryo SPF
+	100000136191	Cells, IRC5
+	100000136192	Cells, kidney
+	100000136193	Cells, MDCK
+	100000136194	Cells, red blood
+	100000136195	Collagen, hydrolysate
+	100000136196	Cholesterol
+	100000136197	Egg, SPF embryonated
+	100000136198	Enzyme
+	100000136199	Enzyme, pancreatic enzymes
+	100000136200	Enzyme, pancreatin 6NF
+	100000136201	Enzyme, pepsin
+	100000136202	Enzyme, pronase
+	100000136203	Enzyme, trypsin
+	100000136204	Heart, digest
+	100000136205	Heart, extract
+	100000136206	Intestinal mucosae
+	100000136207	Lactalbumin hydrolysate
+	100000136208	Liver, digest
+	100000136209	Lymphocytes
+	100000136210	Meat
+	100000136211	Meat, enzymic hydrolysate
+	100000136212	Medium, cooked meat
+	100000136213	Medium, F10-199 medium
+	100000136214	Medium, FMD culture medium
+	100000136215	Medium, Glasgow MEM culture
+	100000136216	Medium, LB Agar Lennox
+	100000136217	Medium, LB Broth Lennox
+	100000136218	Medium, modified thioglycolate medium
+	100000136219	Medium, trypticase soy broth
+	100000136220	Medium, tryptose phosphate broth
+	100000136221	Milk, skimmed
+	100000136222	Pancreas, extract
+	100000136223	Peptones, casein hydrochloric peptone
+	100000136224	Peptones, casein tryptic peptone
+	100000136225	Pituitary extract
+	100000136226	Rennet
+	100000136227	Medium, nutrient broth
+	100000136228	Medium, NZ-Amine
+	100000136229	Medium, thioglycolate medium
+	100000136230	Peptones, proteose peptone
+	100000136231	Serum
+	100000136232	Serum, albumin
+	100000136233	Serum, Iron fortified calf
+	100000136234	Skin, connective tissue and bone
+	100000136235	Sperm
+	100000136236	Tryptone
+	100000136237	Meat, extract desiccated
+	100000136247	Stomach mucosa
+	100000136248	Transferin
+	100000136554	Non-neural
+	100000136555	Not specified
+	100000136556	Organ tissue
+	100000142485	Skin and fat in natural proportions
+http://hl7.org/fhir/appointmentstatus	5.0.0
+	arrived	Arrived
+	booked	Booked
+	cancelled	Cancelled
+	checked-in	Checked In
+	entered-in-error	Entered in error
+	fulfilled	Fulfilled
+	noshow	No Show
+	pending	Pending
+	proposed	Proposed
+	waitlist	Waitlisted
+http://hl7.org/fhir/artifact-contribution-instance-type	5.0.0
+	approved	Approved
+	edited	Edited
+	reviewed	Reviewed
+http://hl7.org/fhir/artifact-contribution-type	5.0.0
+	conceptualization	Conceptualization
+	data-curation	Data curation
+	formal-analysis	Formal analysis
+	funding-acquisition	Funding acquisition
+	investigation	Investigation
+	methodology	Methodology
+	project-administration	Project administration
+	resources	Resources
+	software	Software
+	supervision	Supervision
+	validation	Validation
+	visualization	Visualization
+	writing-original-draft	Writing - original draft
+	writing-review-editing	Writing - review & editing
+http://hl7.org/fhir/artifact-url-classifier	5.0.0
+	abstract	Abstract
+	code-repository	Code repository
+	compressed-file	Compressed file
+	computable-resource	Computable resource
+	doi-based	DOI Based
+	file-directory	File directory
+	full-text	Full-Text
+	json	JSON
+	not-specified	Not Specified
+	pdf	PDF
+	restricted	Restricted
+	supplement	Supplement
+	version-specific	Version Specific
+	webpage	Webpage
+	xml	XML
+http://hl7.org/fhir/artifactassessment-disposition	5.0.0
+	not-persuasive	Not Persuasive
+	not-persuasive-with-modification	Not Persuasive with Modification
+	persuasive	Persuasive
+	persuasive-with-modification	Persuasive with Modification
+	unresolved	Unresolved
+http://hl7.org/fhir/artifactassessment-information-type	5.0.0
+	change-request	Change Request
+	classifier	Classifier
+	comment	Comment
+	container	Container
+	rating	Rating
+	response	Response
+http://hl7.org/fhir/artifactassessment-workflow-status	5.0.0
+	applied	Applied
+	deferred	Deferred
+	duplicate	Duplicate
+	entered-in-error	Entered in Error
+	published	Published
+	resolved-change-required	Resolved - Change Required
+	resolved-no-change	Resolved - No Change
+	submitted	Submitted
+	triaged	Triaged
+	waiting-for-input	Waiting for Input
+http://hl7.org/fhir/assert-direction-codes	5.0.0
+	request	request
+	response	response
+http://hl7.org/fhir/assert-manual-completion-codes	5.0.0
+	fail	Fail
+	pass	Pass
+	skip	Skip
+	stop	Stop
+http://hl7.org/fhir/assert-operator-codes	5.0.0
+	contains	contains
+	empty	empty
+	equals	equals
+	eval	evaluate
+	greaterThan	greaterThan
+	in	in
+	lessThan	lessThan
+	manualEval	manualEvaluate
+	notContains	notContains
+	notEmpty	notEmpty
+	notEquals	notEquals
+	notIn	notIn
+http://hl7.org/fhir/assert-response-code-types	5.0.0
+	accepted	Accepted
+	badGateway	Bad Gateway
+	badRequest	Bad Request
+	conflict	Conflict
+	contentTooLarge	Content Too Large
+	continue	Continue
+	created	Created
+	expectationFailed	Expectation Failed
+	forbidden	Forbidden
+	found	Found
+	gatewayTimeout	Gateway Timeout
+	gone	Gone
+	httpVersionNotSupported	HTTP Version Not Supported
+	internalServerError	Internal Server Error
+	lengthRequired	Length Required
+	methodNotAllowed	Method Not Allowed
+	misdirectedRequest	Misdirected Request
+	movedPermanently	Moved Permanently
+	multipleChoices	Multiple Choices
+	noContent	No Content
+	nonAuthoritativeInformation	Non-Authoritative Information
+	notAcceptable	Not Acceptable
+	notFound	Not Found
+	notImplemented	Not Implemented
+	notModified	Not Modified
+	okay	OK
+	partialContent	Partial Content
+	paymentRequired	Payment Required
+	permanentRedirect	Permanent Redirect
+	preconditionFailed	Precondition Failed
+	proxyAuthenticationRequired	Proxy Authentication Required
+	rangeNotSatisfiable	Range Not Satisfiable
+	requestTimeout	Request Timeout
+	resetContent	Reset Content
+	seeOther	See Other
+	serviceUnavailable	Service Unavailable
+	switchingProtocols	Switching Protocols
+	temporaryRedirect	Temporary Redirect
+	unauthorized	Unauthorized
+	unprocessableContent	Unprocessable Content
+	unsupportedMediaType	Unsupported Media Type
+	upgradeRequired	Upgrade Required
+	uriTooLong	URI Too Long
+	useProxy	Use Proxy
+http://hl7.org/fhir/audit-event-action	5.0.0
+	C	Create
+	D	Delete
+	E	Execute
+	R	Read
+	U	Update
+http://hl7.org/fhir/audit-event-severity	5.0.0
+	alert	Alert
+	critical	Critical
+	debug	Debug
+	emergency	Emergency
+	error	Error
+	informational	Informational
+	notice	Notice
+	warning	Warning
+http://hl7.org/fhir/binding-strength	5.0.0
+	example	Example
+	extensible	Extensible
+	preferred	Preferred
+	required	Required
+http://hl7.org/fhir/biologicallyderived-product-status	5.0.0
+	available	Available
+	unavailable	Unavailable
+http://hl7.org/fhir/biologicallyderived-productcodes	5.0.0
+	e0398	RED BLOOD CELLS|CPD>AS5/450mL/refg|Irr|ResLeu
+	e4377	Apheresis RED BLOOD CELLS|ACD-A/XX/refg|Irradiated|1st container
+	s1128	HPC, APHERESIS/Citrate/XX/refg/Mobilized
+	s1194	HPC, APHERESIS|NS/XX/<=-120C|10% DMSO|Cryopreserved|Mobilized
+	s1195	HPC, APHERESIS|NS/XX/<=-120C|5% DMSO|Cryopreserved|Mobilized
+	s1310	HPC, APHERESIS|None/XX/refg|3rd Party Comp:Yes|Other Additives:Yes|Mobilized|CD34 enriched
+	s1398	HPC, MARROW|NS/XX/rt|Plasma reduced
+	s2598	HPC, MARROW|NS/XX/<=-150C|10% DMSO|3rd Party Comp:Yes|Cryopreserved|RBC reduced
+	t1396	BONE, FEMUR|Frozen|Right|Radiation sterilization
+http://hl7.org/fhir/biologicallyderivedproductdispense-status	5.0.0
+	allocated	Allocated
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	issued	Issued
+	preparation	Preparation
+	returned	Returned
+	unfulfilled	Unfulfilled
+	unknown	Unknown
+http://hl7.org/fhir/bundle-type	5.0.0
+	batch	Batch
+	batch-response	Batch Response
+	collection	Collection
+	document	Document
+	history	History List
+	message	Message
+	searchset	Search Results
+	subscription-notification	Subscription Notification
+	transaction	Transaction
+	transaction-response	Transaction Response
+http://hl7.org/fhir/capability-statement-kind	5.0.0
+	capability	Capability
+	instance	Instance
+	requirements	Requirements
+http://hl7.org/fhir/care-team-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	proposed	Proposed
+	suspended	Suspended
+http://hl7.org/fhir/certainty-rating	5.0.0
+	absent	absent
+	downcode1	reduce rating: -1
+	downcode2	reduce rating: -2
+	downcode3	reduce rating: -3
+	extremely-serious-concern	extremely serious concern
+	high	High quality
+	low	Low quality
+	moderate	Moderate quality
+	no-change	no change to rating
+	no-concern	no serious concern
+	present	present
+	serious-concern	serious concern
+	upcode1	increase rating: +1
+	upcode2	increase rating: +2
+	very-low	Very low quality
+	very-serious-concern	very serious concern
+http://hl7.org/fhir/certainty-type	5.0.0
+	DoseResponseGradient	Dose response gradient
+	Imprecision	Imprecision
+	Inconsistency	Inconsistency
+	Indirectness	Indirectness
+	LargeEffect	Large effect
+	Overall	Overall certainty
+	PlausibleConfounding	Plausible confounding
+	PublicationBias	Publication bias
+	RiskOfBias	Risk of bias
+http://hl7.org/fhir/characteristic-combination	5.0.0
+	all-of	All of
+	any-of	Any of
+	at-least	At least
+	at-most	At most
+	dataset	Dataset
+	net-effect	Net effect
+	statistical	Statistical
+http://hl7.org/fhir/characteristic-offset	5.0.0
+	LNL	Lower Normal Limit
+	UNL	Upper Normal Limit
+http://hl7.org/fhir/chargeitem-status	5.0.0
+	aborted	Aborted
+	billable	Billable
+	billed	Billed
+	entered-in-error	Entered in Error
+	not-billable	Not billable
+	planned	Planned
+	unknown	Unknown
+http://hl7.org/fhir/citation-classification-type	5.0.0
+	citation-source	Citation Source
+	fevir-platform-use	FEvIR Platform Use
+	medline-owner	MEDLINE Citation Owner
+http://hl7.org/fhir/citation-status-type	5.0.0
+	medline-completed	Medline Citation Status of Completed
+	medline-in-data-review	Medline Citation Status of In-Data-Review
+	medline-in-process	Medline Citation Status of In-Process
+	medline-medline	Medline Citation Status of MEDLINE
+	medline-oldmedline	Medline Citation Status of OLDMEDLINE
+	medline-publisher	Medline Citation Status of Publisher
+	medline-pubmed-not-medline	Medline Citation Status of PubMed-not-MEDLINE
+	pubmed-publication-status-aheadofprint	PubMed PublicationStatus of aheadofprint
+	pubmed-publication-status-epublish	PubMed PublicationStatus of epublish
+	pubmed-publication-status-ppublish	PubMed PublicationStatus of ppublish
+	pubmed-pubstatus-accepted	PubMed Pubstatus of Accepted
+	pubmed-pubstatus-aheadofprint	PubMed Pubstatus of aheadofprint
+	pubmed-pubstatus-ecollection	PubMed Pubstatus of Ecollection
+	pubmed-pubstatus-entrez	PubMed Pubstatus of Entrez
+	pubmed-pubstatus-epublish	PubMed Pubstatus of Epublish
+	pubmed-pubstatus-medline	PubMed Pubstatus of Medline
+	pubmed-pubstatus-medliner	PubMed Pubstatus of Medliner
+	pubmed-pubstatus-pmc	PubMed Pubstatus of PMC
+	pubmed-pubstatus-pmc-release	PubMed Pubstatus of PMC release
+	pubmed-pubstatus-pmcr	PubMed Pubstatus of PMCr
+	pubmed-pubstatus-ppublish	PubMed Pubstatus of Ppublish
+	pubmed-pubstatus-premedline	PubMed Pubstatus of Premedline
+	pubmed-pubstatus-pubmed	PubMed Pubstatus of PubMed
+	pubmed-pubstatus-pubmedr	PubMed Pubstatus of PubMedr
+	pubmed-pubstatus-received	PubMed Pubstatus of Received
+	pubmed-pubstatus-retracted	PubMed Pubstatus of Retracted
+	pubmed-pubstatus-revised	PubMed Pubstatus of Revised
+http://hl7.org/fhir/citation-summary-style	5.0.0
+	acs	American Chemical Society
+	ama11	American Medical Association 11th edition
+	apa6	American Psychological Association 6th edition
+	apa7	American Psychological Association 7th edition
+	asa6	American Sociological Association 6th edition
+	chicago-a-17	Chicago Style Version 17 Author Date
+	chicago-b-17	Chicago Style Version 17 Full note
+	cochrane	Cochrane Style
+	comppub	Computable Publishing
+	elsevier-harvard	Elsevier-Harvard Style
+	ieee	Institute of Electrical and Electronics Engineers
+	mla8	Modern Language Association 8th edition
+	nature	Nature Referencing style
+	vancouver	Vancouver style
+http://hl7.org/fhir/cited-artifact-abstract-type	5.0.0
+	autotranslated	Different language derived from autotranslation
+	different-publisher	Different publisher for abstract
+	duplicate-pmid	Different text in additional Medline entry
+	earlier-abstract	Different text in an earlier version
+	language	Different language
+	long-abstract	Long abstract
+	plain-language	Plain language
+	primary-human-use	Primary human use
+	primary-machine-use	Primary machine use
+	short-abstract	Short abstract
+	truncated	Truncated
+http://hl7.org/fhir/cited-artifact-classification-type	5.0.0
+	chemical	Chemical
+	citation-subset	Citation subset
+	coverage	Coverage
+	keyword	Keyword
+	knowledge-artifact-type	Knowledge Artifact Type
+	mesh-heading	MeSH heading
+	publication-type	Publication type
+	publishing-model	Publishing Model
+	supplemental-mesh-disease	Supplemental MeSH for Disease
+	supplemental-mesh-organism	Supplemental MeSH for Organism
+	supplemental-mesh-protocol	Supplemental MeSH for Protocol
+http://hl7.org/fhir/cited-artifact-part-type	5.0.0
+	article-set	Part of an article set
+	figures	figures
+	lines	lines
+	pages	pages
+	paragraphs	paragraphs
+	sections	sections
+	supplement	Supplement or Appendix
+	supplement-subpart	Supplement or Appendix Subpart
+	tables	tables
+http://hl7.org/fhir/cited-artifact-status-type	5.0.0
+	accepted	Accepted
+	active	Active
+	approved	Approved
+	archived	Archived
+	created	Created
+	draft	Draft
+	post-review-pre-published	Post review pre published
+	pre-review	Pre review
+	published-early-form	Published early form
+	published-final-form	Published final form
+	rejected	Rejected
+	retracted	Retracted
+	submitted	Submitted
+	under-review	Under review
+	unknown	Unknown
+	withdrawn	Withdrawn
+http://hl7.org/fhir/cited-medium	5.0.0
+	internet	Internet
+	internet-without-issue	Internet without issue
+	offline-digital-storage	Offline Digital Storage
+	offline-digital-storage-without-issue	Offline Digital Storage without issue
+	print	Print
+	print-without-issue	Print without issue
+http://hl7.org/fhir/claim-decision	5.0.0
+	approved	Approved
+	denied	Denied
+	partial	Partial
+	pending	Pending
+http://hl7.org/fhir/claim-decision-reason	5.0.0
+	0001	Not medically necessary
+	0002	Prior authorization not obtained
+	0003	Provider out-of-network
+	0004	Service inconsistent with patient age
+	0005	Benefit limits exceeded
+http://hl7.org/fhir/claim-outcome	5.0.0
+	complete	Processing Complete
+	error	Error
+	partial	Partial Processing
+	queued	Queued
+http://hl7.org/fhir/claim-use	5.0.0
+	claim	Claim
+	preauthorization	Preauthorization
+	predetermination	Predetermination
+http://hl7.org/fhir/clinical-use-definition-category	5.0.0
+	DriveAndMachines	Effects on Ability to Drive and Use Machines
+	Overdose	Overdose
+	Pregnancy	Pregnancy and Lactation
+http://hl7.org/fhir/clinical-use-definition-type	5.0.0
+	contraindication	Contraindication
+	indication	Indication
+	interaction	Interaction
+	undesirable-effect	Undesirable Effect
+	warning	Warning
+http://hl7.org/fhir/code-search-support	5.0.0
+	in-compose	In Compose
+	in-compose-or-expansion	In Compose Or Expansion
+	in-expansion	In Expansion
+http://hl7.org/fhir/codesystem-content-mode	5.0.0
+	complete	Complete
+	example	Example
+	fragment	Fragment
+	not-present	Not Present
+	supplement	Supplement
+http://hl7.org/fhir/codesystem-hierarchy-meaning	5.0.0
+	classified-with	Classified With
+	grouped-by	Grouped By
+	is-a	Is-A
+	part-of	Part Of
+http://hl7.org/fhir/combined-dose-form	5.0.0
+	100000073366	Powder and solvent for oral solution
+	100000073651	Powder and solvent for oral suspension
+	100000073774	Eye drops, powder and solvent for solution
+	100000073781	Eye drops, powder and solvent for suspension
+	100000073801	Ear drops, powder and solvent for suspension
+	100000073860	Powder and solvent for solution for infusion
+	100000073868	Powder and solvent for solution for injection
+	100000073869	Powder and solvent for suspension for injection
+	100000073884	Powder and solvent for implantation paste
+	100000073891	Endotracheopulmonary instillation, powder and solvent for solution
+	100000073892	Powder and solvent for endocervical gel
+	100000073941	Powder and solvent for sealant
+	100000073972	Concentrate and solvent for concentrate for solution for infusion
+	100000073973	Concentrate and solvent for cutaneous use
+	100000073974	Concentrate and solvent for injection
+	100000073975	Concentrate and solvent for solution for infusion
+	100000073987	Concentrate and diluent for solution for infusion
+	100000073988	Concentrate and solvent for cutaneous solution
+	100000073989	Concentrate and solvent for solution for injection
+	100000073990	Concentrate and solvent for suspension for injection
+	100000073999	Granules and solvent for suspension for injection
+	100000074015	Powder and solvent for concentrate for solution for infusion
+	100000074016	Powder and solvent for cutaneous solution
+	100000074017	Powder and solvent for gingival gel
+	100000074018	Powder and solvent for prolonged-release suspension for injection
+	100000074030	Powder and solvent for endosinusial solution
+	100000074031	Powder and solvent for intraocular instillation solution
+	100000074032	Powder and suspension for suspension for injection
+	100000074048	Suspension and effervescent granules for oral suspension
+	100000074051	Tablet and solvent for rectal suspension
+	100000074053	Powder and solvent for dental gel
+	100000074056	Gas and solvent for dispersion for injection/infusion
+	100000074057	Powder and solvent for solution for injection/infusion
+	100000074061	Suspension and solution for spray
+	100000074064	Tablet and powder for oral solution
+	100000075580	Emulsion and suspension for emulsion for injection
+	100000075584	Powder and solvent for dispersion for injection
+	100000075587	Powder for mouth wash
+	100000116137	Lyophilisate and solvent for solution for injection
+	100000116141	Fibrin sealant-powder and solvent for fibrin sealant
+	100000116155	Granules and solvent for oral suspension
+	100000116160	Lyophilisate and solvent for suspension for injection
+	100000116172	Powder and gel for gel
+	100000116173	Powder and solution for solution for injection
+	100000116174	Powder and solvent for epilesional solution
+	100000116175	Powder and solvent for intravesical solution
+	100000116176	Powder and solvent for intravesical suspension
+	100000116177	Powder and solvent for nebuliser solution
+	100000116179	Powder, dispersion and solvent for concentrate for dispersion for infusion
+	100000125746	Powder and solvent for emulsion for injection
+	100000125747	Nasal drops, powder and solvent for solution
+	100000125777	Suspension and solvent for suspension for injection
+	100000136318	Concentrate and solvent for solution for injection/infusion
+	100000136325	Powder and solvent for solution for injection/skin-prick test
+	100000136558	Lyophilisate and solvent for suspension for nasal administration
+	100000136560	Powder and solvent for solution for sealant
+	100000136907	Solution for dispersion for injection/infusion
+	100000143502	Powder and solution for dental cement
+	100000143546	Endotracheopulmonary instillation, powder and solvent for suspension
+	100000143552	Powder, solvent and matrix for implantation matrix
+	100000156068	Nasal drops, lyophilisate and solvent for suspension
+	100000157796	Lyophilisate and suspension for suspension for injection
+	100000164467	Powder for concentrate and solution for solution for infusion
+	100000169997	Powder and solution for bee-hive solution
+	100000170588	Suspension and solvent for oral spray
+	100000171127	Lyophilisate and solvent for oral suspension
+	100000171193	Concentrate and solvent for concentrate for oral spray, suspension
+	100000171238	Lyophilisate and solvent for oculonasal suspension
+	100000171935	Emulsion and lyophilisate for suspension for injection
+	100000174065	Powder and solvent for syrup
+	200000002161	Nasal spray, lyophilisate and solvent for suspension
+	200000002287	Powder and solution for bee-hive dispersion
+	200000004201	Solution and dispersion for nebuliser dispersion
+	200000004819	Effervescent powder and powder for oral suspension
+	200000004820	Lyophilisate and solvent for emulsion for injection
+	200000005547	Powder and solution for suspension for injection
+	200000010382	Lyophilisate and solvent for suspension for nasal spray or injection
+http://hl7.org/fhir/compartment-type	5.0.0
+	Device	Device
+	Encounter	Encounter
+	EpisodeOfCare	EpisodeOfCare
+	Patient	Patient
+	Practitioner	Practitioner
+	RelatedPerson	RelatedPerson
+http://hl7.org/fhir/composition-attestation-mode	5.0.0
+	legal	Legal
+	official	Official
+	personal	Personal
+	professional	Professional
+http://hl7.org/fhir/composition-status	5.0.0
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	corrected	Corrected
+	deprecated	Deprecated
+	entered-in-error	Entered in Error
+	final	Final
+	partial	Partial
+	preliminary	Preliminary
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/concept-map-relationship	5.0.0
+	equivalent	Equivalent
+	not-related-to	Not Related To
+	related-to	Related To
+	source-is-broader-than-target	Source Is Broader Than Target
+	source-is-narrower-than-target	Source Is Narrower Than Target
+http://hl7.org/fhir/concept-property-type	5.0.0
+	Coding	Coding (external reference)
+	boolean	boolean
+	code	code (internal reference)
+	dateTime	dateTime
+	decimal	decimal
+	integer	integer
+	string	string
+http://hl7.org/fhir/conceptmap-attribute-type	5.0.0
+	Coding	Coding
+	Quantity	Quantity
+	boolean	boolean
+	code	code
+	string	string
+http://hl7.org/fhir/conceptmap-property-type	5.0.0
+	Coding	Coding (external reference)
+	boolean	boolean
+	code	code
+	dateTime	dateTime
+	decimal	decimal
+	integer	integer
+	string	string
+http://hl7.org/fhir/conceptmap-unmapped-mode	5.0.0
+	fixed	Fixed Code
+	other-map	Other Map
+	use-source-code	Use Provided Source Code
+http://hl7.org/fhir/condition-precondition-type	5.0.0
+	sensitive	Sensitive
+	specific	Specific
+http://hl7.org/fhir/condition-questionnaire-purpose	5.0.0
+	diff-diagnosis	Diff Diagnosis
+	outcome	Outcome
+	preadmit	Pre-admit
+http://hl7.org/fhir/conditional-delete-status	5.0.0
+	multiple	Multiple Deletes Supported
+	not-supported	Not Supported
+	single	Single Deletes Supported
+http://hl7.org/fhir/conditional-read-status	5.0.0
+	full-support	Full Support
+	modified-since	If-Modified-Since
+	not-match	If-None-Match
+	not-supported	Not Supported
+http://hl7.org/fhir/consent-data-meaning	5.0.0
+	authoredby	AuthoredBy
+	dependents	Dependents
+	instance	Instance
+	related	Related
+http://hl7.org/fhir/consent-provision-type	5.0.0
+	deny	Deny
+	permit	Permit
+http://hl7.org/fhir/consent-state-codes	5.0.0
+	active	Active
+	draft	Pending
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	not-done	Abandoned
+	unknown	Unknown
+http://hl7.org/fhir/constraint-severity	5.0.0
+	error	Error
+	warning	Warning
+http://hl7.org/fhir/contact-point-system	5.0.0
+	email	Email
+	fax	Fax
+	other	Other
+	pager	Pager
+	phone	Phone
+	sms	SMS
+	url	URL
+http://hl7.org/fhir/contact-point-use	5.0.0
+	home	Home
+	mobile	Mobile
+	old	Old
+	temp	Temp
+	work	Work
+http://hl7.org/fhir/contributor-role	5.0.0
+	author	Author/Creator
+	editor	Editor
+	endorser	Endorser
+	funder	Funder
+	informant	Informant
+	publisher	Publisher
+	reviewer	Reviewer
+http://hl7.org/fhir/contributor-summary-source	5.0.0
+	article-copy	Copied from article
+	citation-manager	Reported by citation manager
+	custom	custom format
+	publisher-data	Publisher provided
+http://hl7.org/fhir/contributor-summary-style	5.0.0
+	a1full	First author (full name) et al
+	a1init	First author (last name first initials) et al
+	a3full	First 3 authors (full name) et al
+	a3init	First 3 authors (last name first initials) et al
+	a6full	First 6 authors (full name) et al
+	a6init	First 6 authors (last name first initials) et al
+	aallfull	All authors (full name)
+	aallfullwithampersand	All authors (full name) with an ampersand before last author
+	aallfullwithand	All authors (full name) with and before last author
+	aallinit	All authors (last name first initials)
+	aallinitwithampersand	All authors (last name first initials) with an ampersand before last author
+	aallinitwithand	All authors (last name first initials) with and before last author
+	contr-full-by-contr	Contributorship statement listed by contribution with full names
+	contr-full-by-person	Contributorship statement listed by person with full names
+	contr-init-by-contr	Contributorship statement listed by contribution with initials
+	contr-init-by-person	Contributorship statement listed by person with initials
+http://hl7.org/fhir/contributor-summary-type	5.0.0
+	acknowledgement-list	Acknowledgment list
+	acknowledgment-statement	Acknowledgment statement
+	author-string	Author string
+	competing-interests-statement	Competing interests statement
+	contributorship-list	Contributorship list
+	contributorship-statement	Contributorship statement
+	funding-statement	Funding statement
+http://hl7.org/fhir/contributor-type	5.0.0
+	author	Author
+	editor	Editor
+	endorser	Endorser
+	reviewer	Reviewer
+http://hl7.org/fhir/coverage-kind	5.0.0
+	insurance	Insurance
+	other	Other
+	self-pay	Self-pay
+http://hl7.org/fhir/datestype	5.0.0
+	card-issued	Card Issued
+	claim-received	Claim Received
+	service-expected	Service Expected
+http://hl7.org/fhir/days-of-week	5.0.0
+	fri	Friday
+	mon	Monday
+	sat	Saturday
+	sun	Sunday
+	thu	Thursday
+	tue	Tuesday
+	wed	Wednesday
+http://hl7.org/fhir/definition-method	5.0.0
+	mean	Mean
+	mean-of-mean	Mean of Means
+	mean-of-median	Mean of Medians
+	median	Median
+	median-of-mean	Median of Means
+	median-of-median	Median of Medians
+	non-systematic-assessment	Non-Systematic Assessment
+	systematic-assessment	Systematic Assessment
+http://hl7.org/fhir/detectedissue-severity	5.0.0
+	high	High
+	low	Low
+	moderate	Moderate
+http://hl7.org/fhir/detectedissue-status	5.0.0
+	mitigated	Mitigated
+http://hl7.org/fhir/device-action	5.0.0
+	explanted	Explanted
+	implanted	Implanted
+	manipulated	Manipulated
+http://hl7.org/fhir/device-availability-status	5.0.0
+	available	Available
+	damaged	Damaged
+	destroyed	Destroyed
+	lost	Lost
+http://hl7.org/fhir/device-category	5.0.0
+	active	Active
+	communicating	communicating
+	dme	Durable Medical Equipment
+	home-use	Maintenance
+	implantable	Implantable
+	in-vitro	In vitro
+	point-of-care	Point of Care
+	reusable	Reusable
+	single-use	Single Use
+	software	Software
+http://hl7.org/fhir/device-correctiveactionscope	5.0.0
+	lot-numbers	Lot Numbers
+	model	Model
+	serial-numbers	Serial Numbers
+http://hl7.org/fhir/device-nametype	5.0.0
+	patient-reported-name	Patient Reported name
+	registered-name	Registered name
+	user-friendly-name	User Friendly name
+http://hl7.org/fhir/device-operation-mode	5.0.0
+	demo	Demo
+	maintenance	Maintenance
+	normal	Normal
+	service	Service
+	test	Test
+http://hl7.org/fhir/device-productidentifierinudi	5.0.0
+	biological-source	Biological source
+	expiration-date	Expiration date
+	lot-number	Lot Number
+	manufactured-date	Manufactured date
+	serial-number	Serial Number
+	software-version	Software Version
+http://hl7.org/fhir/device-specification-category	5.0.0
+	communication	Communication
+	electrical	Electrical
+	exchange	Exchange
+	material	Material
+	measurement	Measurement
+	performance	Performance
+	risk-class	Risk Class
+http://hl7.org/fhir/device-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/deviceassociation-operationstatus	5.0.0
+	defective	Stand By
+	off	Off
+	on	On
+	standby	Stand By
+	unknown	Unknown
+http://hl7.org/fhir/deviceassociation-status	5.0.0
+	attached	Attached
+	entered-in-error	Entered in Error
+	explanted	Explanted
+	implanted	Implanted
+	unknown	Unknown
+http://hl7.org/fhir/deviceassociation-status-reason	5.0.0
+	attached	Attached
+	disconnected	Disconnected
+	failed	Failed
+	placed	placed
+	replaced	Replaced
+http://hl7.org/fhir/devicedefinition-regulatory-identifier-type	5.0.0
+	basic	Basic
+	license	License
+	master	Master
+http://hl7.org/fhir/devicedefinition-relationtype	5.0.0
+	gateway	Gateway
+	previous	Previous
+	replaces	Replaces
+http://hl7.org/fhir/devicedispense-status	5.0.0
+	cancelled	Cancelled
+	completed	Completed
+	declined	Declined
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	on-hold	On Hold
+	preparation	Preparation
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/deviceusage-adherence-code	5.0.0
+	always	Always
+	never	Never
+	sometimes	Sometimes
+http://hl7.org/fhir/deviceusage-adherence-reason	5.0.0
+	broken	Broken
+	burned	Burned
+	forgot	Forgot
+	lost	Lost
+	prescribed	Prescribed
+	stolen	Stolen
+http://hl7.org/fhir/deviceusage-status	5.0.0
+	active	Active
+	completed	Completed
+	entered-in-error	Entered in Error
+	intended	Intended
+	not-done	Not done
+	on-hold	On Hold
+	stopped	Stopped
+http://hl7.org/fhir/diagnostic-report-status	5.0.0
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	corrected	Corrected
+	entered-in-error	Entered in Error
+	final	Final
+	modified	Modified
+	partial	Partial
+	preliminary	Preliminary
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/discriminator-type	5.0.0
+	exists	Exists
+	pattern	Pattern
+	position	Position
+	profile	Profile
+	type	Type
+	value	Value
+http://hl7.org/fhir/document-mode	5.0.0
+	consumer	Consumer
+	producer	Producer
+http://hl7.org/fhir/document-reference-status	5.0.0
+	current	Current
+	entered-in-error	Entered in Error
+	superseded	Superseded
+http://hl7.org/fhir/document-relationship-type	5.0.0
+	appends	Appends
+	incorporates	Incorporates
+	replaces	Replaces
+	signs	Signs
+	summarizes	Summarizes
+	transforms	Transforms
+http://hl7.org/fhir/eligibility-outcome	5.0.0
+	complete	Processing Complete
+	error	Error
+	partial	Partial Processing
+	queued	Queued
+http://hl7.org/fhir/eligibilityrequest-purpose	5.0.0
+	auth-requirements	Coverage auth-requirements
+	benefits	Coverage benefits
+	discovery	Coverage Discovery
+	validation	Coverage Validation
+http://hl7.org/fhir/eligibilityresponse-purpose	5.0.0
+	auth-requirements	Coverage auth-requirements
+	benefits	Coverage benefits
+	discovery	Coverage Discovery
+	validation	Coverage Validation
+http://hl7.org/fhir/encounter-diagnosis-use	5.0.0
+	final	Final
+	working	Working
+http://hl7.org/fhir/encounter-location-status	5.0.0
+	active	Active
+	completed	Completed
+	planned	Planned
+	reserved	Reserved
+http://hl7.org/fhir/encounter-reason-use	5.0.0
+	AD	Admitting Diagnosis
+	CC	Chief Complaint
+	HC	Health Concern
+	HM	Health Maintenance (including screening)
+	RV	Reason for Visit
+http://hl7.org/fhir/encounter-status	5.0.0
+	cancelled	Cancelled
+	completed	Completed
+	discharged	Discharged
+	discontinued	Discontinued
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	on-hold	On Hold
+	planned	Planned
+	unknown	Unknown
+http://hl7.org/fhir/endpoint-environment	5.0.0
+	dev	Development
+	prod	Production
+	staging	Staging
+	test	Test
+	train	Training
+http://hl7.org/fhir/endpoint-status	5.0.0
+	active	Active
+	entered-in-error	Entered in error
+	error	Error
+	off	Off
+	suspended	Suspended
+http://hl7.org/fhir/enrollment-outcome	5.0.0
+	complete	Processing Complete
+	error	Error
+	partial	Partial Processing
+	queued	Queued
+http://hl7.org/fhir/episode-of-care-status	5.0.0
+	active	Active
+	cancelled	Cancelled
+	entered-in-error	Entered in Error
+	finished	Finished
+	onhold	On Hold
+	planned	Planned
+	waitlist	Waitlist
+http://hl7.org/fhir/event-capability-mode	5.0.0
+	receiver	Receiver
+	sender	Sender
+http://hl7.org/fhir/event-timing	5.0.0
+	AFT	Afternoon
+	AFT.early	Early Afternoon
+	AFT.late	Late Afternoon
+	EVE	Evening
+	EVE.early	Early Evening
+	EVE.late	Late Evening
+	IMD	Immediate
+	MORN	Morning
+	MORN.early	Early Morning
+	MORN.late	Late Morning
+	NIGHT	Night
+	NOON	Noon
+	PHS	After Sleep
+http://hl7.org/fhir/evidence-classifier-code	5.0.0
+	AllocConcealNotStated	Allocation concealment not stated
+	BaselineImbalance	Baseline imbalances
+	COVID19HumanResearch	COVID-19 human data in population, exposure, or outcome
+	COVID19Relevant	COVID-19 relevant (but not specific) article
+	COVID19Specific	COVID-19 specific article
+	Diagnosis	Article about diagnosis
+	EarlyTrialTermination	Early trial termination
+	Guideline	Article includes guideline
+	NoBlinding	No blinding
+	NoITT	No intention-to-treat analysis
+	NotAssessed	Not rated, not assessed
+	NotResearchNotGuideline	Article is neither research nor guideline
+	OriginalResearch	Article includes original research
+	PreliminaryAnalysis	Preliminary analysis
+	Preprint	Preprint (not final publication)
+	PreventionAndControl	Article about prevention and control
+	PrognosisPrediction	Article about prognosis or prediction
+	RatedAsCaseControl	classified as case-control study
+	RatedAsComparativeCohort	classified as comparative cohort study (observational)
+	RatedAsControlledTrial	classified as nonrandomized controlled trial (experimental)
+	RatedAsMixedMethods	classified as mixed-methods study
+	RatedAsNo	Rated as no, negative, absent, or exclude
+	RatedAsOther	classified as other concept (not elsewhere classified)
+	RatedAsRCT	classified as randomized controlled trial
+	RatedAsUncontrolledSeries	classified as uncontrolled cohort (case series)
+	RatedAsYes	Rated as yes, affirmative, positive, present, or include
+	ResearchProtocol	Article provides protocol without results
+	ResearchSynthesis	Article includes synthesis of research
+	RiskOfBias	Risk of bias assessment
+	SubgroupAnalysis	Subgroup analysis
+	Treatment	Article about treatment
+http://hl7.org/fhir/evidence-report-section	5.0.0
+	Assertion	Assertion
+	Certainty-of-Evidence	Certainty of Evidence
+	Column-Header	Column Header
+	Column-Headers	Column Headers
+	Control-group-alone-Evidence	Evidence Results for the control exposure only
+	Efficacy-outcomes	Efficacy-outcomes
+	Evidence	Evidence Results
+	Evidence-Classifier	Evidence Classifier section
+	EvidenceVariable	Evidence Variables used
+	EvidenceVariable-exposure	Evidence Variable in variable role Exposure
+	EvidenceVariable-intended	Evidence Variables intended for interpretation
+	EvidenceVariable-observed	Evidence Variables actually observed
+	EvidenceVariable-outcome	Evidence Variable in variable role Outcome (MeasuredVariable)
+	EvidenceVariable-population	Evidence Variable in variable role Population
+	Harms-outcomes	Harms outcomes
+	Header	Header
+	Intervention-group-alone-Evidence	Evidence Results for the intervention exposure only
+	Intervention-vs-Control-Evidence	Evidence Results for comparison of Intervention and Control
+	Reasons	Reasons
+	References	References
+	Row-Headers	Row Headers
+	SampleSize	Sample Size
+	SummaryOfBodyOfEvidenceFindings	Summary of Body of Evidence Findings
+	SummaryOfIndividualStudyFindings	Summary of Individual Study Findings
+	Table	Table
+	Tables	Tables
+	Text-Summary	Text Summary
+	Warnings	Warnings
+http://hl7.org/fhir/evidence-report-type	5.0.0
+	classification	Classification
+	resources-compiled	Resource Compilation
+	search-results	Search Results
+	text-structured	Structured Text
+http://hl7.org/fhir/evidence-variable-event	5.0.0
+	condition-detection	Detection of Condition
+	condition-treatment	Treatment of Condition
+	hospital-admission	Hospital Admission
+	hospital-discharge	Hospital Discharge
+	operative-procedure	Operative Procedure
+	study-start	Study Start
+	treatment-start	Start of Treatment
+http://hl7.org/fhir/examplescenario-actor-type	5.0.0
+	person	Person
+	system	System
+http://hl7.org/fhir/explanationofbenefit-status	5.0.0
+	active	Active
+	cancelled	Cancelled
+	draft	Draft
+	entered-in-error	Entered In Error
+http://hl7.org/fhir/extension-context-type	5.0.0
+	element	Element ID
+	extension	Extension URL
+	fhirpath	FHIRPath
+http://hl7.org/fhir/fhir-format-type	5.0.0
+	json	JSON
+	ttl	TTL
+	xml	XML
+http://hl7.org/fhir/fhir-old-types	5.0.0
+	BodySite	BodySite
+	CatalogEntry	CatalogEntry
+	Conformance	Conformance
+	DataElement	DataElement
+	DeviceComponent	DeviceComponent
+	DeviceUseRequest	DeviceUseRequest
+	DeviceUseStatement	DeviceUseStatement
+	DiagnosticOrder	DiagnosticOrder
+	DocumentManifest	DocumentManifest
+	EffectEvidenceSynthesis	EffectEvidenceSynthesis
+	EligibilityRequest	EligibilityRequest
+	EligibilityResponse	EligibilityResponse
+	ExpansionProfile	ExpansionProfile
+	ImagingManifest	ImagingManifest
+	ImagingObjectSelection	ImagingObjectSelection
+	Media	Media
+	MedicationOrder	MedicationOrder
+	MedicationUsage	MedicationUsage
+	MedicinalProduct	MedicinalProduct
+	MedicinalProductAuthorization	MedicinalProductAuthorization
+	MedicinalProductContraindication	MedicinalProductContraindication
+	MedicinalProductIndication	MedicinalProductIndication
+	MedicinalProductIngredient	MedicinalProductIngredient
+	MedicinalProductInteraction	MedicinalProductInteraction
+	MedicinalProductManufactured	MedicinalProductManufactured
+	MedicinalProductPackaged	MedicinalProductPackaged
+	MedicinalProductPharmaceutical	MedicinalProductPharmaceutical
+	MedicinalProductUndesirableEffect	MedicinalProductUndesirableEffect
+	Order	Order
+	OrderResponse	OrderResponse
+	ProcedureRequest	ProcedureRequest
+	ProcessRequest	ProcessRequest
+	ProcessResponse	ProcessResponse
+	ReferralRequest	ReferralRequest
+	RequestGroup	RequestGroup
+	ResearchDefinition	ResearchDefinition
+	ResearchElementDefinition	ResearchElementDefinition
+	RiskEvidenceSynthesis	RiskEvidenceSynthesis
+	Sequence	Sequence
+	ServiceDefinition	ServiceDefinition
+	SubstanceSpecification	SubstanceSpecification
+http://hl7.org/fhir/fhir-types	5.0.0
+	Account	Account
+	ActivityDefinition	ActivityDefinition
+	ActorDefinition	ActorDefinition
+	Address	Address
+	AdministrableProductDefinition	AdministrableProductDefinition
+	AdverseEvent	AdverseEvent
+	Age	Age
+	AllergyIntolerance	AllergyIntolerance
+	Annotation	Annotation
+	Appointment	Appointment
+	AppointmentResponse	AppointmentResponse
+	ArtifactAssessment	ArtifactAssessment
+	Attachment	Attachment
+	AuditEvent	AuditEvent
+	Availability	Availability
+	BackboneElement	BackboneElement
+	BackboneType	BackboneType
+	Base	Base
+	Basic	Basic
+	Binary	Binary
+	BiologicallyDerivedProduct	BiologicallyDerivedProduct
+	BiologicallyDerivedProductDispense	BiologicallyDerivedProductDispense
+	BodyStructure	BodyStructure
+	Bundle	Bundle
+	CanonicalResource	CanonicalResource
+	CapabilityStatement	CapabilityStatement
+	CarePlan	CarePlan
+	CareTeam	CareTeam
+	ChargeItem	ChargeItem
+	ChargeItemDefinition	ChargeItemDefinition
+	Citation	Citation
+	Claim	Claim
+	ClaimResponse	ClaimResponse
+	ClinicalImpression	ClinicalImpression
+	ClinicalUseDefinition	ClinicalUseDefinition
+	CodeSystem	CodeSystem
+	CodeableConcept	CodeableConcept
+	CodeableReference	CodeableReference
+	Coding	Coding
+	Communication	Communication
+	CommunicationRequest	CommunicationRequest
+	CompartmentDefinition	CompartmentDefinition
+	Composition	Composition
+	ConceptMap	ConceptMap
+	Condition	Condition
+	ConditionDefinition	ConditionDefinition
+	Consent	Consent
+	ContactDetail	ContactDetail
+	ContactPoint	ContactPoint
+	Contract	Contract
+	Contributor	Contributor
+	Count	Count
+	Coverage	Coverage
+	CoverageEligibilityRequest	CoverageEligibilityRequest
+	CoverageEligibilityResponse	CoverageEligibilityResponse
+	DataRequirement	DataRequirement
+	DataType	DataType
+	DetectedIssue	DetectedIssue
+	Device	Device
+	DeviceAssociation	DeviceAssociation
+	DeviceDefinition	DeviceDefinition
+	DeviceDispense	DeviceDispense
+	DeviceMetric	DeviceMetric
+	DeviceRequest	DeviceRequest
+	DeviceUsage	DeviceUsage
+	DiagnosticReport	DiagnosticReport
+	Distance	Distance
+	DocumentReference	DocumentReference
+	DomainResource	DomainResource
+	Dosage	Dosage
+	Duration	Duration
+	Element	Element
+	ElementDefinition	ElementDefinition
+	Encounter	Encounter
+	EncounterHistory	EncounterHistory
+	Endpoint	Endpoint
+	EnrollmentRequest	EnrollmentRequest
+	EnrollmentResponse	EnrollmentResponse
+	EpisodeOfCare	EpisodeOfCare
+	EventDefinition	EventDefinition
+	Evidence	Evidence
+	EvidenceReport	EvidenceReport
+	EvidenceVariable	EvidenceVariable
+	ExampleScenario	ExampleScenario
+	ExplanationOfBenefit	ExplanationOfBenefit
+	Expression	Expression
+	ExtendedContactDetail	ExtendedContactDetail
+	Extension	Extension
+	FamilyMemberHistory	FamilyMemberHistory
+	Flag	Flag
+	FormularyItem	FormularyItem
+	GenomicStudy	GenomicStudy
+	Goal	Goal
+	GraphDefinition	GraphDefinition
+	Group	Group
+	GuidanceResponse	GuidanceResponse
+	HealthcareService	HealthcareService
+	HumanName	HumanName
+	Identifier	Identifier
+	ImagingSelection	ImagingSelection
+	ImagingStudy	ImagingStudy
+	Immunization	Immunization
+	ImmunizationEvaluation	ImmunizationEvaluation
+	ImmunizationRecommendation	ImmunizationRecommendation
+	ImplementationGuide	ImplementationGuide
+	Ingredient	Ingredient
+	InsurancePlan	InsurancePlan
+	InventoryItem	InventoryItem
+	InventoryReport	InventoryReport
+	Invoice	Invoice
+	Library	Library
+	Linkage	Linkage
+	List	List
+	Location	Location
+	ManufacturedItemDefinition	ManufacturedItemDefinition
+	MarketingStatus	MarketingStatus
+	Measure	Measure
+	MeasureReport	MeasureReport
+	Medication	Medication
+	MedicationAdministration	MedicationAdministration
+	MedicationDispense	MedicationDispense
+	MedicationKnowledge	MedicationKnowledge
+	MedicationRequest	MedicationRequest
+	MedicationStatement	MedicationStatement
+	MedicinalProductDefinition	MedicinalProductDefinition
+	MessageDefinition	MessageDefinition
+	MessageHeader	MessageHeader
+	Meta	Meta
+	MetadataResource	MetadataResource
+	MolecularSequence	MolecularSequence
+	MonetaryComponent	MonetaryComponent
+	Money	Money
+	NamingSystem	NamingSystem
+	Narrative	Narrative
+	NutritionIntake	NutritionIntake
+	NutritionOrder	NutritionOrder
+	NutritionProduct	NutritionProduct
+	Observation	Observation
+	ObservationDefinition	ObservationDefinition
+	OperationDefinition	OperationDefinition
+	OperationOutcome	OperationOutcome
+	Organization	Organization
+	OrganizationAffiliation	OrganizationAffiliation
+	PackagedProductDefinition	PackagedProductDefinition
+	ParameterDefinition	ParameterDefinition
+	Parameters	Parameters
+	Patient	Patient
+	PaymentNotice	PaymentNotice
+	PaymentReconciliation	PaymentReconciliation
+	Period	Period
+	Permission	Permission
+	Person	Person
+	PlanDefinition	PlanDefinition
+	Practitioner	Practitioner
+	PractitionerRole	PractitionerRole
+	PrimitiveType	PrimitiveType
+	Procedure	Procedure
+	ProductShelfLife	ProductShelfLife
+	Provenance	Provenance
+	Quantity	Quantity
+	Questionnaire	Questionnaire
+	QuestionnaireResponse	QuestionnaireResponse
+	Range	Range
+	Ratio	Ratio
+	RatioRange	RatioRange
+	Reference	Reference
+	RegulatedAuthorization	RegulatedAuthorization
+	RelatedArtifact	RelatedArtifact
+	RelatedPerson	RelatedPerson
+	RequestOrchestration	RequestOrchestration
+	Requirements	Requirements
+	ResearchStudy	ResearchStudy
+	ResearchSubject	ResearchSubject
+	Resource	Resource
+	RiskAssessment	RiskAssessment
+	SampledData	SampledData
+	Schedule	Schedule
+	SearchParameter	SearchParameter
+	ServiceRequest	ServiceRequest
+	Signature	Signature
+	Slot	Slot
+	Specimen	Specimen
+	SpecimenDefinition	SpecimenDefinition
+	StructureDefinition	StructureDefinition
+	StructureMap	StructureMap
+	Subscription	Subscription
+	SubscriptionStatus	SubscriptionStatus
+	SubscriptionTopic	SubscriptionTopic
+	Substance	Substance
+	SubstanceDefinition	SubstanceDefinition
+	SubstanceNucleicAcid	SubstanceNucleicAcid
+	SubstancePolymer	SubstancePolymer
+	SubstanceProtein	SubstanceProtein
+	SubstanceReferenceInformation	SubstanceReferenceInformation
+	SubstanceSourceMaterial	SubstanceSourceMaterial
+	SupplyDelivery	SupplyDelivery
+	SupplyRequest	SupplyRequest
+	Task	Task
+	TerminologyCapabilities	TerminologyCapabilities
+	TestPlan	TestPlan
+	TestReport	TestReport
+	TestScript	TestScript
+	Timing	Timing
+	Transport	Transport
+	TriggerDefinition	TriggerDefinition
+	UsageContext	UsageContext
+	ValueSet	ValueSet
+	VerificationResult	VerificationResult
+	VirtualServiceDetail	VirtualServiceDetail
+	VisionPrescription	VisionPrescription
+	base64Binary	base64Binary
+	boolean	boolean
+	canonical	canonical
+	code	code
+	date	date
+	dateTime	dateTime
+	decimal	decimal
+	id	id
+	instant	instant
+	integer	integer
+	integer64	integer64
+	markdown	markdown
+	oid	oid
+	positiveInt	positiveInt
+	string	string
+	time	time
+	unsignedInt	unsignedInt
+	uri	uri
+	url	url
+	uuid	uuid
+	xhtml	xhtml
+http://hl7.org/fhir/filter-operator	5.0.0
+	=	Equals
+	child-of	Child Of
+	descendent-leaf	Descendent Leaf
+	descendent-of	Descendent Of (by subsumption)
+	exists	Exists
+	generalizes	Generalizes (by Subsumption)
+	in	In Set
+	is-a	Is A (by subsumption)
+	is-not-a	Not (Is A) (by subsumption)
+	not-in	Not in Set
+	regex	Regular Expression
+http://hl7.org/fhir/flag-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/fm-status	5.0.0
+	active	Active
+	cancelled	Cancelled
+	draft	Draft
+	entered-in-error	Entered in Error
+http://hl7.org/fhir/focus-characteristic-code	5.0.0
+	citation	Citation
+	clinical-outcomes-observed	Observed outcomes are clinical outcomes
+	comparator	Comparator
+	exposure	Exposure
+	medication-exposures	Medication exposures
+	outcome	Outcome
+	population	Population
+	study-type	Study type
+http://hl7.org/fhir/goal-status	5.0.0
+	accepted	Accepted
+	active	Active
+	cancelled	Cancelled
+	completed	Completed
+	entered-in-error	Entered in Error
+	on-hold	On Hold
+	planned	Planned
+	proposed	Proposed
+	rejected	Rejected
+http://hl7.org/fhir/graph-compartment-rule	5.0.0
+	custom	Custom
+	different	Different
+	identical	Identical
+	matching	Matching
+http://hl7.org/fhir/graph-compartment-use	5.0.0
+	requires	requires
+	where	Where
+http://hl7.org/fhir/group-membership-basis	5.0.0
+	definitional	Definitional
+	enumerated	Enumerated
+http://hl7.org/fhir/group-type	5.0.0
+	animal	Animal
+	careteam	CareTeam
+	device	Device
+	healthcareservice	HealthcareService
+	location	Location
+	organization	Organization
+	person	Person
+	practitioner	Practitioner
+	relatedperson	RelatedPerson
+	specimen	Specimen
+http://hl7.org/fhir/guidance-response-status	5.0.0
+	data-requested	Data Requested
+	data-required	Data Required
+	entered-in-error	Entered In Error
+	failure	Failure
+	in-progress	In Progress
+	success	Success
+http://hl7.org/fhir/guide-page-generation	5.0.0
+	generated	Generated
+	html	HTML
+	markdown	Markdown
+	xml	XML
+http://hl7.org/fhir/history-status	5.0.0
+	completed	Completed
+	entered-in-error	Entered in Error
+	health-unknown	Health Unknown
+	partial	Partial
+http://hl7.org/fhir/http-operations	5.0.0
+	delete	DELETE
+	get	GET
+	head	HEAD
+	options	OPTIONS
+	patch	PATCH
+	post	POST
+	put	PUT
+http://hl7.org/fhir/http-verb	5.0.0
+	DELETE	DELETE
+	GET	GET
+	HEAD	HEAD
+	PATCH	PATCH
+	POST	POST
+	PUT	PUT
+http://hl7.org/fhir/identifier-use	5.0.0
+	official	Official
+	old	Old
+	secondary	Secondary
+	temp	Temp
+	usual	Usual
+http://hl7.org/fhir/identity-assuranceLevel	5.0.0
+	level1	Level 1
+	level2	Level 2
+	level3	Level 3
+	level4	Level 4
+http://hl7.org/fhir/imagingselection-2dgraphictype	5.0.0
+	circle	CIRCLE
+	ellipse	ELLIPSE
+	interpolated	INTERPOLATED
+	point	POINT
+	polyline	POLYLINE
+http://hl7.org/fhir/imagingselection-3dgraphictype	5.0.0
+	ellipse	ELLIPSE
+	ellipsoid	ELLIPSOID
+	multipoint	MULTIPOINT
+	point	POINT
+	polygon	POLYGON
+	polyline	POLYLINE
+http://hl7.org/fhir/imagingselection-status	5.0.0
+	available	Available
+	entered-in-error	Entered in Error
+	unknown	Unknown
+http://hl7.org/fhir/imagingstudy-status	5.0.0
+	available	Available
+	cancelled	Cancelled
+	entered-in-error	Entered in Error
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/ingredient-function	5.0.0
+	AlkalizingAgent	Alkalizing Agent
+	Antioxidant	Antioxidant
+http://hl7.org/fhir/ingredient-manufacturer-role	5.0.0
+	actual	Manufacturer actually makes this particular ingredient
+	allowed	Manufacturer is specifically allowed for this ingredient
+	possible	Manufacturer is known to make this ingredient in general
+http://hl7.org/fhir/ingredient-role	5.0.0
+	100000072072	Active
+	100000072073	Adjuvant
+	100000072082	Excipient
+	100000136065	Starting material for excipient
+	100000136066	Solvent / Diluent
+	100000136178	Raw materials used in the manufacture of the product
+	100000136179	Starting material for active substance
+	100000136561	Overage
+	200000003427	bioenhancer
+http://hl7.org/fhir/interaction-incidence	5.0.0
+	Observed	Observed
+	Theoretical	Theoretical
+http://hl7.org/fhir/interaction-type	5.0.0
+	drug-drug	drug to drug interaction
+	drug-food	drug to food interaction
+	drug-test	drug to laboratory test interaction
+	other	other interaction
+http://hl7.org/fhir/inventoryitem-nametype	5.0.0
+	alias	Alias
+	original-name	Original Name
+	preferred	Preferred
+	trade-name	Trade Name
+http://hl7.org/fhir/inventoryitem-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	unknown	Unknown
+http://hl7.org/fhir/inventoryreport-counttype	5.0.0
+	difference	Difference
+	snapshot	Snapshot
+http://hl7.org/fhir/inventoryreport-status	5.0.0
+	active	Active
+	draft	Draft
+	entered-in-error	Entered in Error
+	requested	Requested
+http://hl7.org/fhir/invoice-status	5.0.0
+	balanced	balanced
+	cancelled	cancelled
+	draft	draft
+	entered-in-error	entered in error
+	issued	issued
+http://hl7.org/fhir/issue-severity	5.0.0
+	error	Error
+	fatal	Fatal
+	information	Information
+	success	Operation Successful
+	warning	Warning
+http://hl7.org/fhir/issue-type	5.0.0
+	business-rule	Business Rule Violation
+	code-invalid	Invalid Code
+	conflict	Edit Version Conflict
+	deleted	Deleted
+	duplicate	Duplicate
+	exception	Exception
+	expired	Session Expired
+	extension	Unacceptable Extension
+	forbidden	Forbidden
+	incomplete	Incomplete Results
+	informational	Informational Note
+	invalid	Invalid Content
+	invariant	Validation rule failed
+	limited-filter	Limited Filter Application
+	lock-error	Lock Error
+	login	Login Required
+	multiple-matches	Multiple Matches
+	no-store	No Store Available
+	not-found	Not Found
+	not-supported	Content not supported
+	processing	Processing Failure
+	required	Required element missing
+	security	Security Problem
+	structure	Structural Issue
+	success	Operation Successful
+	suppressed	Information Suppressed
+	throttled	Throttled
+	timeout	Timeout
+	too-costly	Operation Too Costly
+	too-long	Content Too Long
+	transient	Transient Issue
+	unknown	Unknown User
+	value	Element value invalid
+http://hl7.org/fhir/item-type	5.0.0
+	attachment	Attachment
+	boolean	Boolean
+	coding	Coding
+	date	Date
+	dateTime	Date Time
+	decimal	Decimal
+	display	Display
+	group	Group
+	integer	Integer
+	quantity	Quantity
+	question	Question
+	reference	Reference
+	string	String
+	text	Text
+	time	Time
+	url	Url
+http://hl7.org/fhir/legal-status-of-supply	5.0.0
+	100000072076	Medicinal product not subject to medical prescription
+	100000072077	Medicinal product on medical prescription for renewable or non-renewable delivery
+	100000072078	Medicinal product subject to restricted medical prescription
+	100000072079	Medicinal product on medical prescription for non-renewable delivery
+	100000072084	Medicinal product subject to medical prescription
+	100000072085	Medicinal product subject to special medical prescription
+	100000072086	Medicinal product on medical prescription for renewable delivery
+	100000157313	Medicinal product subject to special and restricted medical prescription
+http://hl7.org/fhir/link-type	5.0.0
+	refer	Refer	Verwijzing
+	replaced-by	Replaced-by	Vervangen door
+	replaces	Replaces	Vervangt
+	seealso	See also	Zie ook
+http://hl7.org/fhir/linkage-type	5.0.0
+	alternate	Alternate Record
+	historical	Historical/Obsolete Record
+	source	Source of Truth
+http://hl7.org/fhir/list-mode	5.0.0
+	changes	Change List
+	snapshot	Snapshot List
+	working	Working List
+http://hl7.org/fhir/list-status	5.0.0
+	current	Current
+	entered-in-error	Entered In Error
+	retired	Retired
+http://hl7.org/fhir/location-characteristic	5.0.0
+	has-icu	has ICU
+	has-iso-ward	isolation ward
+	has-neg-press	negative pressure rooms available
+	has-oxy-nitro	oxygen/nitrogen available
+	has-translation	translation services available
+	wheelchair	Wheelchair accessible
+http://hl7.org/fhir/location-mode	5.0.0
+	instance	Instance
+	kind	Kind
+http://hl7.org/fhir/location-status	5.0.0
+	active	Active
+	inactive	Inactive
+	suspended	Suspended
+http://hl7.org/fhir/manufactured-dose-form	5.0.0
+	100000073362	Oral suspension
+	100000073363	Oral gel
+	100000073364	Powder for oral solution
+	100000073365	Granules for oral solution
+	100000073367	Lyophilisate for suspension
+	100000073368	Powder for syrup
+	100000073369	Soluble tablet
+	100000073370	Herbal tea
+	100000073371	Instant herbal tea
+	100000073372	Granules
+	100000073373	Gastro-resistant granules
+	100000073374	Modified-release granules
+	100000073375	Capsule, hard
+	100000073376	Gastro-resistant capsule, hard
+	100000073377	Chewable capsule, soft
+	100000073378	Prolonged-release capsule, soft
+	100000073379	Modified-release capsule, soft
+	100000073380	Coated tablet
+	100000073642	Oral drops, solution
+	100000073643	Oral drops, suspension
+	100000073644	Oral drops, emulsion
+	100000073645	Oral liquid
+	100000073646	Oral solution
+	100000073647	Oral emulsion
+	100000073648	Oral paste
+	100000073649	Powder for oral suspension
+	100000073650	Granules for oral suspension
+	100000073652	Syrup
+	100000073653	Granules for syrup
+	100000073654	Dispersible tablet
+	100000073655	Oral powder
+	100000073656	Effervescent powder
+	100000073657	Effervescent granules
+	100000073658	Prolonged-release granules
+	100000073659	Cachet
+	100000073660	Capsule, soft
+	100000073661	Gastro-resistant capsule, soft
+	100000073662	Prolonged-release capsule, hard
+	100000073663	Modified-release capsule, hard
+	100000073664	Tablet
+	100000073665	Film-coated tablet
+	100000073666	Orodispersible tablet
+	100000073667	Gastro-resistant tablet
+	100000073668	Modified-release tablet
+	100000073669	Medicated chewing-gum
+	100000073670	Pillules
+	100000073671	Pulsatile-release intraruminal device
+	100000073672	Premix for medicated feeding stuff
+	100000073673	Gargle
+	100000073674	Gargle, powder for solution
+	100000073675	Oromucosal suspension
+	100000073676	Oromucosal spray
+	100000073677	Mouthwash
+	100000073678	Gingival solution
+	100000073679	Oromucosal paste
+	100000073680	Gingival gel
+	100000073681	Effervescent tablet
+	100000073682	Oral lyophilisate
+	100000073683	Prolonged-release tablet
+	100000073684	Chewable tablet
+	100000073685	Oral gum
+	100000073686	Continuous-release intraruminal device
+	100000073687	Lick block
+	100000073688	Medicated pellets
+	100000073689	Concentrate for gargle
+	100000073690	Gargle, tablet for solution
+	100000073691	Oromucosal solution
+	100000073692	Oromucosal drops
+	100000073693	Sublingual spray
+	100000073694	Mouthwash, tablet for solution
+	100000073695	Oromucosal gel
+	100000073696	Oromucosal cream
+	100000073697	Gingival paste
+	100000073698	Sublingual tablet
+	100000073699	Buccal tablet
+	100000073700	Compressed lozenge
+	100000073701	Oromucosal capsule
+	100000073702	Muco-adhesive buccal tablet
+	100000073703	Lozenge
+	100000073704	Pastille
+	100000073705	Dental gel
+	100000073706	Dental insert
+	100000073707	Dental powder
+	100000073708	Dental suspension
+	100000073709	Toothpaste
+	100000073710	Periodontal gel
+	100000073711	Bath additive
+	100000073712	Cream
+	100000073713	Ointment
+	100000073714	Medicated plaster
+	100000073715	Shampoo
+	100000073716	Cutaneous spray, suspension
+	100000073717	Cutaneous liquid
+	100000073718	Concentrate for cutaneous solution
+	100000073719	Cutaneous emulsion
+	100000073720	Cutaneous patch
+	100000073721	Periodontal powder
+	100000073722	Dental stick
+	100000073723	Dental solution
+	100000073724	Dental emulsion
+	100000073725	Periodontal insert
+	100000073726	Gel
+	100000073727	Cutaneous paste
+	100000073728	Cutaneous foam
+	100000073729	Cutaneous spray, solution
+	100000073730	Cutaneous spray, powder
+	100000073731	Cutaneous solution
+	100000073732	Cutaneous suspension
+	100000073733	Cutaneous powder
+	100000073734	Solution for iontophoresis
+	100000073735	Collodion
+	100000073736	Poultice
+	100000073737	Cutaneous sponge
+	100000073738	Collar
+	100000073739	Ear tag
+	100000073740	Dip suspension
+	100000073741	Transdermal patch
+	100000073742	Medicated nail lacquer
+	100000073743	Cutaneous stick
+	100000073744	Impregnated dressing
+	100000073745	Medicated pendant
+	100000073746	Dip solution
+	100000073747	Dip emulsion
+	100000073748	Concentrate for dip suspension
+	100000073749	Powder for dip solution
+	100000073750	Powder for suspension for fish treatment
+	100000073751	Pour-on suspension
+	100000073752	Spot-on solution
+	100000073753	Spot-on emulsion
+	100000073754	Teat dip suspension
+	100000073755	Teat spray solution
+	100000073756	Solution for skin-prick test
+	100000073757	Plaster for provocation test
+	100000073758	Eye gel
+	100000073759	Eye drops, solution
+	100000073760	Eye drops, suspension
+	100000073761	Concentrate for dip solution
+	100000073762	Concentrate for dip emulsion
+	100000073763	Concentrate for solution for fish treatment
+	100000073764	Pour-on solution
+	100000073765	Pour-on emulsion
+	100000073766	Spot-on suspension
+	100000073767	Teat dip solution
+	100000073768	Teat dip emulsion
+	100000073769	Transdermal system
+	100000073770	Solution for skin-scratch test
+	100000073771	Eye cream
+	100000073772	Eye ointment
+	100000073773	Eye drops, emulsion
+	100000073775	Eye drops, solvent for reconstitution
+	100000073776	Eye lotion
+	100000073777	Ophthalmic insert
+	100000073778	Ear cream
+	100000073779	Ear ointment
+	100000073780	Ear drops, suspension
+	100000073782	Eye drops, prolonged-release
+	100000073783	Eye lotion, solvent for reconstitution
+	100000073784	Ophthalmic strip
+	100000073785	Ear gel
+	100000073786	Ear drops, solution
+	100000073787	Ear drops, emulsion
+	100000073788	Ear powder
+	100000073789	Ear spray, suspension
+	100000073790	Ear wash, solution
+	100000073791	Ear tampon
+	100000073792	Nasal cream
+	100000073793	Nasal gel
+	100000073794	Nasal drops, solution
+	100000073795	Nasal drops, emulsion
+	100000073796	Nasal spray, solution
+	100000073797	Nasal spray, emulsion
+	100000073798	Nasal stick
+	100000073799	Vaginal gel
+	100000073800	Vaginal foam
+	100000073802	Ear spray, solution
+	100000073803	Ear spray, emulsion
+	100000073804	Ear wash, emulsion
+	100000073805	Ear stick
+	100000073806	Nasal ointment
+	100000073807	Nasal drops, suspension
+	100000073808	Nasal powder
+	100000073809	Nasal spray, suspension
+	100000073810	Nasal wash
+	100000073811	Vaginal cream
+	100000073812	Vaginal ointment
+	100000073813	Vaginal solution
+	100000073814	Vaginal emulsion
+	100000073815	Pessary
+	100000073816	Vaginal capsule, soft
+	100000073817	Effervescent vaginal tablet
+	100000073818	Vaginal delivery system
+	100000073819	Rectal cream
+	100000073820	Rectal foam
+	100000073821	Vaginal suspension
+	100000073822	Tablet for vaginal solution
+	100000073823	Vaginal capsule, hard
+	100000073824	Vaginal tablet
+	100000073825	Medicated vaginal tampon
+	100000073826	Vaginal sponge
+	100000073827	Rectal gel
+	100000073863	Solution for injection
+http://hl7.org/fhir/map-group-type-mode	5.0.0
+	type-and-types	Default for type + combination
+	types	Default for Type Combination
+http://hl7.org/fhir/map-input-mode	5.0.0
+	source	Source Instance
+	target	Target Instance
+http://hl7.org/fhir/map-model-mode	5.0.0
+	produced	Produced Structure Definition
+	queried	Queried Structure Definition
+	source	Source Structure Definition
+	target	Target Structure Definition
+http://hl7.org/fhir/map-source-list-mode	5.0.0
+	first	First
+	last	Last
+	not_first	All but the first
+	not_last	All but the last
+	only_one	Enforce only one
+http://hl7.org/fhir/map-target-list-mode	5.0.0
+	first	First
+	last	Last
+	share	Share
+	single	single
+http://hl7.org/fhir/map-transform	5.0.0
+	append	append
+	c	c
+	cast	cast
+	cc	cc
+	copy	copy
+	cp	cp
+	create	create
+	dateOp	dateOp
+	escape	escape
+	evaluate	evaluate
+	id	id
+	pointer	pointer
+	qty	qty
+	reference	reference
+	translate	translate
+	truncate	truncate
+	uuid	uuid
+http://hl7.org/fhir/measure-report-status	5.0.0
+	complete	Complete
+	error	Error
+	pending	Pending
+http://hl7.org/fhir/measure-report-type	5.0.0
+	data-exchange	Data Exchange
+	individual	Individual
+	subject-list	Subject List
+	summary	Summary
+http://hl7.org/fhir/medication-cost-category	5.0.0
+	banda	Band A
+	bandb	Band B
+http://hl7.org/fhir/medicationdispense-admin-location	5.0.0
+	community	Community
+	inpatient	Inpatient
+	outpatient	Outpatient
+http://hl7.org/fhir/medicinal-product-additional-monitoring	5.0.0
+	BlackTriangleMonitoring	Requirement for Black Triangle Monitoring
+http://hl7.org/fhir/medicinal-product-confidentiality	5.0.0
+	CommerciallySensitive	Commercially Sensitive
+	NotCommerciallySensitive	Not Commercially Sensitive
+http://hl7.org/fhir/medicinal-product-contact-type	5.0.0
+	PVEnquiries	Pharmacovigilance Enquiry Information
+	ProcedureContactAfter	Person/Company authorised for Communication after procedure
+	ProcedureContactDuring	Person/Company authorised for Communication during procedure
+	ProposedMAH	Proposed Marketing Authorization Holder/Person
+	QPPV	Qualified Person Responsible for Pharmacovigilance
+http://hl7.org/fhir/medicinal-product-cross-reference-type	5.0.0
+	ActualProduct	Link Virtual to Actual Product
+	BrandedProduct	Link Generic to Branded Product
+	GenericProduct	Link Branded to Generic Product
+	InvestigationalProduct	Link to Investigational Product
+	Parallel	Link to Parallel Import Product
+	VirtualProduct	Link Actual to Virtual Product
+http://hl7.org/fhir/medicinal-product-domain	5.0.0
+	Human	Human use
+	HumanAndVeterinary	Human and Veterinary use
+	Veterinary	Veterinary use
+http://hl7.org/fhir/medicinal-product-name-part-type	5.0.0
+	ContainerPart	Container or pack part
+	DelimiterPart	Delimiter part
+	DevicePart	Device part
+	DoseFormPart	Pharmaceutical dose form part
+	FlavorPart	Flavor part
+	FormulationPart	Formulation part
+	FullName	Full name
+	IntendedUsePart	Intended use part
+	InventedNamePart	Invented name part
+	LegacyNamePart	Legacy name
+	PopulationPart	Target population part
+	ScientificNamePart	Scientific name part
+	SpeciesNamePart	Target species name part
+	StrengthPart	Strength part
+	TimeOrPeriodPart	Time/Period part
+	TrademarkOrCompanyPart	Trademark or company name part
+http://hl7.org/fhir/medicinal-product-name-type	5.0.0
+	BAN	British Approved Name
+	INN	International Non-Proprietary Name
+	INNM	Modified International Non-Proprietary Name
+	pINN	Proposed International Non-Proprietary Name
+	rINN	Recommended International Non-Proprietary Name
+http://hl7.org/fhir/medicinal-product-package-type	5.0.0
+	100000073490	Ampoule
+	100000073491	Applicator
+	100000073492	Automatic injection device
+	100000073493	Bag
+	100000073494	Balling gun
+	100000073495	Barrel
+	100000073496	Blister
+	100000073497	Bottle
+	100000073498	Box
+	100000073547	Sachet
+	100000073563	Vial
+	100000143555	Pack
+http://hl7.org/fhir/medicinal-product-pediatric-use	5.0.0
+	Adolescents	Adolescents (12 to < 18 years)
+	Adults	Adults (18 to < 65 years)
+	AdultsAndElderly	Adult and elderly population (> 18 years)
+	All	All
+	Children	Children (2 to < 12 years)
+	Elderly	Elderly (≥ 65 years)
+	InUtero	In utero
+	Infants	Infants and toddlers (28 days – 23 months)
+	Neonate	Neonate
+	PediatricPopulation	Pediatric Population (< 18 years)
+	Prepubertal	Prepubertal children (2 years to onset of puberty)
+	PretermNewborn	Preterm newborn infants (0 – 27 days)
+	PubertalAndPostpubertal	Pubertal and postpubertal adolescents (onset of puberty to < 18 years)
+	TermNewborn	Term newborn infants (0 – 27 days)
+http://hl7.org/fhir/medicinal-product-special-measures	5.0.0
+	Post-authorizationStudies	Requirement to conduct post-authorization studies
+http://hl7.org/fhir/medicinal-product-type	5.0.0
+	InvestigationalProduct	Investigational Medicinal Product
+	MedicinalProduct	Medicinal Product
+http://hl7.org/fhir/message-significance-category	5.0.0
+	consequence	Consequence
+	currency	Currency
+	notification	Notification
+http://hl7.org/fhir/message-transport	5.0.0
+	ftp	FTP
+	http	HTTP
+	mllp	MLLP
+http://hl7.org/fhir/messageheader-response-request	5.0.0
+	always	Always
+	never	Never
+	on-error	Error/reject conditions only
+	on-success	Successful completion only
+http://hl7.org/fhir/metric-calibration-state	5.0.0
+	calibrated	Calibrated
+	calibration-required	Calibration Required
+	not-calibrated	Not Calibrated
+	unspecified	Unspecified
+http://hl7.org/fhir/metric-calibration-type	5.0.0
+	gain	Gain
+	offset	Offset
+	two-point	Two Point
+	unspecified	Unspecified
+http://hl7.org/fhir/metric-category	5.0.0
+	calculation	Calculation
+	measurement	Measurement
+	setting	Setting
+	unspecified	Unspecified
+http://hl7.org/fhir/metric-operational-status	5.0.0
+	entered-in-error	Entered In Error
+	off	Off
+	on	On
+	standby	Standby
+http://hl7.org/fhir/name-use	5.0.0
+	anonymous	Anonymous
+	maiden	Name changed for Marriage
+	nickname	Nickname
+	official	Official
+	old	Old
+	temp	Temp
+	usual	Usual
+http://hl7.org/fhir/namingsystem-identifier-type	5.0.0
+	iri-stem	IRI stem
+	oid	OID
+	other	Other
+	uri	URI
+	uuid	UUID
+	v2csmnemonic	V2CSMNemonic
+http://hl7.org/fhir/namingsystem-type	5.0.0
+	codesystem	Code System
+	identifier	Identifier
+	root	Root
+http://hl7.org/fhir/narrative-status	5.0.0
+	additional	Additional
+	empty	Empty
+	extensions	Extensions
+	generated	Generated
+http://hl7.org/fhir/note-type	5.0.0
+	display	Display
+	print	Print (Form)
+	printoper	Print (Operator)
+http://hl7.org/fhir/nutritionproduct-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/observation-range-category	5.0.0
+	absolute	absolute range
+	critical	critical range
+	reference	reference range
+http://hl7.org/fhir/observation-referencerange-normalvalue	5.0.0
+	absent	Absent
+	negative	Negative
+http://hl7.org/fhir/observation-statistics	5.0.0
+	20-percent	20th Percentile
+	4-dev	Quartile Deviation
+	4-lower	Lower Quartile
+	4-upper	Upper Quartile
+	5-1	1st Quintile
+	5-2	2nd Quintile
+	5-3	3rd Quintile
+	5-4	4th Quintile
+	80-percent	80th Percentile
+	average	Average
+	count	Count
+	kurtosis	Kurtosis
+	maximum	Maximum
+	median	Median
+	minimum	Minimum
+	regression	Regression
+	skew	Skew
+	std-dev	Standard Deviation
+	sum	Sum
+	total-count	Total Count
+	variance	Variance
+http://hl7.org/fhir/observation-status	5.0.0
+	amended	Amended
+	cancelled	Cancelled
+	corrected	Corrected
+	entered-in-error	Entered in Error
+	final	Final
+	preliminary	Preliminary
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/operation-kind	5.0.0
+	operation	Operation
+	query	Query
+http://hl7.org/fhir/operation-parameter-scope	5.0.0
+	instance	Instance
+	system	System
+	type	Type
+http://hl7.org/fhir/operation-parameter-use	5.0.0
+	in	In
+	out	Out
+http://hl7.org/fhir/organization-role	5.0.0
+	HIE/HIO	HIE/HIO
+	agency	Agency
+	diagnostics	Diagnostics
+	member	Member
+	payer	Payer
+	provider	Provider
+	research	Research
+	supplier	Supplier
+http://hl7.org/fhir/orientation-type	5.0.0
+	antisense	Antisense orientation of referenceSeq
+	sense	Sense orientation of referenceSeq
+http://hl7.org/fhir/package-material	5.0.0
+	200000003200	Aluminium
+	200000003201	Cyclic Olefin Copolymer
+	200000003202	Epoxyphenol
+	200000003203	Glass
+	200000003204	Glass type I
+	200000003205	Glass type II
+	200000003206	Glass type III
+	200000003207	Paper
+	200000003208	Plastic
+	200000003209	PolyAmide
+	200000003210	Orientated PolyAmide
+	200000003211	PolyCarbonate
+	200000003212	PolyChloroTriFluoroEthylene
+	200000003213	Polyester
+	200000003214	PolyEthylene
+	200000003215	High Density PolyEthylene
+	200000003216	Low Density PolyEthylene
+	200000003217	PolyEthylene TerePhthalate
+	200000003218	Polyolefin
+	200000003219	PolyPropylene
+	200000003220	PolyStyrene
+	200000003221	PolyVinyl Acetate
+	200000003222	PolyVinyl Chloride
+	200000003223	Plasticised PolyVinyl Chloride
+	200000003224	Non-plasticised PolyVinyl Chloride / Unplasticised PolyVinyl Chloride
+	200000003225	PolyVinylidene Chloride
+	200000003226	Rubber
+	200000003227	Silicone oil
+	200000003228	Silicone elastomer
+	200000003229	Steel
+	200000003529	Cardboard
+	200000012514	PolyAcryloNitrile
+	200000012515	Ethylene acrylic acid copolymer
+	200000012521	Ethylene meta-acrylic acid
+	200000012522	Ethylene-Vinyl Alcohol copolymer
+	200000012523	PolyVinylidene Fluoride
+	200000012524	Medium Density PolyEthylene
+	200000012538	Syndiotactic Polypropylene
+	200000015521	PolyEthylene copolymer
+	200000023330	Expanded Polyethylene
+	200000023332	Cyclic Olefin Polymer
+	200000025255	Silica gel
+	200000025257	Linear Low Density PolyEthylene
+http://hl7.org/fhir/package-type	5.0.0
+	MedicinalProductPack	Medicinal product pack
+	RawMaterialPackage	Raw material package
+	Shipping-TransportContainer	Shipping or transport container
+http://hl7.org/fhir/packaging-type	5.0.0
+	100000073490	Ampoule
+	100000073491	Applicator
+	100000073492	Automatic injection device
+	100000073493	Bag
+	100000073494	Balling gun
+	100000073495	Barrel
+	100000073496	Blister
+	100000073497	Bottle
+	100000073498	Box
+	100000073499	Brush
+	100000073500	Brush applicator
+	100000073501	Cannula
+	100000073502	Cap
+	100000073503	Cartridge
+	100000073504	Child-resistant closure
+	100000073505	Cup
+	100000073506	Dabbing applicator
+	100000073507	Dart
+	100000073508	Dredging applicator
+	100000073509	Dredging container
+	100000073510	Drench gun
+	100000073511	Dropper applicator
+	100000073512	Dropper container
+	100000073513	Fixed cryogenic vessel
+	100000073514	Gas cylinder
+	100000073515	High pressure transdermal delivery device
+	100000073516	Implanter
+	100000073517	Inhaler
+	100000073518	In-ovo injection device
+	100000073519	Injection needle
+	100000073520	Injection syringe
+	100000073521	Internal graduated calibration chamber
+	100000073522	Intramammary syringe
+	100000073523	Jar
+	100000073524	Measuring device
+	100000073525	Measuring spoon
+	100000073526	Metering pump
+	100000073527	Metering valve
+	100000073528	Mobile cryogenic vessel
+	100000073529	Mouthpiece
+	100000073530	Multidose container
+	100000073531	Multidose container with airless pump
+	100000073532	Multipuncturer
+	100000073533	Nasal applicator
+	100000073534	Nebuliser
+	100000073535	Needle applicator
+	100000073536	Nozzle
+	100000073537	Oral syringe
+	100000073538	Pipette
+	100000073539	Pipette applicator
+	100000073540	Pouch
+	100000073541	Pour-on container
+	100000073542	Pre-filled gastroenteral tube
+	100000073543	Pre-filled pen
+	100000073544	Pre-filled syringe
+	100000073545	Pressurised container
+	100000073546	Prick test applicator
+	100000073547	Sachet
+	100000073548	Scarifier
+	100000073549	Screw cap
+	100000073550	Single-dose container
+	100000073551	Spatula
+	100000073552	Spot-on applicator
+	100000073553	Spray container
+	100000073554	Spray pump
+	100000073555	Spray valve
+	100000073556	Stab vaccinator
+	100000073557	Stopper
+	100000073558	Straw
+	100000073559	Strip
+	100000073560	Tablet container
+	100000073561	Tube
+	100000073562	Vaginal sponge applicator
+	100000073563	Vial
+	100000075664	Administration system
+	100000116195	Calendar package
+	100000116196	Needle-free injector
+	100000116197	Roll-on container
+	100000125779	Multidose container with pump
+	100000137702	Container
+	100000137703	Oral applicator
+	100000143554	Multidose container with metering pump
+	100000143555	Pack
+	100000163233	disk
+	100000163234	plunger
+	100000164143	infusion port
+	100000166980	Valve
+	100000169899	Jerrycan
+	100000173982	Oral applicator
+	100000173983	Dose dispenser
+	100000174066	Unit-dose blister
+	100000174067	Pre-filled injector
+	100000174068	Pre-filled oral syringe
+	100000174069	Pre-filled oral applicator
+	100000174070	Dose-dispenser cartridge
+	200000005068	Pen
+	200000005585	Wrapper
+	200000010647	Lid
+	200000011726	Capsule for opening
+	200000012539	Child-resistant sachet
+	200000013191	Tamper-evident closure
+	200000024874	Tablet tube
+http://hl7.org/fhir/participationstatus	5.0.0
+	accepted	Accepted
+	declined	Declined
+	needs-action	Needs Action
+	tentative	Tentative
+http://hl7.org/fhir/payment-issuertype	5.0.0
+	insurance	Insurance
+	patient	Patient
+http://hl7.org/fhir/payment-kind	5.0.0
+	deposit	Deposit on Account
+	kiosk	Kiosk Payment
+	online	Online Bill Payment
+	periodic-payment	Periodic Payment
+http://hl7.org/fhir/payment-outcome	5.0.0
+	complete	Processing Complete
+	error	Error
+	partial	Partial Processing
+	queued	Queued
+http://hl7.org/fhir/permission-rule-combining	5.0.0
+	deny-overrides	Deny-overrides
+	deny-unless-permit	Deny-unless-permit
+	ordered-deny-overrides	Ordered-deny-overrides
+	ordered-permit-overrides	Ordered-permit-overrides
+	permit-overrides	Permit-overrides
+	permit-unless-deny	Permit-unless-deny
+http://hl7.org/fhir/permission-status	5.0.0
+	active	Active
+	draft	Draft
+	entered-in-error	Entered in Error
+	rejected	Rejected
+http://hl7.org/fhir/permitted-data-type	5.0.0
+	CodeableConcept	CodeableConcept
+	Period	Period
+	Quantity	Quantity
+	Range	Range
+	Ratio	Ratio
+	SampledData	SampledData
+	boolean	boolean
+	dateTime	dateTime
+	integer	integer
+	string	string
+	time	time
+http://hl7.org/fhir/price-component-type	5.0.0
+	base	base price
+	deduction	deduction
+	discount	discount
+	informational	informational
+	surcharge	surcharge
+	tax	tax
+http://hl7.org/fhir/product-category	5.0.0
+	biologicalAgent	BiologicalAgent
+	cells	Cells
+	fluid	Fluid
+	organ	Organ
+	tissue	Tissue
+http://hl7.org/fhir/product-intended-use	5.0.0
+	Alleviation	Alleviation
+	Diagnosis	Diagnosis
+	Monitoring	Monitoring
+	Prevention	Prevention
+	Treatment	Treatment
+http://hl7.org/fhir/product-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+http://hl7.org/fhir/property-representation	5.0.0
+	cdaText	CDA Text Format
+	typeAttr	Type Attribute
+	xhtml	XHTML
+	xmlAttr	XML Attribute
+	xmlText	XML Text
+http://hl7.org/fhir/provenance-entity-role	5.0.0
+	instantiates	Instantiates
+	quotation	Quotation
+	removal	Removal
+	revision	Revision
+	source	Source
+http://hl7.org/fhir/publication-status	5.0.0
+	active	Active	actief	активный
+	draft	Draft	ontwerp	черновик
+	retired	Retired	verouderd	удалён
+	unknown	Unknown
+http://hl7.org/fhir/published-in-type	5.0.0
+	D001877	Book
+	D019991	Database
+	D020492	Periodical
+	D064886	Dataset
+http://hl7.org/fhir/quantity-comparator	5.0.0
+	<	Less than
+	<=	Less or Equal to
+	>	Greater than
+	>=	Greater or Equal to
+	ad	Sufficient to achieve this total quantity
+http://hl7.org/fhir/questionnaire-answers-status	5.0.0
+	amended	Amended
+	completed	Completed
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	stopped	Stopped
+http://hl7.org/fhir/questionnaire-enable-behavior	5.0.0
+	all	All
+	any	Any
+http://hl7.org/fhir/questionnaire-enable-operator	5.0.0
+	!=	Not Equals
+	<	Less Than
+	<=	Less or Equals
+	=	Equals
+	>	Greater Than
+	>=	Greater or Equals
+	exists	Exists
+http://hl7.org/fhir/reaction-event-severity	5.0.0
+	mild	Mild
+	moderate	Moderate
+	severe	Severe
+http://hl7.org/fhir/reason-medication-not-given	5.0.0
+	a	None
+	b	Away
+	c	Asleep
+	d	Vomit
+http://hl7.org/fhir/reference-handling-policy	5.0.0
+	enforced	Reference Integrity Enforced
+	literal	Literal References
+	local	Local References Only
+	logical	Logical References
+	resolves	Resolves References
+http://hl7.org/fhir/reference-version-rules	5.0.0
+	either	Either Specific or independent
+	independent	Version independent
+	specific	Version Specific
+http://hl7.org/fhir/regulated-authorization-basis	5.0.0
+	Bibliographical	Bibliographical application (stand-alone)
+	Full	Full application
+	KnownHumanBlood	Known human blood/plasma derived ancillary medicinal substance
+	KnownSubstance	Known active substance
+	NewSubstance	New active substance
+	ParallelTrade	Parallel traded products
+	SimilarBiological	Similar biological application
+	TemporaryUse	Authorizations for temporary use
+	TraditionalUse	Traditional use registration for herbal medicinal product application
+	Well-establishedUse	Well-established use application
+http://hl7.org/fhir/regulated-authorization-case-type	5.0.0
+	100000155699	Specific Obligation
+	AnnualReassessment	Annual Reassessment
+	FLU	FLU STRAIN UPDATE
+	Follow-up	Follow-up Measure
+	InitialMAA	Initial Marketing Authorization Application
+	LiftingSuspension	Lifting of a Suspension
+	LineExtension	Line Extension
+	Orphan	Orphan Designation Application
+	PANDEMIC	PANDEMIC UPDATE
+	PSUR	Periodic Safety Update Report
+	PaediatricSubmission	Paediatric Submission
+	RMP	Risk Management Plan
+	Reformatting	Reformatting
+	Renewal	Renewal
+	RepeatUse	Repeat Use Procedure
+	ReviewSuspension	Review of a Suspension of MA
+	SignalDetection	Signal detection
+	SupplementalInformation	Supplemental Information
+	TransferMA	Transfer of a marketing authorization
+	UrgentSafetyRestriction	Urgent Safety Restriction
+	Variation	Variation
+	Withdrawal	Withdrawal
+http://hl7.org/fhir/regulated-authorization-type	5.0.0
+	MarketingAuth	Marketing Authorization
+	Orphan	Orphan Drug Authorization
+	Pediatric	Pediatric Use Drug Authorization
+http://hl7.org/fhir/related-artifact-type	5.0.0
+	amended-with	Amended With
+	amends	Amends
+	appended-with	Appended With
+	appends	Appends
+	citation	Citation
+	cite-as	Cite As
+	cited-by	Cited By
+	cites	Cites
+	comment-in	Has Comment In
+	comments-on	Is Comment On
+	composed-of	Composed Of
+	contained-in	Contained In
+	contains	Contains
+	correction-in	Correction In
+	corrects	Corrects
+	created-with	Created With
+	depends-on	Depends On
+	derived-from	Derived From
+	documentation	Documentation
+	documents	Documents
+	justification	Justification
+	part-of	Part Of
+	predecessor	Predecessor
+	replaced-with	Replaced With
+	replaces	Replaces
+	retracted-by	Retracted By
+	retracts	Retracts
+	signs	Signs
+	similar-to	Similar To
+	specification-of	Specification Of
+	successor	Successor
+	supported-with	Supported With
+	supports	Supports
+	transformed-into	Transformed Into
+	transformed-with	Transformed With
+	transforms	Transforms
+http://hl7.org/fhir/related-artifact-type-expanded	5.0.0
+	reprint	Reprint
+	reprint-of	Reprint Of
+http://hl7.org/fhir/remittance-outcome	5.0.0
+	complete	Complete
+	error	Error
+	partial	Partial
+http://hl7.org/fhir/report-action-result-codes	5.0.0
+	error	Error
+	fail	Fail
+	pass	Pass
+	skip	Skip
+	warning	Warning
+http://hl7.org/fhir/report-participant-type	5.0.0
+	client	Client
+	server	Server
+	test-engine	Test Engine
+http://hl7.org/fhir/report-relation-type	5.0.0
+	amendedWith	Amended With
+	amends	Amends
+	appendedWith	Appended With
+	appends	Appends
+	replacedWith	Replaced With
+	replaces	Replaces
+	transformedWith	Transformed With
+	transforms	Transforms
+http://hl7.org/fhir/report-result-codes	5.0.0
+	fail	Fail
+	pass	Pass
+	pending	Pending
+http://hl7.org/fhir/report-status-codes	5.0.0
+	completed	Completed
+	entered-in-error	Entered In Error
+	in-progress	In Progress
+	stopped	Stopped
+	waiting	Waiting
+http://hl7.org/fhir/research-study-arm-type	5.0.0
+	active-comparator	Active Comparator
+	experimental	Experimental
+	no-intervention	No Intervention
+	other-arm-type	Other Arm Type
+	placebo-comparator	Placebo Comparator
+	sham-comparator	Sham Comparator
+http://hl7.org/fhir/research-study-classifiers	5.0.0
+	fda-regulated-device	FDA regulated device
+	fda-regulated-drug	FDA regulated drug
+	irb-exempt	IRB-exempt
+	mpg-paragraph-23b	MPG Paragraph 23b
+http://hl7.org/fhir/research-study-focus-type	5.0.0
+	device	Device
+	factor	Factor
+	intervention	Intervention
+	medication	Medication
+http://hl7.org/fhir/research-study-objective-type	5.0.0
+	exploratory	Exploratory
+	primary	Primary
+	secondary	Secondary
+http://hl7.org/fhir/research-study-party-organization-type	5.0.0
+	academic	Academic
+	fda	FDA
+	government	Government
+	industry	Industry
+	nih	NIH
+	nonprofit	Nonprofit
+http://hl7.org/fhir/research-study-party-role	5.0.0
+	collaborator	collaborator
+	funding-source	funding-source
+	general-contact	general-contact
+	irb	Institutional Review Board
+	lead-sponsor	lead-sponsor
+	primary-investigator	primary-investigator
+	recruitment-contact	recruitment-contact
+	sponsor	sponsor
+	sponsor-investigator	sponsor-investigator
+	study-chair	study-chair
+	study-director	study-director
+	sub-investigator	sub-investigator
+http://hl7.org/fhir/research-study-phase	5.0.0
+	early-phase-1	Early Phase 1
+	n-a	N/A
+	phase-1	Phase 1
+	phase-1-phase-2	Phase 1/Phase 2
+	phase-2	Phase 2
+	phase-2-phase-3	Phase 2/Phase 3
+	phase-3	Phase 3
+	phase-4	Phase 4
+http://hl7.org/fhir/research-study-prim-purp-type	5.0.0
+	basic-science	Basic Science
+	device-feasibility	Device Feasibility
+	diagnostic	Diagnostic
+	health-services-research	Health Services Research
+	prevention	Prevention
+	screening	Screening
+	supportive-care	Supportive Care
+	treatment	Treatment
+http://hl7.org/fhir/research-study-reason-stopped	5.0.0
+	accrual-goal-met	Accrual Goal Met
+	closed-due-to-lack-of-study-progress	Closed due to lack of study progress
+	closed-due-to-toxicity	Closed due to toxicity
+	temporarily-closed-per-study-design	Temporarily closed per study design
+http://hl7.org/fhir/research-study-status	5.0.0
+	active	Active
+	active-but-not-recruiting	Active, not recruiting
+	administratively-completed	Administratively Completed
+	approved	Approved
+	closed-to-accrual	Closed to Accrual
+	closed-to-accrual-and-intervention	Closed to Accrual and Intervention
+	completed	Completed
+	disapproved	Disapproved
+	enrolling-by-invitation	Enrolling by invitation
+	in-review	In Review
+	not-yet-recruiting	Not yet recruiting
+	overall-study	Overall study
+	recruiting	Recruiting
+	temporarily-closed-to-accrual	Temporarily Closed to Accrual
+	temporarily-closed-to-accrual-and-intervention	Temporarily Closed to Accrual and Intervention
+	terminated	Terminated
+	withdrawn	Withdrawn
+http://hl7.org/fhir/resource-aggregation-mode	5.0.0
+	bundled	Bundled
+	contained	Contained
+	referenced	Referenced
+http://hl7.org/fhir/resource-slicing-rules	5.0.0
+	closed	Closed
+	open	Open
+	openAtEnd	Open at End
+http://hl7.org/fhir/response-code	5.0.0
+	fatal-error	Fatal Error
+	ok	OK
+	transient-error	Transient Error
+http://hl7.org/fhir/restful-capability-mode	5.0.0
+	client	Client
+	server	Server
+http://hl7.org/fhir/restful-interaction	5.0.0
+	batch	batch
+	capabilities	capabilities
+	create	create
+	delete	delete
+	history	history
+	history-instance	history-instance
+	history-system	history-system
+	history-type	history-type
+	operation	operation
+	patch	patch
+	read	read
+	search	search
+	search-compartment	search-compartment
+	search-system	search-system
+	search-type	search-type
+	transaction	transaction
+	update	update
+	vread	vread
+http://hl7.org/fhir/restful-security-service	5.0.0
+	Basic	Basic
+	Certificates	Certificates
+	Kerberos	Kerberos
+	NTLM	NTLM
+	OAuth	OAuth
+	SMART-on-FHIR	SMART-on-FHIR
+http://hl7.org/fhir/safety-entries	5.0.0
+	check-clocks
+	check-consent
+	check-dns-responses
+	check=validation
+	cross-resource
+	cs-declare
+	current
+	date-rendering
+	default-filters
+	deletion-check
+	deletion-replication
+	deletion-support
+	display-warnings
+	distribute-aod
+	enable-cors
+	error-checks
+	identity
+	json-for-errors
+	life-cycle
+	link-merge
+	missing-values
+	modifier-extensions
+	modifiers
+	must-support
+	obs-focus
+	render-narratives
+	search-parameters
+	time-zone
+	use-encryption
+	use-format-header
+	use-json
+	use-labels
+	use-openidconnect
+	use-operation-outcome
+	use-ouath
+	use-provenance
+	use-rbac
+	use-smime
+	use-tls
+	use-tls-per-bcp195
+	valid-checked
+http://hl7.org/fhir/search-comparator	5.0.0
+	ap	Approximately
+	eb	Ends Before
+	eq	Equals
+	ge	Greater or Equals
+	gt	Greater Than
+	le	Less of Equal
+	lt	Less Than
+	ne	Not Equals
+	sa	Starts After
+http://hl7.org/fhir/search-entry-mode	5.0.0
+	include	Include
+	match	Match
+	outcome	Outcome
+http://hl7.org/fhir/search-modifier-code	5.0.0
+	above	Above
+	below	Below
+	code-text	Code Text
+	contains	Contains
+	exact	Exact
+	identifier	Identifier
+	in	In
+	iterate	Iterate
+	missing	Missing
+	not	Not
+	not-in	Not In
+	of-type	Of Type
+	text	Text
+	text-advanced	Text Advanced
+	type	Type
+http://hl7.org/fhir/search-param-type	5.0.0
+	composite	Composite
+	date	Date/DateTime
+	number	Number
+	quantity	Quantity
+	reference	Reference
+	special	Special
+	string	String
+	token	Token
+	uri	URI
+http://hl7.org/fhir/search-processingmode	5.0.0
+	normal	Normal
+	other	Other
+	phonetic	Phonetic
+http://hl7.org/fhir/sequence-type	5.0.0
+	aa	AA Sequence
+	dna	DNA Sequence
+	rna	RNA Sequence
+http://hl7.org/fhir/sid/ex-icd-10-procedures	5.0.0
+	123001	PROC-1
+	123002	PROC-2
+	123003	PROC-3
+http://hl7.org/fhir/slotstatus	5.0.0
+	busy	Busy
+	busy-tentative	Busy (Tentative)
+	busy-unavailable	Busy (Unavailable)
+	entered-in-error	Entered in error
+	free	Free
+http://hl7.org/fhir/sort-direction	5.0.0
+	ascending	Ascending
+	descending	Descending
+http://hl7.org/fhir/spdx-license	5.0.0
+	0BSD	BSD Zero Clause License
+	AAL	Attribution Assurance License
+	ADSL	Amazon Digital Services License
+	AFL-1.1	Academic Free License v1.1
+	AFL-1.2	Academic Free License v1.2
+	AFL-2.0	Academic Free License v2.0
+	AFL-2.1	Academic Free License v2.1
+	AFL-3.0	Academic Free License v3.0
+	AGPL-1.0-only	Affero General Public License v1.0 only
+	AGPL-1.0-or-later	Affero General Public License v1.0 or later
+	AGPL-3.0-only	GNU Affero General Public License v3.0 only
+	AGPL-3.0-or-later	GNU Affero General Public License v3.0 or later
+	AMDPLPA	AMD's plpa_map.c License
+	AML	Apple MIT License
+	AMPAS	Academy of Motion Picture Arts and Sciences BSD
+	ANTLR-PD	ANTLR Software Rights Notice
+	APAFML	Adobe Postscript AFM License
+	APL-1.0	Adaptive Public License 1.0
+	APSL-1.0	Apple Public Source License 1.0
+	APSL-1.1	Apple Public Source License 1.1
+	APSL-1.2	Apple Public Source License 1.2
+	APSL-2.0	Apple Public Source License 2.0
+	Abstyles	Abstyles License
+	Adobe-2006	Adobe Systems Incorporated Source Code License Agreement
+	Adobe-Glyph	Adobe Glyph List License
+	Afmparse	Afmparse License
+	Aladdin	Aladdin Free Public License
+	Apache-1.0	Apache License 1.0
+	Apache-1.1	Apache License 1.1
+	Apache-2.0	Apache License 2.0
+	Artistic-1.0	Artistic License 1.0
+	Artistic-1.0-Perl	Artistic License 1.0 (Perl)
+	Artistic-1.0-cl8	Artistic License 1.0 w/clause 8
+	Artistic-2.0	Artistic License 2.0
+	BSD-1-Clause	BSD 1-Clause License
+	BSD-2-Clause	BSD 2-Clause "Simplified" License
+	BSD-2-Clause-FreeBSD	BSD 2-Clause FreeBSD License
+	BSD-2-Clause-NetBSD	BSD 2-Clause NetBSD License
+	BSD-2-Clause-Patent	BSD-2-Clause Plus Patent License
+	BSD-3-Clause	BSD 3-Clause "New" or "Revised" License
+	BSD-3-Clause-Attribution	BSD with attribution
+	BSD-3-Clause-Clear	BSD 3-Clause Clear License
+	BSD-3-Clause-LBNL	Lawrence Berkeley National Labs BSD variant license
+	BSD-3-Clause-No-Nuclear-License	BSD 3-Clause No Nuclear License
+	BSD-3-Clause-No-Nuclear-License-2014	BSD 3-Clause No Nuclear License 2014
+	BSD-3-Clause-No-Nuclear-Warranty	BSD 3-Clause No Nuclear Warranty
+	BSD-4-Clause	BSD 4-Clause "Original" or "Old" License
+	BSD-4-Clause-UC	BSD-4-Clause (University of California-Specific)
+	BSD-Protection	BSD Protection License
+	BSD-Source-Code	BSD Source Code Attribution
+	BSL-1.0	Boost Software License 1.0
+	Bahyph	Bahyph License
+	Barr	Barr License
+	Beerware	Beerware License
+	BitTorrent-1.0	BitTorrent Open Source License v1.0
+	BitTorrent-1.1	BitTorrent Open Source License v1.1
+	Borceux	Borceux license
+	CATOSL-1.1	Computer Associates Trusted Open Source License 1.1
+	CC-BY-1.0	Creative Commons Attribution 1.0 Generic
+	CC-BY-2.0	Creative Commons Attribution 2.0 Generic
+	CC-BY-2.5	Creative Commons Attribution 2.5 Generic
+	CC-BY-3.0	Creative Commons Attribution 3.0 Unported
+	CC-BY-4.0	Creative Commons Attribution 4.0 International
+	CC-BY-NC-1.0	Creative Commons Attribution Non Commercial 1.0 Generic
+	CC-BY-NC-2.0	Creative Commons Attribution Non Commercial 2.0 Generic
+	CC-BY-NC-2.5	Creative Commons Attribution Non Commercial 2.5 Generic
+	CC-BY-NC-3.0	Creative Commons Attribution Non Commercial 3.0 Unported
+	CC-BY-NC-4.0	Creative Commons Attribution Non Commercial 4.0 International
+	CC-BY-NC-ND-1.0	Creative Commons Attribution Non Commercial No Derivatives 1.0 Generic
+	CC-BY-NC-ND-2.0	Creative Commons Attribution Non Commercial No Derivatives 2.0 Generic
+	CC-BY-NC-ND-2.5	Creative Commons Attribution Non Commercial No Derivatives 2.5 Generic
+	CC-BY-NC-ND-3.0	Creative Commons Attribution Non Commercial No Derivatives 3.0 Unported
+	CC-BY-NC-ND-4.0	Creative Commons Attribution Non Commercial No Derivatives 4.0 International
+	CC-BY-NC-SA-1.0	Creative Commons Attribution Non Commercial Share Alike 1.0 Generic
+	CC-BY-NC-SA-2.0	Creative Commons Attribution Non Commercial Share Alike 2.0 Generic
+	CC-BY-NC-SA-2.5	Creative Commons Attribution Non Commercial Share Alike 2.5 Generic
+	CC-BY-NC-SA-3.0	Creative Commons Attribution Non Commercial Share Alike 3.0 Unported
+	CC-BY-NC-SA-4.0	Creative Commons Attribution Non Commercial Share Alike 4.0 International
+	CC-BY-ND-1.0	Creative Commons Attribution No Derivatives 1.0 Generic
+	CC-BY-ND-2.0	Creative Commons Attribution No Derivatives 2.0 Generic
+	CC-BY-ND-2.5	Creative Commons Attribution No Derivatives 2.5 Generic
+	CC-BY-ND-3.0	Creative Commons Attribution No Derivatives 3.0 Unported
+	CC-BY-ND-4.0	Creative Commons Attribution No Derivatives 4.0 International
+	CC-BY-SA-1.0	Creative Commons Attribution Share Alike 1.0 Generic
+	CC-BY-SA-2.0	Creative Commons Attribution Share Alike 2.0 Generic
+	CC-BY-SA-2.5	Creative Commons Attribution Share Alike 2.5 Generic
+	CC-BY-SA-3.0	Creative Commons Attribution Share Alike 3.0 Unported
+	CC-BY-SA-4.0	Creative Commons Attribution Share Alike 4.0 International
+	CC0-1.0	Creative Commons Zero v1.0 Universal
+	CDDL-1.0	Common Development and Distribution License 1.0
+	CDDL-1.1	Common Development and Distribution License 1.1
+	CDLA-Permissive-1.0	Community Data License Agreement Permissive 1.0
+	CDLA-Sharing-1.0	Community Data License Agreement Sharing 1.0
+	CECILL-1.0	CeCILL Free Software License Agreement v1.0
+	CECILL-1.1	CeCILL Free Software License Agreement v1.1
+	CECILL-2.0	CeCILL Free Software License Agreement v2.0
+	CECILL-2.1	CeCILL Free Software License Agreement v2.1
+	CECILL-B	CeCILL-B Free Software License Agreement
+	CECILL-C	CeCILL-C Free Software License Agreement
+	CNRI-Jython	CNRI Jython License
+	CNRI-Python	CNRI Python License
+	CNRI-Python-GPL-Compatible	CNRI Python Open Source GPL Compatible License Agreement
+	CPAL-1.0	Common Public Attribution License 1.0
+	CPL-1.0	Common Public License 1.0
+	CPOL-1.02	Code Project Open License 1.02
+	CUA-OPL-1.0	CUA Office Public License v1.0
+	Caldera	Caldera License
+	ClArtistic	Clarified Artistic License
+	Condor-1.1	Condor Public License v1.1
+	Crossword	Crossword License
+	CrystalStacker	CrystalStacker License
+	Cube	Cube License
+	D-FSL-1.0	Deutsche Freie Software Lizenz
+	DOC	DOC License
+	DSDP	DSDP License
+	Dotseqn	Dotseqn License
+	ECL-1.0	Educational Community License v1.0
+	ECL-2.0	Educational Community License v2.0
+	EFL-1.0	Eiffel Forum License v1.0
+	EFL-2.0	Eiffel Forum License v2.0
+	EPL-1.0	Eclipse Public License 1.0
+	EPL-2.0	Eclipse Public License 2.0
+	EUDatagrid	EU DataGrid Software License
+	EUPL-1.0	European Union Public License 1.0
+	EUPL-1.1	European Union Public License 1.1
+	EUPL-1.2	European Union Public License 1.2
+	Entessa	Entessa Public License v1.0
+	ErlPL-1.1	Erlang Public License v1.1
+	Eurosym	Eurosym License
+	FSFAP	FSF All Permissive License
+	FSFUL	FSF Unlimited License
+	FSFULLR	FSF Unlimited License (with License Retention)
+	FTL	Freetype Project License
+	Fair	Fair License
+	Frameworx-1.0	Frameworx Open License 1.0
+	FreeImage	FreeImage Public License v1.0
+	GFDL-1.1-only	GNU Free Documentation License v1.1 only
+	GFDL-1.1-or-later	GNU Free Documentation License v1.1 or later
+	GFDL-1.2-only	GNU Free Documentation License v1.2 only
+	GFDL-1.2-or-later	GNU Free Documentation License v1.2 or later
+	GFDL-1.3-only	GNU Free Documentation License v1.3 only
+	GFDL-1.3-or-later	GNU Free Documentation License v1.3 or later
+	GL2PS	GL2PS License
+	GPL-1.0-only	GNU General Public License v1.0 only
+	GPL-1.0-or-later	GNU General Public License v1.0 or later
+	GPL-2.0-only	GNU General Public License v2.0 only
+	GPL-2.0-or-later	GNU General Public License v2.0 or later
+	GPL-3.0-only	GNU General Public License v3.0 only
+	GPL-3.0-or-later	GNU General Public License v3.0 or later
+	Giftware	Giftware License
+	Glide	3dfx Glide License
+	Glulxe	Glulxe License
+	HPND	Historical Permission Notice and Disclaimer
+	HaskellReport	Haskell Language Report License
+	IBM-pibs	IBM PowerPC Initialization and Boot Software
+	ICU	ICU License
+	IJG	Independent JPEG Group License
+	IPA	IPA Font License
+	IPL-1.0	IBM Public License v1.0
+	ISC	ISC License
+	ImageMagick	ImageMagick License
+	Imlib2	Imlib2 License
+	Info-ZIP	Info-ZIP License
+	Intel	Intel Open Source License
+	Intel-ACPI	Intel ACPI Software License Agreement
+	Interbase-1.0	Interbase Public License v1.0
+	JSON	JSON License
+	JasPer-2.0	JasPer License
+	LAL-1.2	Licence Art Libre 1.2
+	LAL-1.3	Licence Art Libre 1.3
+	LGPL-2.0-only	GNU Library General Public License v2 only
+	LGPL-2.0-or-later	GNU Library General Public License v2 or later
+	LGPL-2.1-only	GNU Lesser General Public License v2.1 only
+	LGPL-2.1-or-later	GNU Lesser General Public License v2.1 or later
+	LGPL-3.0-only	GNU Lesser General Public License v3.0 only
+	LGPL-3.0-or-later	GNU Lesser General Public License v3.0 or later
+	LGPLLR	Lesser General Public License For Linguistic Resources
+	LPL-1.0	Lucent Public License Version 1.0
+	LPL-1.02	Lucent Public License v1.02
+	LPPL-1.0	LaTeX Project Public License v1.0
+	LPPL-1.1	LaTeX Project Public License v1.1
+	LPPL-1.2	LaTeX Project Public License v1.2
+	LPPL-1.3a	LaTeX Project Public License v1.3a
+	LPPL-1.3c	LaTeX Project Public License v1.3c
+	Latex2e	Latex2e License
+	Leptonica	Leptonica License
+	LiLiQ-P-1.1	Licence Libre du Québec – Permissive version 1.1
+	LiLiQ-R-1.1	Licence Libre du Québec – Réciprocité version 1.1
+	LiLiQ-Rplus-1.1	Licence Libre du Québec – Réciprocité forte version 1.1
+	Libpng	libpng License
+	Linux-OpenIB	Linux Kernel Variant of OpenIB.org license
+	MIT	MIT License
+	MIT-0	MIT No Attribution
+	MIT-CMU	CMU License
+	MIT-advertising	Enlightenment License (e16)
+	MIT-enna	enna License
+	MIT-feh	feh License
+	MITNFA	MIT +no-false-attribs license
+	MPL-1.0	Mozilla Public License 1.0
+	MPL-1.1	Mozilla Public License 1.1
+	MPL-2.0	Mozilla Public License 2.0
+	MPL-2.0-no-copyleft-exception	Mozilla Public License 2.0 (no copyleft exception)
+	MS-PL	Microsoft Public License
+	MS-RL	Microsoft Reciprocal License
+	MTLL	Matrix Template Library License
+	MakeIndex	MakeIndex License
+	MirOS	MirOS License
+	Motosoto	Motosoto License
+	Multics	Multics License
+	Mup	Mup License
+	NASA-1.3	NASA Open Source Agreement 1.3
+	NBPL-1.0	Net Boolean Public License v1
+	NCSA	University of Illinois/NCSA Open Source License
+	NGPL	Nethack General Public License
+	NLOD-1.0	Norwegian Licence for Open Government Data
+	NLPL	No Limit Public License
+	NOSL	Netizen Open Source License
+	NPL-1.0	Netscape Public License v1.0
+	NPL-1.1	Netscape Public License v1.1
+	NPOSL-3.0	Non-Profit Open Software License 3.0
+	NRL	NRL License
+	NTP	NTP License
+	Naumen	Naumen Public License
+	Net-SNMP	Net-SNMP License
+	NetCDF	NetCDF license
+	Newsletr	Newsletr License
+	Nokia	Nokia Open Source License
+	Noweb	Noweb License
+	OCCT-PL	Open CASCADE Technology Public License
+	OCLC-2.0	OCLC Research Public License 2.0
+	ODbL-1.0	ODC Open Database License v1.0
+	OFL-1.0	SIL Open Font License 1.0
+	OFL-1.1	SIL Open Font License 1.1
+	OGTSL	Open Group Test Suite License
+	OLDAP-1.1	Open LDAP Public License v1.1
+	OLDAP-1.2	Open LDAP Public License v1.2
+	OLDAP-1.3	Open LDAP Public License v1.3
+	OLDAP-1.4	Open LDAP Public License v1.4
+	OLDAP-2.0	Open LDAP Public License v2.0 (or possibly 2.0A and 2.0B)
+	OLDAP-2.0.1	Open LDAP Public License v2.0.1
+	OLDAP-2.1	Open LDAP Public License v2.1
+	OLDAP-2.2	Open LDAP Public License v2.2
+	OLDAP-2.2.1	Open LDAP Public License v2.2.1
+	OLDAP-2.2.2	Open LDAP Public License 2.2.2
+	OLDAP-2.3	Open LDAP Public License v2.3
+	OLDAP-2.4	Open LDAP Public License v2.4
+	OLDAP-2.5	Open LDAP Public License v2.5
+	OLDAP-2.6	Open LDAP Public License v2.6
+	OLDAP-2.7	Open LDAP Public License v2.7
+	OLDAP-2.8	Open LDAP Public License v2.8
+	OML	Open Market License
+	OPL-1.0	Open Public License v1.0
+	OSET-PL-2.1	OSET Public License version 2.1
+	OSL-1.0	Open Software License 1.0
+	OSL-1.1	Open Software License 1.1
+	OSL-2.0	Open Software License 2.0
+	OSL-2.1	Open Software License 2.1
+	OSL-3.0	Open Software License 3.0
+	OpenSSL	OpenSSL License
+	PDDL-1.0	ODC Public Domain Dedication & License 1.0
+	PHP-3.0	PHP License v3.0
+	PHP-3.01	PHP License v3.01
+	Plexus	Plexus Classworlds License
+	PostgreSQL	PostgreSQL License
+	Python-2.0	Python License 2.0
+	QPL-1.0	Q Public License 1.0
+	Qhull	Qhull License
+	RHeCos-1.1	Red Hat eCos Public License v1.1
+	RPL-1.1	Reciprocal Public License 1.1
+	RPL-1.5	Reciprocal Public License 1.5
+	RPSL-1.0	RealNetworks Public Source License v1.0
+	RSA-MD	RSA Message-Digest License
+	RSCPL	Ricoh Source Code Public License
+	Rdisc	Rdisc License
+	Ruby	Ruby License
+	SAX-PD	Sax Public Domain Notice
+	SCEA	SCEA Shared Source License
+	SGI-B-1.0	SGI Free Software License B v1.0
+	SGI-B-1.1	SGI Free Software License B v1.1
+	SGI-B-2.0	SGI Free Software License B v2.0
+	SISSL	Sun Industry Standards Source License v1.1
+	SISSL-1.2	Sun Industry Standards Source License v1.2
+	SMLNJ	Standard ML of New Jersey License
+	SMPPL	Secure Messaging Protocol Public License
+	SNIA	SNIA Public License 1.1
+	SPL-1.0	Sun Public License v1.0
+	SWL	Scheme Widget Library (SWL) Software License Agreement
+	Saxpath	Saxpath License
+	Sendmail	Sendmail License
+	SimPL-2.0	Simple Public License 2.0
+	Sleepycat	Sleepycat License
+	Spencer-86	Spencer License 86
+	Spencer-94	Spencer License 94
+	Spencer-99	Spencer License 99
+	SugarCRM-1.1.3	SugarCRM Public License v1.1.3
+	TCL	TCL/TK License
+	TCP-wrappers	TCP Wrappers License
+	TMate	TMate Open Source License
+	TORQUE-1.1	TORQUE v2.5+ Software License v1.1
+	TOSL	Trusster Open Source License
+	UPL-1.0	Universal Permissive License v1.0
+	Unicode-DFS-2015	Unicode License Agreement - Data Files and Software (2015)
+	Unicode-DFS-2016	Unicode License Agreement - Data Files and Software (2016)
+	Unicode-TOU	Unicode Terms of Use
+	Unlicense	The Unlicense
+	VOSTROM	VOSTROM Public License for Open Source
+	VSL-1.0	Vovida Software License v1.0
+	Vim	Vim License
+	W3C	W3C Software Notice and License (2002-12-31)
+	W3C-19980720	W3C Software Notice and License (1998-07-20)
+	W3C-20150513	W3C Software Notice and Document License (2015-05-13)
+	WTFPL	Do What The F*ck You Want To Public License
+	Watcom-1.0	Sybase Open Watcom Public License 1.0
+	Wsuipa	Wsuipa License
+	X11	X11 License
+	XFree86-1.1	XFree86 License 1.1
+	XSkat	XSkat License
+	Xerox	Xerox License
+	Xnet	X.Net License
+	YPL-1.0	Yahoo! Public License v1.0
+	YPL-1.1	Yahoo! Public License v1.1
+	ZPL-1.1	Zope Public License 1.1
+	ZPL-2.0	Zope Public License 2.0
+	ZPL-2.1	Zope Public License 2.1
+	Zed	Zed License
+	Zend-2.0	Zend License v2.0
+	Zimbra-1.3	Zimbra Public License v1.3
+	Zimbra-1.4	Zimbra Public License v1.4
+	Zlib	zlib License
+	bzip2-1.0.5	bzip2 and libbzip2 License v1.0.5
+	bzip2-1.0.6	bzip2 and libbzip2 License v1.0.6
+	curl	curl License
+	diffmark	diffmark license
+	dvipdfm	dvipdfm License
+	eGenix	eGenix.com Public License 1.1.0
+	gSOAP-1.3b	gSOAP Public License v1.3b
+	gnuplot	gnuplot License
+	iMatix	iMatix Standard Function Library Agreement
+	libtiff	libtiff License
+	mpich2	mpich2 License
+	not-open-source	Not open source
+	psfrag	psfrag License
+	psutils	psutils License
+	xinetd	xinetd License
+	xpp	XPP License
+	zlib-acknowledgement	zlib/libpng License with Acknowledgement
+http://hl7.org/fhir/specimen-combined	5.0.0
+	grouped	Grouped
+	pooled	Pooled
+http://hl7.org/fhir/specimen-contained-preference	5.0.0
+	alternate	Alternate
+	preferred	Preferred
+http://hl7.org/fhir/specimen-role	5.0.0
+	b	Blind Sample
+	c	Calibrator
+	e	Electronic QC
+	f	Filler Organization Proficiency
+	o	Operator Proficiency
+	p	Patient
+	q	Control specimen
+	r	Replicate (of patient sample as a control)
+	v	Verifying Calibrator
+http://hl7.org/fhir/specimen-status	5.0.0
+	available	Available
+	entered-in-error	Entered in Error
+	unavailable	Unavailable
+	unsatisfactory	Unsatisfactory
+http://hl7.org/fhir/statistic-model-code	5.0.0
+	adjusted	Adjusted analysis
+	anova	ANOVA (ANalysis Of VAriance)
+	anovaOneWay	one-way ANOVA
+	anovaThreeWay	3-way ANOVA
+	anovaTwoWay	2-way ANOVA without replication
+	anovaTwoWayReplication	2-way ANOVA with replication
+	binomialDistributionRegression	Binomial Distribution for Regression
+	chiSquareTest	Chi-square test
+	chiSquareTestHomogeneity	Chi-square test for homogeneity
+	chiSquareTestTrend	Chi-square test for trend
+	coxProportionalHazards	Cox Proportional Hazards
+	dersimonianLairdMethod	Dersimonian-Laird method
+	effectsFixed	Fixed-effects
+	effectsRandom	Random-effects
+	empiricalBayes	Empirical Bayes method
+	fishersExactTest	Fisher’s exact test
+	friedmanTest	Friedman test
+	glm	GLM (Generalized Linear Model)
+	glmGeneralizedLogit	GLM with generalized logit link
+	glmIdentity	GLM with identity link
+	glmLog	GLM with log link
+	glmLogit	GLM with logit link
+	glmProbit	GLM with probit link
+	glmm	Generalized linear mixed model (GLMM)
+	glmmGeneralizedLogit	GLMM with generalized logit link
+	glmmIdentity	GLMM with identity link
+	glmmLog	GLMM with log link
+	glmmLogit	GLMM with logit link
+	glmmProbit	GLMM with probit link
+	goodmanKruskasGamma	Goodman Kruska’s Gamma
+	hartungKnapp	Hartung-Knapp adjustment
+	hedgesMethod	Hedges method
+	hunterSchmidt	Hunter-Schmidt method
+	interactionTerm	Interaction term
+	inverseVariance	Inverse variance method
+	kendallCorrelation	Kendall correlation
+	kruskalWallisTest	Kruskal Wallis test
+	linearRegression	Linear Regression
+	logisticRegression	Logistic Regression
+	mannWhitneyUTest	Mann-Whitney U test
+	manova	multivariate ANOVA (MANOVA)
+	manteHaenszelMethod	Mantel-Haenszel method
+	maximumLikelihood	Maximum Likelihood method
+	mcnemarsTest	McNemar’s test
+	metaAnalysis	Meta-analysis
+	modifiedHartungKnapp	Modified Hartung-Knapp adjustment
+	multinomialDistributionRegression	Multinomial Distribution for Regression
+	negativeBinomialRegression	Negative Binomial Regression
+	oneSampleTTest	1-sample t-test
+	oneTailedTest	one-tailed test (1 threshold)
+	pairedTTest	paired t-test
+	pauleMandelMethod	Paule-Mandel method
+	pearsonCorrelation	Pearson correlation
+	petoMethod	Peto method
+	poissonRegression	Poisson Regression
+	polynomialRegression	Polynomial Regression
+	poolGeneralizedLinearMixedModel	Generalized linear mixed model (GLMM)
+	poolInverseVariance	Inverse variance method
+	poolMantelHaenzsel	Mantel-Haenszel method
+	poolPeto	Peto method
+	restrictedLikelihood	Restricted Maximum Likelihood method
+	sidikJonkman	Sidik-Jonkman method
+	signTest	sign test
+	spearmanCorrelation	Spearman correlation
+	tauDersimonianLaird	Dersimonian-Laird method
+	tauEmpiricalBayes	Empirical Bayes method
+	tauHedges	Hedges method
+	tauHunterSchmidt	Hunter-Schmidt method
+	tauMaximumLikelihood	Maximum Likelihood method
+	tauPauleMandel	Paule-Mandel method
+	tauRestrictedMaximumLikelihood	Restricted Maximum Likelihood method
+	tauSidikJonkman	Sidik-Jonkman method
+	twoSampleTTest	2-sample t-test
+	twoTailedTest	two-tailed test (2 thresholds)
+	wilcoxonRankSumTest	Wilcoxon rank-sum test
+	wilcoxonSignedRankTest	Wilcoxon signed-rank test
+	zTest	z-test
+	zeroCellConstant	Zero-cell adjustment with constant
+	zeroCellContinuityCorrection	Zero-cell adjustment with continuity correction
+http://hl7.org/fhir/strand-type	5.0.0
+	crick	Crick strand of starting sequence
+	watson	Watson strand of starting sequence
+http://hl7.org/fhir/structure-definition-kind	5.0.0
+	complex-type	Complex Data Type
+	logical	Logical
+	primitive-type	Primitive Data Type
+	resource	Resource
+http://hl7.org/fhir/study-design	5.0.0
+	SEVCO:01001	Interventional research	Interventional study	Interventional study design	experimental research	experimental study	international method of research	interventional primary research
+	SEVCO:01002	Non-interventional research	Observational Study	Observational Study Design	Observational primary research	Observational research	observational method of research
+	SEVCO:01003	Interventional research with randomized assignment	RCT	Randomized controlled trial	Randomized trial	randomized assignment
+	SEVCO:01004	Quasi-Randomized assignment
+	SEVCO:01005	Interventional research with non-randomized assignment	Non-randomized assignment
+	SEVCO:01006	Unrestricted Randomization	simple randomization
+	SEVCO:01007	stratified randomization
+	SEVCO:01008	block randomization
+	SEVCO:01009	adaptive randomization
+	SEVCO:01010	Comparative research	Comparative study design
+	SEVCO:01011	Concurrent cohort study	Parallel cohort design
+	SEVCO:01012	Crossover cohort design	Crossover study	Crossover trial
+	SEVCO:01013	Case control design
+	SEVCO:01014	Matched study design	Matching for comparison
+	SEVCO:01015	Cluster as unit of allocation	Clustering for comparison
+	SEVCO:01016	Case series design	Non-controlled cohort design	Single cohort design	Uncontrolled cohort design
+	SEVCO:01017	Case report	Case study
+	SEVCO:01018	Multiple time point comparison	Time series design
+	SEVCO:01019	Before and After design	Before and after comparison	Before-After Comparison	Pre-Post Design
+	SEVCO:01020	Familial study	Family based study	Family study	Family study design
+	SEVCO:01021	Twin study design
+	SEVCO:01022	Population study	Population-based design
+	SEVCO:01023	Descriptive study	Non-comparative research	Non-comparative study design
+	SEVCO:01024	Controlled crossover cohort design
+	SEVCO:01025	Single-arm crossover design
+	SEVCO:01026	RWD collection	Real world data collection
+	SEVCO:01027	Cross sectional data collection	Cross-sectional study
+	SEVCO:01028	Longitudinal data collection	Longitudinal study
+	SEVCO:01029	Clinical trial
+	SEVCO:01030	Phase 1 study	Phase 1 trial	Phase I trial	phase I clinical trial
+	SEVCO:01031	Exploratory IND study	Exploratory investigational new drug study	Phase 0 study	Pre-clinical trial
+	SEVCO:01032	Phase 1-2 trial	Phase 1/2 trial	Phase 1/Phase 2 trial	Phase I/II trial	Trial phase 1-2	Trial phase 1/2
+	SEVCO:01033	Exploratory clinical study	Phase 2 trial	Phase II trial	phase 2 study	phase II clinical trial
+	SEVCO:01034	Phase 2-3 trial	Phase 2/3 trial	Phase 2/Phase 3 trial	Phase II/III trial	Trial phase 2-3	Trial phase 2/3
+	SEVCO:01035	Confirmatory clinical study	Phase 3 Trial	Phase III trial	phase 3 study	phase III clinical trial
+	SEVCO:01036	Phase 4 study	Phase 4 trial	Phase IV trial	Post-approval study	Post-marketing study	Trial phase 4
+	SEVCO:01037	Post-Marketing Surveillance study	Postmarketing evaluation study
+	SEVCO:01038	Compassionate use study	Compassionate use trial	Expanded Access study	Expanded access trial
+	SEVCO:01039	RWD collection from clinical care records	RWD from health care records	RWD from healthcare delivery records	Real world data collection from healthcare records	Real world data collection from medical records
+	SEVCO:01040	RWD collection from healthcare financing records	Real world data collection from healthcare financing records
+	SEVCO:01041	Pragmatic clinical trial	Pragmatic trial
+	SEVCO:01042	Secondary data collection from a registry
+	SEVCO:01043	Multi-institutional study	Multicenter study	Multicenter trial	Multicentric
+	SEVCO:01044	Ecologic study	Ecological design
+	SEVCO:01045	Primary data collection	Study-generated data collection
+	SEVCO:01046	RWD collection from monitoring procedures	Real world data collection from monitoring procedures
+	SEVCO:01048	RWD collection from testing procedures	Real world data collection from testing procedures
+	SEVCO:01049	Secondary data collection from prior research
+	SEVCO:01050	RWD collection from personal medical records	Real world data collection from personal care records	Real world data collection from personal health records
+	SEVCO:01051	Multisite data collection
+	SEVCO:01052	Includes patient-reported outcome	Includes patient-reported outcomes	PRO
+	SEVCO:01053	Includes clinical outcome	Includes clinical outcome measure	Includes patient-centered outcome	Includes patient-centered outcome measure	Includes patient-important outcome	Includes patient-oriented outcome	Includes patient-relevant outcome
+	SEVCO:01054	Includes disease-oriented outcome	Includes disease-oriented outcome measure	Includes surrogate outcome	Includes surrogate outcome measure
+	SEVCO:01060	Blinding of study participants	Masking of study participants
+	SEVCO:01061	Blinding of intervention deliverers	Blinding of intervention providers	Masking of intervention deliverers	Masking of intervention providers
+	SEVCO:01062	Blinding of outcome assessors	Masking of outcome assessors
+	SEVCO:01063	Blinding of data analysts	Masking of data analysts
+	SEVCO:01064	Allocation concealment	Blinding of randomization assignment	Masking of randomization assignment
+	SEVCO:01085	Includes process measure	Includes process outcome	Includes process outcome measure
+	SEVCO:01086	Quantitative analysis
+	SEVCO:01087	Qualitative analysis
+	SEVCO:01088	Comparative Analysis Goal	Comparison Goal
+	SEVCO:01089	Study Aim	Study Goal
+	SEVCO:01090	Comparative Efficacy Goal
+	SEVCO:01091	Comparative Effectiveness Goal
+	SEVCO:01092	Comparative Safety Goal
+	SEVCO:01093	Equivalence Goal
+	SEVCO:01094	Non-inferiority Goal
+	SEVCO:01095	Superiority Goal	Superiority study goal
+	SEVCO:01096	Evaluation Aim	Evaluation Goal	Evaluation Study Goal
+	SEVCO:01097	Derivation Goal	Derivation Study Goal
+	SEVCO:01098	Validation Goal	Validation Study Goal
+http://hl7.org/fhir/subscription-notification-type	5.0.0
+	event-notification	Event Notification
+	handshake	Handshake
+	heartbeat	Heartbeat
+	query-event	Query Event
+	query-status	Query Status
+http://hl7.org/fhir/subscription-payload-content	5.0.0
+	empty	Empty
+	full-resource	Full-resource
+	id-only	Id-only
+http://hl7.org/fhir/subscription-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	error	Error
+	off	Off
+	requested	Requested
+http://hl7.org/fhir/subscriptiontopic-cr-behavior	5.0.0
+	test-fails	Test fails
+	test-passes	Test passes
+http://hl7.org/fhir/substance-amount-type	5.0.0
+	Approximately	Approximately
+	Average	Average
+	LessThan	Less Than
+	MoreThan	More Than
+http://hl7.org/fhir/substance-form	5.0.0
+	base	Base of substance
+	salt	Salt of substance
+http://hl7.org/fhir/substance-grade	5.0.0
+	BP	British Pharmacopoeia
+	CompanyStandard	Company Standard
+	JP	Japanese Pharmacopoeia
+	Ph.Eur	European Pharmacopoeia
+	USP-NF	USP/NF United States Pharmacopeia (USP) and the National Formulary (NF)
+http://hl7.org/fhir/substance-name-authority	5.0.0
+	BAN	BAN
+	COSING	COSING
+	FCC	FCC
+	HAB	HAB
+	INCI	INCI
+	INN	INN
+	IUIS	IUIS
+	JAN	JAN
+	JECFA	JECFA
+	MARTINDALE	MARTINDALE
+	PHF	PHF
+	Ph.Eur.	Ph.Eur.
+	PhF	PhF (Pharmacopée française)
+	USAN	USAN
+	USP	USP
+http://hl7.org/fhir/substance-name-domain	5.0.0
+	ActiveIngredient	Active Ingredient
+	FoodColorAdditive	Food Color Additive
+http://hl7.org/fhir/substance-name-type	5.0.0
+	Brand	brand
+	Scientific	scientific
+	Systematic	systematic
+http://hl7.org/fhir/substance-optical-activity	5.0.0
+	+	dextrorotary
+	-	levorotary
+http://hl7.org/fhir/substance-relationship-type	5.0.0
+	ActiveMoiety	Active moiety
+	Impurity	Impurity of
+	Polymorph	Polymorph of
+	Salt	Salt to parent
+	StartingMaterial	Starting material for
+http://hl7.org/fhir/substance-representation-format	5.0.0
+	CDX	CDX
+	InChI	InChI
+	MOLFILE	MOLFILE
+	PDB	PDB
+	SDF	SDF
+	SMILES	SMILES
+	mmCIF	mmCIF
+http://hl7.org/fhir/substance-representation-type	5.0.0
+	Brand	brand
+	Scientific	scientific
+	Systematic	systematic
+http://hl7.org/fhir/substance-source-material-genus	5.0.0
+	Ginkgo	Ginkgo
+	InfluenzavirusA	Influenza A virus
+	Mycobacterium	Mycobacterium
+http://hl7.org/fhir/substance-source-material-part	5.0.0
+	Animal	animal
+	Mineral	mineral
+	Plant	plant
+http://hl7.org/fhir/substance-source-material-species	5.0.0
+	GinkgoBiloba	Ginkgo biloba
+	OleaEuropaea	Olea europaea
+http://hl7.org/fhir/substance-source-material-type	5.0.0
+	Animal	animal
+	Mineral	mineral
+	Plant	plant
+http://hl7.org/fhir/substance-status	5.0.0
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/substance-stereochemistry	5.0.0
+	ConstitutionalIsomer	constitutional isomer
+	Enantiomer	enantiomer
+	Stereoisomer	stereoisomer
+http://hl7.org/fhir/substance-structure-technique	5.0.0
+	HPLC	HPLC
+	LigandBindingAssay	Ligand binding assay
+	NMR	NMR
+	PeptideMapping	Peptide mapping
+	X-Ray	X-ray
+http://hl7.org/fhir/substance-weight-method	5.0.0
+	Calculated	calculated
+	End-groupAnalysis	End-group analysis
+	End-groupTitration	End-group titration
+	GelPermeationCentrifugation	gel permeation centrifugation
+	LighScattering	light scattering
+	SDS-PAGE	SDS-PAGE (sodium dodecyl sulfate-polyacrylamide gel electrophoresis)
+	Size-ExclusionChromatography	Size-exclusion chromatography
+	Viscosity	viscosity
+http://hl7.org/fhir/substance-weight-type	5.0.0
+	Average	number average
+	Exact	exact
+	WeightAverage	weight average
+http://hl7.org/fhir/supplydelivery-status	5.0.0
+	abandoned	Abandoned
+	completed	Delivered
+	entered-in-error	Entered In Error
+	in-progress	In Progress
+http://hl7.org/fhir/supplydelivery-supplyitemtype	5.0.0
+	biologicallyderivedproduct	Biologically Derived Product
+	device	Device
+	medication	Medication
+http://hl7.org/fhir/supplyrequest-status	5.0.0
+	active	Active
+	cancelled	Cancelled
+	completed	Completed
+	draft	Draft
+	entered-in-error	Entered in Error
+	suspended	Suspended
+	unknown	Unknown
+http://hl7.org/fhir/target-species	5.0.0
+	100000108874	Dove
+	100000108875	Quail
+	100000108876	Snipe
+	100000108877	Sparrow
+	100000108878	Starling
+	100000108879	Swan
+	100000108880	Turkey hen
+	100000108881	Turkey cock
+	100000108882	Turkeys
+	100000108883	Turkey for reproduction
+	100000108884	Poult
+	100000108885	Turtle dove
+	100000108886	Bison
+	100000108887	Buffalo
+	100000108888	Cows
+	100000108889	Cow for reproduction
+	100000108890	Bull for reproduction
+	100000108891	Ox
+	100000108892	Bullock
+	100000108893	Cattle
+	100000108894	Beef cattle
+	100000108895	Dairy cattle
+	100000108896	Dry cow
+	100000108897	Bull
+	100000108898	Lactating cow
+	100000108899	All other food producing species
+	100000108900	All non-food producing species
+	100000108901	All species
+	100000108902	Carnivores
+	100000108903	Domestic animals
+	100000108904	Fur animals
+	100000108905	Game animals
+	100000108906	Laboratory animals
+	100000108907	Major species
+	100000108908	Minor species
+	100000108909	Ruminant
+	100000108910	Ruminant and porcine
+	100000108911	Small animals
+	100000108912	Crocodile
+	100000108913	Frog
+	100000108914	Iguana
+	100000108915	Lizard
+	100000108916	Amphibians
+	100000108917	Reptiles
+	100000108918	Reptiles for production
+	100000108919	Snake
+	100000108920	Tortoise
+	100000108921	Turtle
+	100000108922	Honey bees
+	100000108923	Crustacean
+	100000108924	Spider
+	100000108925	Indian hen
+	100000108926	African Goshawk
+	100000108927	Black Kite
+	100000108928	Budgerigar
+	100000108929	Bustard
+	100000108930	Buzzard
+	100000108931	Hen
+	100000108932	Layer hen
+	100000108933	Cock
+	100000108934	Broiler
+	100000108935	Chickens
+	100000108936	Chicken embryonated eggs
+	100000108937	Chicken for reproduction
+	100000108938	Replacement chick
+	100000108939	Chick
+	100000108940	Pullet
+	100000108941	Cockatiel
+	100000108942	Cockatoo
+	100000108943	Common canary
+	100000108944	Crow
+	100000108945	Duck
+	100000108946	Duck broiler
+	100000108947	Duckling
+	100000108948	Eagle
+	100000108949	Emu
+	100000108950	Goose
+	100000108951	Guinea fowl
+	100000108952	Kestrel
+	100000108953	Kite
+	100000108954	Macaw
+	100000108955	Ostrich
+	100000108956	Birds
+	100000108957	Fowls
+	100000108958	Finch
+	100000108959	Galliformes
+	100000108960	Game birds
+	100000108961	Pekin duck
+	100000108962	Ornamental birds
+	100000108963	Poultry
+	100000108964	Owl
+	100000108965	Parakeet
+	100000108966	Parrot
+	100000108967	Partridge
+	100000108968	Peregrine Falcon
+	100000108969	Pheasants
+	100000108970	Carrier pigeon
+	100000108971	Newborn calves
+	100000108972	Pregnant cow
+	100000108973	Pregnant heifer
+	100000108974	Pre-ruminant cattle
+	100000108975	Ruminant cattle
+	100000108976	Wild cattle
+	100000108977	Calf
+	100000108978	Heifers
+	100000108979	Other Bovids
+	100000108980	Alpaca
+	100000108981	Camel
+	100000108982	Llama
+	100000108983	Other Camelids
+	100000108984	Bitch
+	100000108985	Bitch for reproduction
+	100000108986	Adult male dog
+	100000108987	Adult male dog for reproduction
+	100000108988	Dogs
+	100000108989	Lactating bitch
+	100000108990	Large dog
+	100000108991	Medium dog
+	100000108992	Pregnant bitch
+	100000108993	Small dog
+	100000108994	Very large dog
+	100000108995	Very small dog
+	100000108996	Puppy
+	100000108997	Foxes
+	100000108998	Jackal
+	100000108999	Other Canids
+	100000109000	Raccoon dogs
+	100000109001	Wolf
+	100000109002	Chamois
+	100000109003	Other Caprines
+	100000109004	Adult female goat
+	100000109005	Adult male goat
+	100000109006	Dry adult female goat
+	100000109007	Goats
+	100000109008	Lactating adult female goat
+	100000109009	Pregnant adult female goat
+	100000109010	Pre-ruminant goat
+	100000109011	Ruminant goat
+	100000109012	Wild goat
+	100000109013	Kid
+	100000109014	Other Ovids
+	100000109015	Ewe
+	100000109016	Ram
+	100000109017	Dry ewe
+	100000109018	Lactating ewe
+	100000109019	Pregnant ewe
+	100000109020	Pre-ruminant sheep
+	100000109021	Ruminant sheep
+	100000109022	Sheep
+	100000109023	Sheep for meat production
+	100000109024	Dairy sheep
+	100000109025	Wild sheep
+	100000109026	Lamb
+	100000109027	Elk
+	100000109028	Fallow deer
+	100000109029	Moose
+	100000109030	Antelope
+	100000109031	Cervid
+	100000109032	Deer
+	100000109033	Other Deer
+	100000109034	Red deer
+	100000109035	Reindeer
+	100000109036	Roe deer
+	100000109037	Donkey
+	100000109038	Mare
+	100000109039	Gelding
+	100000109040	Horses
+	100000109041	Stallion
+	100000109042	Pony
+	100000109043	Pregnant mare
+	100000109044	Non food-producing horse
+	100000109045	Suckling colt
+	100000109046	Colt
+	100000109047	Mule
+	100000109048	Equid
+	100000109049	Female equid
+	100000109050	Other Equids
+	100000109051	Zebra
+	100000109052	Bobcat
+	100000109053	Adult female cat
+	100000109054	Adult female cat for reproduction
+	100000109055	Adult male cat
+	100000109056	Cats
+	100000109057	Lactating cat
+	100000109058	Large cat
+	100000109059	Medium cat
+	100000109060	Pregnant cat
+	100000109061	Small cat
+	100000109062	Kitten
+	100000109063	Cougar
+	100000109064	Jaguar
+	100000109065	Leopard
+	100000109066	Lion
+	100000109067	Lynx
+	100000109068	Other Felids
+	100000109069	Tiger
+	100000109070	Tsushima wild cat
+	100000109071	Other Leporids
+	100000109072	Hare
+	100000109073	Female rabbit for reproduction
+http://hl7.org/fhir/task-intent	5.0.0
+	unknown	Unknown
+http://hl7.org/fhir/task-status	5.0.0
+	accepted	Accepted
+	cancelled	Cancelled
+	completed	Completed
+	draft	Draft
+	entered-in-error	Entered in Error
+	failed	Failed
+	in-progress	In Progress
+	on-hold	On Hold
+	ready	Ready
+	received	Received
+	rejected	Rejected
+	requested	Requested
+http://hl7.org/fhir/task-status-reason	5.0.0
+	environmental-issue	Environmental-issue
+	equipment-issue	Equipment-issue
+	misidentified	Misidentified
+	missing	Missing
+	personnel-issue	Personnel-issue
+http://hl7.org/fhir/testscript-scope-conformance-codes	5.0.0
+	optional	Optional
+	required	Required
+	strict	Strict
+http://hl7.org/fhir/testscript-scope-phase-codes	5.0.0
+	integration	Integration
+	production	Production
+	unit	Unit
+http://hl7.org/fhir/therapy-relationship-type	5.0.0
+	contraindicated-except-with	Contraindicated unless the other therapy is given
+	contraindicated-only-with	Only contraindicated if the other therapy is given
+	indicated-except-with	Indicated except when the other therapy is given
+	indicated-only-after	Indicated only if the other therapy is planned to be given afterwards (prep)
+	indicated-only-before	Indicated only if the other therapy was given before (follow-up)
+	indicated-only-with	Indicated only when the other therapy is given (co-occurrent)
+	replace-other-therapy	Indicated to replace the other therapy
+	replace-other-therapy-contraindicated	Indicated to replace the other contraindicated therapy
+	replace-other-therapy-not-effective	Indicated to replace the other therapy not effective on patient
+	replace-other-therapy-not-tolerated	Indicated to replace the other therapy not well tolerated by patient
+http://hl7.org/fhir/title-type	5.0.0
+	acronym	Acronym
+	autotranslated	Different language derived from autotranslation
+	duplicate-uid	Different text for the same object with a different identifier
+	earlier-title	Different text in an earlier version
+	human-use	Human use
+	language	Different language
+	machine-use	Machine use
+	official	Official title
+	plain-language	Plain language title
+	primary	Primary title
+	scientific	Scientific title
+	short-title	Short title
+	subtitle	Subtitle
+http://hl7.org/fhir/transport-intent	5.0.0
+	unknown	Unknown
+http://hl7.org/fhir/transport-status	5.0.0
+	abandoned	Abandoned
+	cancelled	Cancelled
+	completed	Completed
+	entered-in-error	Entered In Error
+	in-progress	In Progress
+	planned	Planned
+http://hl7.org/fhir/transport-status-reason	5.0.0
+	declined-by-patient	Declined by patient
+	in-route-accident	In route accident
+	patient-not-available	Patient not available
+	refused-by-recipient	Refused by recipient
+	request-not-acknowledged	Request not acknowledged
+	specimen-not-available	Specimen not available
+	wrong-request-data	Wrong request data
+http://hl7.org/fhir/trigger-type	5.0.0
+	data-access-ended	Data Access Ended
+	data-accessed	Data Accessed
+	data-added	Data Added
+	data-changed	Data Changed
+	data-modified	Data Updated
+	data-removed	Data Removed
+	named-event	Named Event
+	periodic	Periodic
+http://hl7.org/fhir/type-derivation-rule	5.0.0
+	constraint	Constraint
+	specialization	Specialization
+http://hl7.org/fhir/udi-entry-type	5.0.0
+	barcode	Barcode
+	card	Card
+	electronic-transmission	Electronic Transmission
+	manual	Manual
+	rfid	RFID
+	self-reported	Self Reported
+	unknown	Unknown
+http://hl7.org/fhir/undesirable-effect-frequency	5.0.0
+	Common	Common
+	Rare	Rare
+	Uncommon	Uncommon
+http://hl7.org/fhir/unit-of-presentation	5.0.0
+	200000002108	Barrel
+	200000002109	Blister
+	200000002110	Block
+	200000002111	Bottle
+	200000002112	Cachet
+	200000002113	Capsule
+	200000002114	Cartridge
+	200000002115	Collar
+	200000002116	Container
+	200000002117	Cup
+	200000002118	Cylinder
+	200000002119	Dart
+	200000002120	Dressing
+	200000002121	Drop
+	200000002122	Film
+	200000002123	Chewing gum
+	200000002124	Implant
+	200000002125	Inhaler
+	200000002126	Insert
+	200000002127	Jar
+	200000002128	Lozenge
+	200000002129	Lyophilisate
+	200000002130	Matrix
+	200000002131	Pad
+	200000002132	Paper
+	200000002133	Pastille
+	200000002134	Patch
+	200000002135	Pen
+	200000002136	Pendant
+	200000002137	Pessary
+	200000002138	Pillule
+	200000002139	Pipette
+	200000002140	Plaster
+	200000002141	Plug
+	200000002142	Pouch
+	200000002143	Sachet
+	200000002144	Sponge
+	200000002145	Spoonful
+	200000002146	Stick
+	200000002147	Straw
+	200000002148	Strip
+	200000002149	Suppository
+	200000002150	Syringe
+	200000002151	System
+	200000002152	Tablet
+	200000002153	Tag
+	200000002154	Tampon
+	200000002155	Thread
+	200000002156	Tube
+	200000002157	Vessel
+	200000002158	Vial
+	200000002159	Puff
+	200000002163	Actuation
+	200000002164	Ampoule
+	200000002165	Applicator
+	200000002166	Bag
+http://hl7.org/fhir/variable-handling	5.0.0
+	continuous	continuous variable
+	dichotomous	dichotomous variable
+	ordinal	ordinal variable
+	polychotomous	polychotomous variable
+http://hl7.org/fhir/version-algorithm	5.0.0
+	alpha	Alphabetical
+	date	Date
+	integer	Integer
+	natural	Natural
+	semver	SemVer
+http://hl7.org/fhir/versioning-policy	5.0.0
+	no-version	No VersionId Support
+	versioned	Versioned
+	versioned-update	VersionId tracked fully
+http://hl7.org/fhir/vision-base-codes	5.0.0
+	down	Down
+	in	In
+	out	Out
+	up	Up
+http://hl7.org/fhir/vision-eye-codes	5.0.0
+	left	Left Eye
+	right	Right Eye
+http://hl7.org/fhir/warning-type	5.0.0
+	P313	Get medical advice/attention.
+	P314	Get medical advice/attention if you feel unwell.
+	P315	Get immediate medical advice/attention.
+	P320	Specific treatment is urgent (see ... on this label).
+	P321	Specific treatment (see ... on this label).
+	P322	Specific measures (see ... on this label).
+	P330	Rinse mouth.
+	P331	Do NOT induce vomiting.
+	P361	Remove/Take off immediately all contaminated clothing.
+	P363	Wash contaminated clothing before reuse..
+http://hl7.org/fhir/week-of-month	5.0.0
+	first	First
+	fourth	Fourth
+	last	Last
+	second	Second
+	third	Third

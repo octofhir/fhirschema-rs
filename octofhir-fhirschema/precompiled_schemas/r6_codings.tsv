@@ -1,0 +1,2719 @@
+http://hl7.org/fhir/CodeSystem/additional-binding-purpose	6.0.0-ballot5
+	best-practice	Best practice Binding
+	candidate	Candidate Binding
+	component	Component Binding
+	current	Current Binding (required)
+	current-extensible	Current Binding (extensible)
+	extensible	Conformance Binding
+	maximum	Maximum Binding
+	minimum	Minimum Binding
+	open	Open Binding
+	preferred	Preferred Binding
+	required	Required Binding
+	starter	Starter Binding
+	ui	UI Suggested Binding
+http://hl7.org/fhir/CodeSystem/administration-subpotent-reason	6.0.0-ballot5
+	adversestorage	Adverse Storage
+	coldchainbreak	Cold Chain Break
+	expired	Expired Product
+	partialdose	Partial Dose
+	recall	Manufacturer Recall
+	vomited	Vomited
+http://hl7.org/fhir/CodeSystem/comparison-operation	6.0.0-ballot5
+	ap	Approximately
+	eb	Ends Before
+	eq	Equals
+	ge	Greater or Equals
+	gt	Greater Than
+	in	In
+	le	Less of Equal
+	lt	Less Than
+	ne	Not Equals
+	nin	Not In
+	sa	Starts After
+http://hl7.org/fhir/CodeSystem/deviceassociation-association-status	6.0.0-ballot4
+	abandoned	Abandoned
+	attached	Attached
+	defective	Defective
+	explanted	Explanted
+	implanted	Implanted
+	off	Off
+	on	On
+	standby	Standby
+http://hl7.org/fhir/CodeSystem/dosage-condition-code	6.0.0-ballot5
+	if-needed	If Needed
+	medication-available	Medication Available
+	medication-funded	Medication Funded
+	medication-tolerated	Medication Tolerated
+	problem-abates	Problem Abates
+	problem-presents	Problem Presents
+	tolerates	Patient tolerates Medication
+http://hl7.org/fhir/CodeSystem/dose-limit-scope	6.0.0-ballot5
+	administration	Administration
+	dosage	Dosage
+	lifetime	Lifetime
+	period	Period
+http://hl7.org/fhir/CodeSystem/iana-link-relations	6.0.0-ballot5
+	P3Pv1	Refers to a P3P privacy policy for the context.
+	about	Refers to a resource that is the subject of the link's context.
+	acl	Asserts that the link target provides an access control description for the link context.
+	alternate	Refers to a substitute for this context
+	amphtml	Used to reference alternative content that uses the AMP profile of the HTML format.
+	appendix	Refers to an appendix.
+	apple-touch-icon	Refers to an icon for the context. Synonym for icon.
+	apple-touch-startup-image	Refers to a launch screen for the context.
+	archives	Refers to a collection of records, documents, or other materials of historical interest.
+	author	Refers to the context's author.
+	blocked-by	Identifies the entity that blocks access to a resource following receipt of a legal demand.
+	bookmark	Gives a permanent link to use for bookmarking purposes.
+	canonical	Designates the preferred version of a resource (the IRI and its contents).
+	chapter	Refers to a chapter in a collection of resources.
+	cite-as	Indicates that the link target is preferred over the link context for the purpose of permanent citation.
+	collection	The target IRI points to a resource which represents the collection resource for the context IRI.
+	contents	Refers to a table of contents.
+	convertedFrom	The document linked to was later converted to the document that contains this link relation. For example, an RFC can have a link to the Internet-Draft that became the RFC; in that case, the link relation would be "convertedFrom".
+	copyright	Refers to a copyright statement that applies to the link's context.
+	create-form	The target IRI points to a resource where a submission form can be obtained.
+	current	Refers to a resource containing the most recent item(s) in a collection of resources.
+	describedby	Refers to a resource providing information about the link's context.
+	describes	The relationship A 'describes' B asserts that resource A provides a description of resource B. There are no constraints on the format or representation of either A or B, neither are there any further constraints on either resource.
+	disclosure	Refers to a list of patent disclosures made with respect to material for which 'disclosure' relation is specified.
+	dns-prefetch	Used to indicate an origin that will be used to fetch required resources for the link context, and that the user agent ought to resolve as early as possible.
+	duplicate	Refers to a resource whose available representations are byte-for-byte identical with the corresponding representations of the context IRI.
+	edit	Refers to a resource that can be used to edit the link's context.
+	edit-form	The target IRI points to a resource where a submission form for editing associated resource can be obtained.
+	edit-media	Refers to a resource that can be used to edit media associated with the link's context.
+	enclosure	Identifies a related resource that is potentially large and might require special handling.
+	external	Refers to a resource that is not part of the same site as the current context.
+	first	An IRI that refers to the furthest preceding resource in a series of resources.
+	glossary	Refers to a glossary of terms.
+	help	Refers to context-sensitive help.
+	hosts	Refers to a resource hosted by the server indicated by the link context.
+	hub	Refers to a hub that enables registration for notification of updates to the context.
+	icon	Refers to an icon representing the link's context.
+	index	Refers to an index.
+	intervalAfter	refers to a resource associated with a time interval that ends before the beginning of the time interval associated with the context resource
+	intervalBefore	refers to a resource associated with a time interval that begins after the end of the time interval associated with the context resource
+	intervalContains	refers to a resource associated with a time interval that begins after the beginning of the time interval associated with the context resource, and ends before the end of the time interval associated with the context resource
+	intervalDisjoint	refers to a resource associated with a time interval that begins after the end of the time interval associated with the context resource, or ends before the beginning of the time interval associated with the context resource
+	intervalDuring	refers to a resource associated with a time interval that begins before the beginning of the time interval associated with the context resource, and ends after the end of the time interval associated with the context resource
+	intervalEquals	refers to a resource associated with a time interval whose beginning coincides with the beginning of the time interval associated with the context resource, and whose end coincides with the end of the time interval associated with the context resource
+	intervalFinishedBy	refers to a resource associated with a time interval that begins after the beginning of the time interval associated with the context resource, and whose end coincides with the end of the time interval associated with the context resource
+	intervalFinishes	refers to a resource associated with a time interval that begins before the beginning of the time interval associated with the context resource, and whose end coincides with the end of the time interval associated with the context resource
+	intervalIn	refers to a resource associated with a time interval that begins before or is coincident with the beginning of the time interval associated with the context resource, and ends after or is coincident with the end of the time interval associated with the context resource
+	intervalMeets	refers to a resource associated with a time interval whose beginning coincides with the end of the time interval associated with the context resource
+	intervalMetBy	refers to a resource associated with a time interval whose end coincides with the beginning of the time interval associated with the context resource
+	intervalOverlappedBy	refers to a resource associated with a time interval that begins before the beginning of the time interval associated with the context resource, and ends after the beginning of the time interval associated with the context resource
+	intervalOverlaps	refers to a resource associated with a time interval that begins before the end of the time interval associated with the context resource, and ends after the end of the time interval associated with the context resource
+	intervalStartedBy	refers to a resource associated with a time interval whose beginning coincides with the beginning of the time interval associated with the context resource, and ends before the end of the time interval associated with the context resource
+	intervalStarts	refers to a resource associated with a time interval whose beginning coincides with the beginning of the time interval associated with the context resource, and ends after the end of the time interval associated with the context resource
+	item	The target IRI points to a resource that is a member of the collection represented by the context IRI.
+	last	An IRI that refers to the furthest following resource in a series of resources.
+	latest-version	Points to a resource containing the latest (e.g., current) version of the context.
+	license	Refers to a license associated with this context.
+	linkset	The link target of a link with the "linkset" relation type provides a set of links, including links in which the link context of the link participates.
+	lrdd	Refers to further information about the link's context, expressed as a LRDD ("Link-based Resource Descriptor Document") resource. See for information about processing this relation type in host-meta documents. When used elsewhere, it refers to additional links and other metadata. Multiple instances indicate additional LRDD resources. LRDD resources MUST have an "application/xrd+xml" representation, and MAY have others.
+	manifest	Links to a manifest file for the context.
+	mask-icon	Refers to a mask that can be applied to the icon for the context.
+	media-feed	Refers to a feed of personalised media recommendations relevant to the link context.
+	memento	The Target IRI points to a Memento, a fixed resource that will not change state anymore.
+	micropub	Links to the context's Micropub endpoint.
+	modulepreload	Refers to a module that the user agent is to preemptively fetch and store for use in the current context.
+	monitor	Refers to a resource that can be used to monitor changes in an HTTP resource.
+	monitor-group	Refers to a resource that can be used to monitor changes in a specified group of HTTP resources.
+	next	Indicates that the link's context is a part of a series, and that the next in the series is the link target.
+	next-archive	Refers to the immediately following archive resource.
+	nofollow	Indicates that the context’s original author or publisher does not endorse the link target.
+	noopener	Indicates that any newly created top-level browsing context which results from following the link will not be an auxiliary browsing context.
+	noreferrer	Indicates that no referrer information is to be leaked when following the link.
+	opener	Indicates that any newly created top-level browsing context which results from following the link will be an auxiliary browsing context.
+	openid2.local_id	Refers to an OpenID Authentication server on which the context relies for an assertion that the end user controls an Identifier.
+	openid2.provider	Refers to a resource which accepts OpenID Authentication protocol messages for the context.
+	original	The Target IRI points to an Original Resource.
+	payment	Indicates a resource where payment is accepted.
+	pingback	Gives the address of the pingback resource for the link context.
+	preconnect	Used to indicate an origin that will be used to fetch required resources for the link context. Initiating an early connection, which includes the DNS lookup, TCP handshake, and optional TLS negotiation, allows the user agent to mask the high latency costs of establishing a connection.
+	predecessor-version	Points to a resource containing the predecessor version in the version history.
+	prefetch	The prefetch link relation type is used to identify a resource that might be required by the next navigation from the link context, and that the user agent ought to fetch, such that the user agent can deliver a faster response once the resource is requested in the future.
+	preload	Refers to a resource that should be loaded early in the processing of the link's context, without blocking rendering.
+	prerender	Used to identify a resource that might be required by the next navigation from the link context, and that the user agent ought to fetch and execute, such that the user agent can deliver a faster response once the resource is requested in the future.
+	prev	Indicates that the link's context is a part of a series, and that the previous in the series is the link target.
+	prev-archive	Refers to the immediately preceding archive resource.
+	preview	Refers to a resource that provides a preview of the link's context.
+	previous	Refers to the previous resource in an ordered series of resources. Synonym for "prev".
+	privacy-policy	Refers to a privacy policy associated with the link's context.
+	profile	Identifying that a resource representation conforms to a certain profile, without affecting the non-profile semantics of the resource representation.
+	publication	Links to a publication manifest. A manifest represents structured information about a publication, such as informative metadata, a list of resources, and a default reading order.
+	related	Identifies a related resource.
+	replies	Identifies a resource that is a reply to the context of the link.
+	restconf	Identifies the root of RESTCONF API as configured on this HTTP server. The "restconf" relation defines the root of the API defined in RFC8040. Subsequent revisions of RESTCONF will use alternate relation values to support protocol versioning.
+	ruleinput	The resource identified by the link target provides an input value to an instance of a rule, where the resource which represents the rule instance is identified by the link context.
+	search	Refers to a resource that can be used to search through the link's context and related resources.
+	section	Refers to a section in a collection of resources.
+	self	Conveys an identifier for the link's context.
+	service	Indicates a URI that can be used to retrieve a service document.
+	service-desc	Identifies service description for the context that is primarily intended for consumption by machines.
+	service-doc	Identifies service documentation for the context that is primarily intended for human consumption.
+	service-meta	Identifies general metadata for the context that is primarily intended for consumption by machines.
+	sponsored	Refers to a resource that is within a context that is sponsored (such as advertising or another compensation agreement).
+	start	Refers to the first resource in a collection of resources.
+	status	Identifies a resource that represents the context's status.
+	stylesheet	Refers to a stylesheet.
+	subsection	Refers to a resource serving as a subsection in a collection of resources.
+	successor-version	Points to a resource containing the successor version in the version history.
+	sunset	Identifies a resource that provides information about the context's retirement policy.
+	tag	Gives a tag (identified by the given address) that applies to the current document.
+	terms-of-service	Refers to the terms of service associated with the link's context.
+	timegate	The Target IRI points to a TimeGate for an Original Resource.
+	timemap	The Target IRI points to a TimeMap for an Original Resource.
+	type	Refers to a resource identifying the abstract semantic type of which the link's context is considered to be an instance.
+	ugc	Refers to a resource that is within a context that is User Generated Content.
+	up	Refers to a parent document in a hierarchy of documents.
+	version-history	Points to a resource containing the version history for the context.
+	via	Identifies a resource that is the source of the information in the link's context.
+	webmention	Identifies a target URI that supports the Webmention protocol. This allows clients that mention a resource in some form of publishing process to contact that endpoint and inform it that this resource has been mentioned.
+	working-copy	Points to a working copy for this resource.
+	working-copy-of	Points to the versioned resource from which this working copy was obtained.
+http://hl7.org/fhir/CodeSystem/knowledge-representation-level	6.0.0-ballot5
+	executable	Executable
+	narrative	Narrative
+	semi-structured	Semi-Structured
+	structured	Structured
+http://hl7.org/fhir/CodeSystem/medication-admin-category	6.0.0-ballot5
+	community	Community
+	discharge	Discharge
+	inpatient	Inpatient
+	outpatient	Outpatient
+http://hl7.org/fhir/CodeSystem/medication-admin-status	6.0.0-ballot5
+	completed	Completed
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	not-done	Not Done
+	on-hold	On Hold
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/medication-dose-aid	6.0.0-ballot5
+	blisterpack	Blister Pack
+	dosette	Dosette
+	sachets	Sachets
+http://hl7.org/fhir/CodeSystem/medication-ingredientstrength	6.0.0-ballot5
+	qs	QS
+	trace	Trace
+http://hl7.org/fhir/CodeSystem/medication-intended-performer-role	6.0.0-ballot5
+	oncologynurse	Oncology Nurse
+	paincontrolnurse	Pain Control Nurse
+	pharmacist	Pharmacist
+	physician	Physician
+	registerednurse	Registered Nurse
+http://hl7.org/fhir/CodeSystem/medication-statement-adherence	6.0.0-ballot5
+	not-taking	Not Taking
+	on-hold	On Hold
+	on-hold-as-directed	On Hold As Directed
+	on-hold-not-as-directed	On Hold Not As Directed
+	stopped	Stopped
+	stopped-as-directed	Stopped As Directed
+	stopped-not-as-directed	Stopped Not As Directed
+	taking	Taking
+	taking-as-directed	Taking As Directed
+	taking-not-as-directed	Taking Not As Directed
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/medication-statement-status	6.0.0-ballot5
+	draft	Draft
+	entered-in-error	Entered in Error
+	recorded	Recorded
+http://hl7.org/fhir/CodeSystem/medication-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/CodeSystem/medicationdispense-category	6.0.0-ballot5
+	community	Community
+	discharge	Discharge
+	inpatient	Inpatient
+	outpatient	Outpatient
+http://hl7.org/fhir/CodeSystem/medicationdispense-status	6.0.0-ballot5
+	cancelled	Cancelled
+	completed	Completed
+	declined	Declined
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	on-hold	On Hold
+	preparation	Preparation
+	unfulfilled	Unfulfilled
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/medicationdispense-status-reason	6.0.0-ballot5
+	altchoice	Try another treatment first
+	clarif	Prescription/Request requires clarification
+	drughigh	Drug level too high
+	frr01	Order Stopped
+	frr02	Stale-dated Order
+	frr03	Incomplete data
+	frr04	Product unavailable
+	frr05	Ethical/religious
+	frr06	Unable to provide care
+	hospadm	Admission to hospital
+	labint	Lab interference issues
+	non-avail	Patient not available
+	offmarket	Drug not available - off market
+	outofstock	Drug not available - out of stock
+	preg	Patient is pregnant or breastfeeding
+	saig	Allergy
+	sddi	Drug interacts with another drug
+	sdupther	Duplicate therapy
+	sintol	Suspected intolerance
+	surg	Patient scheduled for surgery
+	washout	Washout
+http://hl7.org/fhir/CodeSystem/medicationrequest-category	6.0.0-ballot5
+	community	Community
+	discharge	Discharge
+	inpatient	Inpatient
+	outpatient	Outpatient
+http://hl7.org/fhir/CodeSystem/medicationrequest-dispenser-instructions	6.0.0-ballot5
+	additional-monitoring-required	Additional monitoring required
+	counsel-patient	Counsel patient
+	dispense-as-written	Dispenser as written
+	split-pack-allowed	Split pack allowed
+http://hl7.org/fhir/CodeSystem/medicationrequest-intent	6.0.0-ballot5
+	filler-order	Filler Order
+	instance-order	Instance Order
+	option	Option
+	order	Order
+	original-order	Original Order
+	plan	Plan
+	proposal	Proposal
+	reflex-order	Reflex Order
+http://hl7.org/fhir/CodeSystem/medicationrequest-status	6.0.0-ballot5
+	active	Active
+	cancelled	Cancelled
+	completed	Completed
+	draft	Draft
+	ended	Ended
+	entered-in-error	Entered in Error
+	on-hold	On Hold
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/submit-data-update-type	6.0.0-ballot5
+	incremental	Incremental
+	snapshot	Snapshot
+http://hl7.org/fhir/CodeSystem/task-code	6.0.0-ballot4
+	abort	Mark the focal resource as no longer active
+	approve	Activate/approve the focal resource
+	change	Change the focal resource
+	data-request	Data request task
+	fulfill	Fulfill the focal request
+	instantiate	Instantiate the focal definition
+	replace	Replace the focal resource with the input resource
+	resume	Re-activate the focal resource
+	suspend	Suspend the focal resource
+http://hl7.org/fhir/CodeSystem/usage-context-agreement-scope	6.0.0-ballot5
+	community	Community
+	domain	Domain
+	knowledge	Knowledge
+	realm-base	Realm Base
+	system-design	System Design
+	system-implementation	System Implementation
+http://hl7.org/fhir/FHIR-version	6.0.0-ballot5
+	0.0	0.0
+	0.0.80	0.0.80
+	0.0.81	0.0.81
+	0.0.82	0.0.82
+	0.01	0.01
+	0.05	0.05
+	0.06	0.06
+	0.11	0.11
+	0.4	0.4
+	0.4.0	0.4.0
+	0.5	0.5
+	0.5.0	0.5.0
+	1.0	1.0
+	1.0.0	1.0.0
+	1.0.1	1.0.1
+	1.0.2	1.0.2
+	1.1	1.1
+	1.1.0	1.1.0
+	1.4	1.4
+	1.4.0	1.4.0
+	1.6	1.6
+	1.6.0	1.6.0
+	1.8	1.8
+	1.8.0	1.8.0
+	3.0	3.0
+	3.0.0	3.0.0
+	3.0.1	3.0.1
+	3.0.2	3.0.2
+	3.3	3.3
+	3.3.0	3.3.0
+	3.5	3.5
+	3.5.0	3.5.0
+	4.0	4.0
+	4.0.0	4.0.0
+	4.0.1	4.0.1
+	4.1	4.1
+	4.1.0	4.1.0
+	4.2	4.2
+	4.2.0	4.2.0
+	4.3	4.3
+	4.3.0	4.3.0
+	4.3.0-cibuild	4.3.0-cibuild
+	4.3.0-snapshot1	4.3.0-snapshot1
+	4.4	4.4
+	4.4.0	4.4.0
+	4.5	4.5
+	4.5.0	4.5.0
+	4.6	4.6
+	4.6.0	4.6.0
+	5.0	5.0
+	5.0.0	5.0.0
+	5.0.0-ballot	5.0.0-ballot
+	5.0.0-cibuild	5.0.0-cibuild
+	5.0.0-draft-final	5.0.0-draft-final
+	5.0.0-snapshot1	5.0.0-snapshot1
+	5.0.0-snapshot2	5.0.0-snapshot2
+	5.0.0-snapshot3	5.0.0-snapshot3
+	6.0	6.0
+	6.0.0	6.0.0
+	6.0.0-ballot1	6.0.0-ballot1
+	6.0.0-ballot2	6.0.0-ballot2
+	6.0.0-ballot3	6.0.0-ballot3
+	6.0.0-ballot4	6.0.0-ballot4
+	6.0.0-ballot5	6.0.0-ballot5
+http://hl7.org/fhir/account-aggregate	6.0.0-ballot5
+	insurance	Insurance
+	patient	Patient
+	total	Total
+http://hl7.org/fhir/account-balance-term	6.0.0-ballot5
+	120	120 day
+	30	30 day
+	60	60 day
+	90	90 day
+	current	Current
+http://hl7.org/fhir/account-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in error
+	inactive	Inactive
+	on-hold	On Hold
+	unknown	Unknown
+http://hl7.org/fhir/action-applicability-behavior	6.0.0-ballot5
+	all	All
+	any	Any
+http://hl7.org/fhir/action-cardinality-behavior	6.0.0-ballot5
+	multiple	Multiple
+	single	Single
+http://hl7.org/fhir/action-condition-kind	6.0.0-ballot5
+	applicability	Applicability
+	start	Start
+	stop	Stop
+http://hl7.org/fhir/action-grouping-behavior	6.0.0-ballot5
+	logical-group	Logical Group
+	sentence-group	Sentence Group
+	visual-group	Visual Group
+http://hl7.org/fhir/action-participant-type	6.0.0-ballot5
+	careteam	CareTeam
+	device	Device
+	group	Group
+	healthcareservice	HealthcareService
+	location	Location
+	organization	Organization
+	patient	Patient
+	practitioner	Practitioner
+	practitionerrole	PractitionerRole
+	relatedperson	RelatedPerson
+http://hl7.org/fhir/action-precheck-behavior	6.0.0-ballot5
+	no	No
+	yes	Yes
+http://hl7.org/fhir/action-relationship-type	6.0.0-ballot5
+	after	After
+	after-end	After End
+	after-start	After Start
+	before	Before
+	before-end	Before End
+	before-start	Before Start
+	concurrent	Concurrent
+	concurrent-with-end	Concurrent With End
+	concurrent-with-start	Concurrent With Start
+http://hl7.org/fhir/action-required-behavior	6.0.0-ballot5
+	could	Could
+	must	Must
+	must-unless-documented	Must Unless Documented
+http://hl7.org/fhir/action-selection-behavior	6.0.0-ballot5
+	all	All
+	all-or-none	All Or None
+	any	Any
+	at-most-one	At Most One
+	exactly-one	Exactly One
+	one-or-more	One Or More
+http://hl7.org/fhir/actordefinition-actor-code	6.0.0-ballot5
+	care-team	Care Team
+	collective	Collective
+	device	Device
+	group	Group
+	healthcare-service	Healthcare Service
+	individual	Individual
+	non-system	Non System
+	organization	Organization
+	patient	Patient
+	practitioner	Practitioner
+	related-person	Related Person
+	system	System
+http://hl7.org/fhir/actordefinition-actor-type	6.0.0-ballot5
+	collective	Collective
+	other	Other
+	person	Person
+	system	System
+http://hl7.org/fhir/address-type	6.0.0-ballot5
+	both	Postal & Physical
+	physical	Physical
+	postal	Postal
+http://hl7.org/fhir/address-use	6.0.0-ballot5
+	billing	Billing
+	home	Home
+	old	Old / Incorrect
+	temp	Temporary
+	work	Work
+http://hl7.org/fhir/administrative-gender	6.0.0-ballot5
+	female	Female
+	male	Male
+	other	Other
+	unknown	Unknown
+http://hl7.org/fhir/adverse-event-actuality	6.0.0-ballot5
+	actual	Adverse Event
+	potential	Potential Adverse Event
+	unknown	Unknown
+http://hl7.org/fhir/allergy-intolerance-category	6.0.0-ballot5
+	biologic	Biologic
+	environment	Environment
+	food	Food
+	medication	Medication
+http://hl7.org/fhir/allergy-intolerance-criticality	6.0.0-ballot5
+	high	High Risk
+	low	Low Risk
+	unable-to-assess	Unable to Assess Risk
+http://hl7.org/fhir/allergy-intolerance-type	6.0.0-ballot5
+	allergy	Allergy
+	intolerance	Intolerance
+http://hl7.org/fhir/appointmentstatus	6.0.0-ballot5
+	arrived	Arrived
+	booked	Booked
+	cancelled	Cancelled
+	checked-in	Checked In
+	entered-in-error	Entered in error
+	fulfilled	Fulfilled
+	noshow	No Show
+	pending	Pending
+	proposed	Proposed
+	unknown	Unknown
+	waitlist	Waitlisted
+http://hl7.org/fhir/artifactassessment-disposition	6.0.0-ballot5
+	not-persuasive	Not Persuasive
+	not-persuasive-with-modification	Not Persuasive with Modification
+	persuasive	Persuasive
+	persuasive-with-modification	Persuasive with Modification
+	unresolved	Unresolved
+http://hl7.org/fhir/artifactassessment-workflow-status	6.0.0-ballot5
+	applied	Applied
+	deferred	Deferred
+	duplicate	Duplicate
+	entered-in-error	Entered in Error
+	published	Published
+	resolved-change-required	Resolved - Change Required
+	resolved-no-change	Resolved - No Change
+	submitted	Submitted
+	triaged	Triaged
+	waiting-for-input	Waiting for Input
+http://hl7.org/fhir/audit-event-action	6.0.0-ballot5
+	C	Create
+	D	Delete
+	E	Execute
+	R	Read
+	U	Update
+http://hl7.org/fhir/audit-event-severity	6.0.0-ballot5
+	alert	Alert
+	critical	Critical
+	debug	Debug
+	emergency	Emergency
+	error	Error
+	informational	Informational
+	notice	Notice
+	warning	Warning
+http://hl7.org/fhir/binding-strength	6.0.0-ballot5
+	descriptive	descriptive
+	example	Example
+	extensible	Extensible
+	preferred	Preferred
+	required	Required
+http://hl7.org/fhir/biologicallyderived-product-property-type-codes	6.0.0-ballot5
+	aborhd	ABORhD
+	collectiontype	Collection Type
+	redcellantigen	Red Cell Antigen
+	singleeuropeancode	Single European Code
+http://hl7.org/fhir/biologicallyderived-productcodes	6.0.0-ballot5
+	e0398	RED BLOOD CELLS|CPD>AS5/450mL/refg|Irr|ResLeu
+	e4377	Apheresis RED BLOOD CELLS|ACD-A/XX/refg|Irradiated|1st container
+	s1128	HPC, APHERESIS/Citrate/XX/refg/Mobilized
+	s1194	HPC, APHERESIS|NS/XX/<=-120C|10% DMSO|Cryopreserved|Mobilized
+	s1195	HPC, APHERESIS|NS/XX/<=-120C|5% DMSO|Cryopreserved|Mobilized
+	s1310	HPC, APHERESIS|None/XX/refg|3rd Party Comp:Yes|Other Additives:Yes|Mobilized|CD34 enriched
+	s1398	HPC, MARROW|NS/XX/rt|Plasma reduced
+	s2598	HPC, MARROW|NS/XX/<=-150C|10% DMSO|3rd Party Comp:Yes|Cryopreserved|RBC reduced
+	t1396	BONE, FEMUR|Frozen|Right|Radiation sterilization
+http://hl7.org/fhir/bundle-type	6.0.0-ballot5
+	batch	Batch
+	batch-response	Batch Response
+	collection	Collection
+	document	Document
+	history	History List
+	message	Message
+	searchset	Search Results
+	subscription-notification	Subscription Notification
+	transaction	Transaction
+	transaction-response	Transaction Response
+http://hl7.org/fhir/capability-statement-kind	6.0.0-ballot5
+	capability	Capability
+	instance	Instance
+	requirements	Requirements
+http://hl7.org/fhir/care-team-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	proposed	Proposed
+	suspended	Suspended
+http://hl7.org/fhir/characteristic-offset	6.0.0-ballot5
+	LNL	Lower Normal Limit
+	UNL	Upper Normal Limit
+http://hl7.org/fhir/claim-decision	6.0.0-ballot5
+	approved	Approved
+	denied	Denied
+	partial	Partial
+	pending	Pending
+http://hl7.org/fhir/claim-decision-reason	6.0.0-ballot5
+	0001	Not medically necessary
+	0002	Prior authorization not obtained
+	0003	Provider out-of-network
+	0004	Service inconsistent with patient age
+	0005	Benefit limits exceeded
+http://hl7.org/fhir/claim-outcome	6.0.0-ballot5
+	complete	Processing Complete
+	error	Error
+	partial	Partial Processing
+	queued	Queued
+http://hl7.org/fhir/claim-use	6.0.0-ballot5
+	claim	Claim
+	preauthorization	Preauthorization
+	predetermination	Predetermination
+http://hl7.org/fhir/clinical-use-definition-type	6.0.0-ballot5
+	contraindication	Contraindication
+	indication	Indication
+	interaction	Interaction
+	undesirable-effect	Undesirable Effect
+	warning	Warning
+http://hl7.org/fhir/code-search-support	6.0.0-ballot5
+	in-compose	In Compose
+	in-compose-or-expansion	In Compose Or Expansion
+	in-expansion	In Expansion
+http://hl7.org/fhir/codesystem-content-mode	6.0.0-ballot5
+	complete	Complete
+	example	Example
+	fragment	Fragment
+	not-present	Not Present
+	supplement	Supplement
+http://hl7.org/fhir/codesystem-hierarchy-meaning	6.0.0-ballot5
+	classified-with	Classified With
+	grouped-by	Grouped By
+	is-a	Is-A
+	part-of	Part Of
+http://hl7.org/fhir/compartment-type	6.0.0-ballot5
+	Device	Device
+	Encounter	Encounter
+	EpisodeOfCare	EpisodeOfCare
+	Patient	Patient
+	Practitioner	Practitioner
+	RelatedPerson	RelatedPerson
+http://hl7.org/fhir/composition-attestation-mode	6.0.0-ballot4
+	legal	Legal
+	official	Official
+	personal	Personal
+	professional	Professional
+http://hl7.org/fhir/composition-status	6.0.0-ballot5
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	corrected	Corrected
+	deprecated	Deprecated
+	entered-in-error	Entered in Error
+	final	Final
+	partial	Partial
+	preliminary	Preliminary
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/concept-map-relationship	6.0.0-ballot5
+	equivalent	Equivalent
+	not-related-to	Not Related To
+	related-to	Related To
+	source-is-broader-than-target	Source Is Broader Than Target
+	source-is-narrower-than-target	Source Is Narrower Than Target
+http://hl7.org/fhir/concept-properties	6.0.0-ballot5
+	alternateCode	Alternate Code
+	child	Child
+	comment	Comment
+	definition	Definition
+	deprecated	Deprecated
+	deprecationDate	Deprecation Date
+	effectiveDate	effectiveDate
+	inactive	Inactive
+	itemWeight	itemWeight
+	lastVersionActive	LastVersionActive
+	lastVersionPresent	LastVersionPresent
+	notSelectable	Not Selectable
+	order	Order
+	parent	Parent
+	partOf	Part Of
+	replacedByCode	ReplacedByCode
+	replacedByCoding	ReplacedByCoding
+	retirementDate	Retirement Date
+	status	Status
+	synonym	Synonym
+http://hl7.org/fhir/concept-property-type	6.0.0-ballot5
+	Coding	Coding (external reference)
+	boolean	boolean
+	code	code (internal reference)
+	dateTime	dateTime
+	decimal	decimal
+	integer	integer
+	string	string
+http://hl7.org/fhir/concept-subsumption-outcome	6.0.0-ballot5
+	equivalent	Equivalent
+	not-subsumed	Not-Subsumed
+	subsumed-by	Subsumed-By
+	subsumes	Subsumes
+http://hl7.org/fhir/conceptmap-attribute-type	6.0.0-ballot5
+	Coding	Coding
+	Quantity	Quantity
+	boolean	boolean
+	code	code
+	string	string
+http://hl7.org/fhir/conceptmap-property-type	6.0.0-ballot5
+	Coding	Coding (external reference)
+	boolean	boolean
+	code	code
+	dateTime	dateTime
+	decimal	decimal
+	integer	integer
+	string	string
+http://hl7.org/fhir/conceptmap-unmapped-mode	6.0.0-ballot5
+	fixed	Fixed Code
+	other-map	Other Map
+	use-source-code	Use Provided Source Code
+http://hl7.org/fhir/conditional-delete-status	6.0.0-ballot5
+	multiple	Multiple Deletes Supported
+	not-supported	Not Supported
+	single	Single Deletes Supported
+http://hl7.org/fhir/conditional-read-status	6.0.0-ballot5
+	full-support	Full Support
+	modified-since	If-Modified-Since
+	not-match	If-None-Match
+	not-supported	Not Supported
+http://hl7.org/fhir/conformance-expectation	6.0.0-ballot5
+	MAY	MAY
+	SHALL	SHALL
+	SHALL-NOT	SHALL-NOT
+	SHOULD	SHOULD
+	SHOULD-NOT	SHOULD-NOT
+http://hl7.org/fhir/consent-data-meaning	6.0.0-ballot5
+	authoredby	AuthoredBy
+	dependents	Dependents
+	instance	Instance
+	related	Related
+http://hl7.org/fhir/consent-provision-type	6.0.0-ballot5
+	deny	Deny
+	permit	Permit
+http://hl7.org/fhir/consent-state-codes	6.0.0-ballot5
+	active	Active
+	draft	Pending
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	not-done	Abandoned
+	unknown	Unknown
+http://hl7.org/fhir/constraint-severity	6.0.0-ballot5
+	error	Error
+	warning	Warning
+http://hl7.org/fhir/contact-point-system	6.0.0-ballot5
+	email	Email
+	fax	Fax
+	other	Other
+	pager	Pager
+	phone	Phone
+	sms	SMS
+	url	URL
+http://hl7.org/fhir/contact-point-use	6.0.0-ballot5
+	home	Home
+	mobile	Mobile
+	old	Old
+	temp	Temp
+	work	Work
+http://hl7.org/fhir/contract-legalstate	6.0.0-ballot4
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	disputed	Disputed
+	entered-in-error	Entered in Error
+	executable	Executable
+	executed	Executed
+	negotiable	Negotiable
+	offered	Offered
+	policy	Policy
+	rejected	Rejected
+	renewed	Renewed
+	resolved	Resolved
+	revoked	Revoked
+	terminated	Terminated
+http://hl7.org/fhir/contract-publicationstatus	6.0.0-ballot4
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	disputed	Disputed
+	entered-in-error	Entered in Error
+	executable	Executable
+	executed	Executed
+	negotiable	Negotiable
+	offered	Offered
+	policy	Policy
+	rejected	Rejected
+	renewed	Renewed
+	resolved	Resolved
+	revoked	Revoked
+	terminated	Terminated
+http://hl7.org/fhir/contract-status	6.0.0-ballot4
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	disputed	Disputed
+	entered-in-error	Entered in Error
+	executable	Executable
+	executed	Executed
+	negotiable	Negotiable
+	offered	Offered
+	policy	Policy
+	rejected	Rejected
+	renewed	Renewed
+	resolved	Resolved
+	revoked	Revoked
+	terminated	Terminated
+http://hl7.org/fhir/coverage-kind	6.0.0-ballot5
+	insurance	Insurance
+	other	Other
+	self-pay	Self-pay
+http://hl7.org/fhir/datestype	6.0.0-ballot5
+	card-issued	Card Issued
+	claim-received	Claim Received
+	service-expected	Service Expected
+http://hl7.org/fhir/days-of-week	6.0.0-ballot5
+	fri	Friday
+	mon	Monday
+	sat	Saturday
+	sun	Sunday
+	thu	Thursday
+	tue	Tuesday
+	wed	Wednesday
+http://hl7.org/fhir/definition-method	6.0.0-ballot5
+	mean	Mean
+	mean-of-mean	Mean of Means
+	mean-of-median	Mean of Medians
+	median	Median
+	median-of-mean	Median of Means
+	median-of-median	Median of Medians
+	non-systematic-assessment	Non-Systematic Assessment
+	systematic-assessment	Systematic Assessment
+http://hl7.org/fhir/detectedissue-severity	6.0.0-ballot4
+	high	High
+	low	Low
+	moderate	Moderate
+http://hl7.org/fhir/detectedissue-status	6.0.0-ballot5
+	mitigated	Mitigated
+	processing-error	Processing error
+http://hl7.org/fhir/device-action	6.0.0-ballot5
+	explanted	Explanted
+	implanted	Implanted
+	manipulated	Manipulated
+http://hl7.org/fhir/device-availability-status	6.0.0-ballot4
+	available	Available
+	damaged	Damaged
+	destroyed	Destroyed
+	lost	Lost
+http://hl7.org/fhir/device-category	6.0.0-ballot4
+	active	Active
+	communicating	Communicating
+	dme	Durable Medical Equipment
+	home-use	Maintenance
+	implantable	Implantable
+	in-vitro	In Vitro
+	point-of-care	Point of Care
+	reusable	Reusable
+	single-use	Single Use
+	software	Software
+http://hl7.org/fhir/device-correctiveactionscope	6.0.0-ballot5
+	lot-numbers	Lot Numbers
+	model	Model
+	serial-numbers	Serial Numbers
+http://hl7.org/fhir/device-nametype	6.0.0-ballot4
+	patient-reported-name	Patient Reported name
+	registered-name	Registered name
+	user-friendly-name	User Friendly name
+http://hl7.org/fhir/device-productidentifierinudi	6.0.0-ballot4
+	biological-source	Biological source
+	expiration-date	Expiration date
+	lot-number	Lot Number
+	manufactured-date	Manufactured date
+	serial-number	Serial Number
+	software-version	Software Version
+http://hl7.org/fhir/device-specification-category	6.0.0-ballot4
+	communication	Communication
+	electrical	Electrical
+	exchange	Exchange
+	material	Material
+	measurement	Measurement
+	performance	Performance
+	risk-class	Risk Class
+http://hl7.org/fhir/device-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	unknown	Unknown
+http://hl7.org/fhir/devicealert-activationState	6.0.0-ballot4
+	off	Off
+	on	On
+	paused	Paused
+http://hl7.org/fhir/devicealert-annunciation	6.0.0-ballot4
+	local	Local
+	remote	Remote
+http://hl7.org/fhir/devicealert-category	6.0.0-ballot4
+	environment	Environment
+	maintenance	Maintenance
+	respiratory	Respiratory
+http://hl7.org/fhir/devicealert-manifestation	6.0.0-ballot4
+	auditory	Auditory
+	vibratory	Vibratory
+	visual	Visual
+http://hl7.org/fhir/devicealert-presence	6.0.0-ballot4
+	ack	Acknowledged
+	latched	Latched
+	off	Off
+	on	On
+http://hl7.org/fhir/devicealert-priority	6.0.0-ballot5
+	high	High Priority
+	info	Information Only
+	low	Low Priority
+	medium	Medium Priority
+http://hl7.org/fhir/devicealert-status	6.0.0-ballot5
+	completed	Completed
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	unknown	Unknown
+http://hl7.org/fhir/devicealert-type	6.0.0-ballot4
+	physiological	Physiological
+	technical	Technical
+http://hl7.org/fhir/deviceassociation-relationship-status	6.0.0-ballot5
+	abandoned	Abandoned
+	active	Active
+	ended	Ended
+	planned	Planned
+	removed	Removed
+	suspended	Suspended
+	unknown	Unknown
+http://hl7.org/fhir/deviceassociation-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	unknown	Unknown
+http://hl7.org/fhir/deviceassociation-status-reason	6.0.0-ballot5
+	association-ended	Association Ended
+	device-retired	Device Retired
+	duplicate	Duplicate
+	lost-to-follow-up	Lost To Follow-Up
+	patient-deceased	Patient Deceased
+	record-archived	Record Archived
+	superseded	Superseded
+	unknown	Unknown
+http://hl7.org/fhir/devicedefinition-regulatory-identifier-type	6.0.0-ballot5
+	basic	Basic
+	license	License
+	master	Master
+http://hl7.org/fhir/devicedefinition-relationtype	6.0.0-ballot4
+	gateway	Gateway
+	previous	Previous
+	replaces	Replaces
+http://hl7.org/fhir/diagnostic-report-status	6.0.0-ballot5
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	corrected	Corrected
+	entered-in-error	Entered in Error
+	final	Final
+	modified	Modified
+	partial	Partial
+	preliminary	Preliminary
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/diagnosticreport-relevant-information-types	6.0.0-ballot5
+	AOE	Ask at Order Entry
+	ASC	Ask at Specimen Collection
+	MCS	Micro Culture Status
+	MID	Micro Isolate Descriptor
+	MIG	Micro Isolate Growth Quantity
+	MIN	Micro Isolate Name
+	MOD	Micro Other Descriptor
+	MSS	Micro Sample Stain
+	PHX	Patient History
+	QST	Question
+	RSLT	Result
+	SCI	Supporting Clinical Information
+	SUP	Supplemental Result
+	SUR	Susceptibility Related
+	UNSP	Unspecified
+http://hl7.org/fhir/discriminator-type	6.0.0-ballot5
+	exists	Exists
+	pattern	Pattern
+	position	Position
+	profile	Profile
+	type	Type
+	value	Value
+http://hl7.org/fhir/document-mode	6.0.0-ballot5
+	consumer	Consumer
+	producer	Producer
+http://hl7.org/fhir/document-reference-status	6.0.0-ballot5
+	current	Current
+	entered-in-error	Entered in Error
+	superseded	Superseded
+	unknown	Unknown
+http://hl7.org/fhir/document-relationship-type	6.0.0-ballot4
+	appends	Appends
+	incorporates	Incorporates
+	replaces	Replaces
+	signs	Signs
+	summarizes	Summarizes
+	transforms	Transforms
+http://hl7.org/fhir/eligibility	6.0.0-ballot5
+	assessment-required	Assessment required
+	existing-patients	Existing Patients
+	low-income-patients	Low-income patients
+	new-patients	New patients
+	pediatric-patients	Pediatric patients
+	renal-patients	Renal patients
+	specialist-referral-required	Specialist referral required
+	uninsured-patients	Uninsured patients
+	veterans	Veterans
+http://hl7.org/fhir/eligibility-outcome	6.0.0-ballot5
+	complete	Processing Complete
+	error	Error
+	partial	Partial Processing
+	queued	Queued
+http://hl7.org/fhir/eligibilityrequest-purpose	6.0.0-ballot5
+	auth-requirements	Coverage auth-requirements
+	benefits	Coverage benefits
+	discovery	Coverage Discovery
+	validation	Coverage Validation
+http://hl7.org/fhir/eligibilityresponse-purpose	6.0.0-ballot5
+	auth-requirements	Coverage auth-requirements
+	benefits	Coverage benefits
+	discovery	Coverage Discovery
+	validation	Coverage Validation
+http://hl7.org/fhir/encounter-businessstatus-emergency	6.0.0-ballot5
+	arrived	Arrived
+	dismissed	Dismissed
+	triaged	Triaged
+	unknown	Unknown
+http://hl7.org/fhir/encounter-businessstatus-inpatient	6.0.0-ballot5
+	admit	Admitted
+	discharge	Discharge
+	pend-admit	Pending Admit
+	pre-admit	Pre-admit
+	unknown	Unknown
+http://hl7.org/fhir/encounter-businessstatus-outpatient	6.0.0-ballot5
+	check-in	Check-in
+	check-out	Check-out
+http://hl7.org/fhir/encounter-businessstatus-type	6.0.0-ballot5
+	emergency	Emergency
+	inpatient	Inpatient
+	outpatient	Outpatient
+http://hl7.org/fhir/encounter-diagnosis-use	6.0.0-ballot5
+	final	Final
+	working	Working
+http://hl7.org/fhir/encounter-location-status	6.0.0-ballot5
+	active	Active
+	completed	Completed
+	planned	Planned
+	reserved	Reserved
+http://hl7.org/fhir/encounter-reason-use	6.0.0-ballot5
+	AD	Admitting Diagnosis
+	CC	Chief Complaint
+	HC	Health Concern
+	HM	Health Maintenance (including screening)
+	RV	Reason for Visit
+http://hl7.org/fhir/encounter-status	6.0.0-ballot5
+	cancelled	Cancelled
+	completed	Completed
+	discharged	Discharged
+	discontinued	Discontinued
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	on-hold	On Hold
+	planned	Planned
+	unknown	Unknown
+http://hl7.org/fhir/endpoint-environment	6.0.0-ballot5
+	dev	Development
+	prod	Production
+	staging	Staging
+	test	Test
+	train	Training
+http://hl7.org/fhir/endpoint-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in error
+	error	Error
+	limited	Limited
+	off	Off
+	suspended	Suspended
+	test	Test
+	unknown	Unknown
+http://hl7.org/fhir/enrollment-outcome	6.0.0-ballot4
+	complete	Processing Complete
+	error	Error
+	partial	Partial Processing
+	queued	Queued
+http://hl7.org/fhir/episode-of-care-status	6.0.0-ballot5
+	active	Active
+	cancelled	Cancelled
+	entered-in-error	Entered in Error
+	finished	Finished
+	onhold	On Hold
+	planned	Planned
+	unknown	Unknown
+	waitlist	Waitlist
+http://hl7.org/fhir/event-capability-mode	6.0.0-ballot5
+	receiver	Receiver
+	sender	Sender
+http://hl7.org/fhir/event-status	6.0.0-ballot5
+	completed	Completed
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	not-done	Not Done
+	on-hold	On Hold
+	preparation	Preparation
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/event-timing	6.0.0-ballot5
+	AFT	Afternoon
+	AFT.early	Early Afternoon
+	AFT.late	Late Afternoon
+	EVE	Evening
+	EVE.early	Early Evening
+	EVE.late	Late Evening
+	IMD	Immediate
+	MORN	Morning
+	MORN.early	Early Morning
+	MORN.late	Late Morning
+	NIGHT	Night
+	NOON	Noon
+	PHS	After Sleep
+http://hl7.org/fhir/evidence-variable-constraint	6.0.0-ballot4
+	alphanumeric-only	Alphanumeric Characters Only
+	alphanumeric-space-only	Alphanumeric and Space Characters Only
+	range-zero-to-one	Range Zero to One
+http://hl7.org/fhir/evidence-variable-event	6.0.0-ballot5
+	condition-detection	Detection of Condition
+	condition-treatment	Treatment of Condition
+	hospital-admission	Hospital Admission
+	hospital-discharge	Hospital Discharge
+	operative-procedure	Operative Procedure
+	study-start	Study Start
+	treatment-start	Start of Treatment
+http://hl7.org/fhir/evidence-variable-unacceptable-data-handling	6.0.0-ballot4
+	set-value-to-null	Set Value to Null
+	set-value-to-zero	Set Value to Zero
+http://hl7.org/fhir/example-comparison-group	6.0.0-ballot5
+	absence-of-exposure	Absence of Exposure
+	placebo	Placebo
+	usual-care	Usual Care
+http://hl7.org/fhir/explanationofbenefit-status	6.0.0-ballot5
+	active	Active
+	cancelled	Cancelled
+	draft	Draft
+	entered-in-error	Entered In Error
+http://hl7.org/fhir/extension-context-type	6.0.0-ballot5
+	element	Element ID
+	extension	Extension URL
+	fhirpath	FHIRPath
+http://hl7.org/fhir/fhir-format-type	6.0.0-ballot5
+	json	JSON
+	ttl	TTL
+	xml	XML
+http://hl7.org/fhir/fhir-old-types	6.0.0-ballot5
+	BodySite	BodySite
+	CatalogEntry	CatalogEntry
+	Conformance	Conformance
+	DataElement	DataElement
+	DeviceComponent	DeviceComponent
+	DeviceUseRequest	DeviceUseRequest
+	DeviceUseStatement	DeviceUseStatement
+	DiagnosticOrder	DiagnosticOrder
+	DocumentManifest	DocumentManifest
+	EffectEvidenceSynthesis	EffectEvidenceSynthesis
+	EligibilityRequest	EligibilityRequest
+	EligibilityResponse	EligibilityResponse
+	ExpansionProfile	ExpansionProfile
+	ImagingManifest	ImagingManifest
+	ImagingObjectSelection	ImagingObjectSelection
+	Media	Media
+	MedicationOrder	MedicationOrder
+	MedicationUsage	MedicationUsage
+	MedicinalProduct	MedicinalProduct
+	MedicinalProductAuthorization	MedicinalProductAuthorization
+	MedicinalProductContraindication	MedicinalProductContraindication
+	MedicinalProductIndication	MedicinalProductIndication
+	MedicinalProductIngredient	MedicinalProductIngredient
+	MedicinalProductInteraction	MedicinalProductInteraction
+	MedicinalProductManufactured	MedicinalProductManufactured
+	MedicinalProductPackaged	MedicinalProductPackaged
+	MedicinalProductPharmaceutical	MedicinalProductPharmaceutical
+	MedicinalProductUndesirableEffect	MedicinalProductUndesirableEffect
+	Order	Order
+	OrderResponse	OrderResponse
+	ProcedureRequest	ProcedureRequest
+	ProcessRequest	ProcessRequest
+	ProcessResponse	ProcessResponse
+	ReferralRequest	ReferralRequest
+	RequestGroup	RequestGroup
+	ResearchDefinition	ResearchDefinition
+	ResearchElementDefinition	ResearchElementDefinition
+	RiskEvidenceSynthesis	RiskEvidenceSynthesis
+	Sequence	Sequence
+	ServiceDefinition	ServiceDefinition
+	SubstanceSpecification	SubstanceSpecification
+http://hl7.org/fhir/fhir-types	6.0.0-ballot5
+	Account	Account
+	ActivityDefinition	ActivityDefinition
+	ActorDefinition	ActorDefinition
+	Address	Address
+	AdministrableProductDefinition	AdministrableProductDefinition
+	AdverseEvent	AdverseEvent
+	Age	Age
+	AllergyIntolerance	AllergyIntolerance
+	Annotation	Annotation
+	Appointment	Appointment
+	AppointmentResponse	AppointmentResponse
+	ArtifactAssessment	ArtifactAssessment
+	Attachment	Attachment
+	AuditEvent	AuditEvent
+	Availability	Availability
+	BackboneElement	BackboneElement
+	BackboneType	BackboneType
+	Base	Base
+	Basic	Basic
+	Binary	Binary
+	BiologicallyDerivedProduct	BiologicallyDerivedProduct
+	BodyStructure	BodyStructure
+	Bundle	Bundle
+	CanonicalResource	CanonicalResource
+	CapabilityStatement	CapabilityStatement
+	CarePlan	CarePlan
+	CareTeam	CareTeam
+	Claim	Claim
+	ClaimResponse	ClaimResponse
+	ClinicalUseDefinition	ClinicalUseDefinition
+	CodeSystem	CodeSystem
+	CodeableConcept	CodeableConcept
+	CodeableReference	CodeableReference
+	Coding	Coding
+	Communication	Communication
+	CommunicationRequest	CommunicationRequest
+	CompartmentDefinition	CompartmentDefinition
+	Composition	Composition
+	ConceptMap	ConceptMap
+	Condition	Condition
+	Consent	Consent
+	ContactDetail	ContactDetail
+	ContactPoint	ContactPoint
+	Count	Count
+	Coverage	Coverage
+	CoverageEligibilityRequest	CoverageEligibilityRequest
+	CoverageEligibilityResponse	CoverageEligibilityResponse
+	DataRequirement	DataRequirement
+	DataType	DataType
+	DetectedIssue	DetectedIssue
+	Device	Device
+	DeviceAlert	DeviceAlert
+	DeviceAssociation	DeviceAssociation
+	DeviceDefinition	DeviceDefinition
+	DeviceMetric	DeviceMetric
+	DeviceRequest	DeviceRequest
+	DiagnosticReport	DiagnosticReport
+	Distance	Distance
+	DocumentReference	DocumentReference
+	DomainResource	DomainResource
+	Dosage	Dosage
+	DosageCondition	DosageCondition
+	DosageDetails	DosageDetails
+	DosageSafety	DosageSafety
+	Duration	Duration
+	Element	Element
+	ElementDefinition	ElementDefinition
+	Encounter	Encounter
+	Endpoint	Endpoint
+	EpisodeOfCare	EpisodeOfCare
+	EventDefinition	EventDefinition
+	Evidence	Evidence
+	EvidenceVariable	EvidenceVariable
+	ExampleScenario	ExampleScenario
+	ExplanationOfBenefit	ExplanationOfBenefit
+	Expression	Expression
+	ExtendedContactDetail	ExtendedContactDetail
+	Extension	Extension
+	FamilyMemberHistory	FamilyMemberHistory
+	Flag	Flag
+	Goal	Goal
+	Group	Group
+	GuidanceResponse	GuidanceResponse
+	HealthcareService	HealthcareService
+	HumanName	HumanName
+	Identifier	Identifier
+	ImagingSelection	ImagingSelection
+	ImagingStudy	ImagingStudy
+	Immunization	Immunization
+	ImplementationGuide	ImplementationGuide
+	Ingredient	Ingredient
+	Library	Library
+	List	List
+	Location	Location
+	ManufacturedItemDefinition	ManufacturedItemDefinition
+	MarketingStatus	MarketingStatus
+	Measure	Measure
+	MeasureReport	MeasureReport
+	Medication	Medication
+	MedicationAdministration	MedicationAdministration
+	MedicationDispense	MedicationDispense
+	MedicationRequest	MedicationRequest
+	MedicationStatement	MedicationStatement
+	MedicinalProductDefinition	MedicinalProductDefinition
+	MessageDefinition	MessageDefinition
+	MessageHeader	MessageHeader
+	Meta	Meta
+	MetadataResource	MetadataResource
+	MonetaryComponent	MonetaryComponent
+	Money	Money
+	NamingSystem	NamingSystem
+	Narrative	Narrative
+	NutritionIntake	NutritionIntake
+	NutritionOrder	NutritionOrder
+	NutritionProduct	NutritionProduct
+	Observation	Observation
+	ObservationDefinition	ObservationDefinition
+	OperationDefinition	OperationDefinition
+	OperationOutcome	OperationOutcome
+	Organization	Organization
+	OrganizationAffiliation	OrganizationAffiliation
+	PackagedProductDefinition	PackagedProductDefinition
+	ParameterDefinition	ParameterDefinition
+	Parameters	Parameters
+	Patient	Patient
+	PaymentNotice	PaymentNotice
+	PaymentReconciliation	PaymentReconciliation
+	Period	Period
+	Person	Person
+	PlanDefinition	PlanDefinition
+	Practitioner	Practitioner
+	PractitionerRole	PractitionerRole
+	PrimitiveType	PrimitiveType
+	Procedure	Procedure
+	ProductShelfLife	ProductShelfLife
+	Provenance	Provenance
+	Quantity	Quantity
+	Questionnaire	Questionnaire
+	QuestionnaireResponse	QuestionnaireResponse
+	Range	Range
+	Ratio	Ratio
+	RatioRange	RatioRange
+	Reference	Reference
+	RegulatedAuthorization	RegulatedAuthorization
+	RelatedArtifact	RelatedArtifact
+	RelatedPerson	RelatedPerson
+	RelativeTime	RelativeTime
+	RequestOrchestration	RequestOrchestration
+	Requirements	Requirements
+	ResearchStudy	ResearchStudy
+	ResearchSubject	ResearchSubject
+	Resource	Resource
+	RiskAssessment	RiskAssessment
+	SampledData	SampledData
+	Schedule	Schedule
+	SearchParameter	SearchParameter
+	ServiceRequest	ServiceRequest
+	Signature	Signature
+	Slot	Slot
+	Specimen	Specimen
+	SpecimenDefinition	SpecimenDefinition
+	StructureDefinition	StructureDefinition
+	Subscription	Subscription
+	SubscriptionStatus	SubscriptionStatus
+	SubscriptionTopic	SubscriptionTopic
+	Substance	Substance
+	SubstanceDefinition	SubstanceDefinition
+	Task	Task
+	TerminologyCapabilities	TerminologyCapabilities
+	Timing	Timing
+	TriggerDefinition	TriggerDefinition
+	UsageContext	UsageContext
+	ValueSet	ValueSet
+	VirtualServiceDetail	VirtualServiceDetail
+	VisionPrescription	VisionPrescription
+	base64Binary	base64Binary
+	boolean	boolean
+	canonical	canonical
+	code	code
+	date	date
+	dateTime	dateTime
+	decimal	decimal
+	id	id
+	instant	instant
+	integer	integer
+	integer64	integer64
+	markdown	markdown
+	oid	oid
+	positiveInt	positiveInt
+	string	string
+	time	time
+	unsignedInt	unsignedInt
+	uri	uri
+	url	url
+	uuid	uuid
+	xhtml	xhtml
+http://hl7.org/fhir/filter-operator	6.0.0-ballot5
+	=	Equals
+	child-of	Child Of
+	descendent-leaf	Descendent Leaf
+	descendent-of	Descendent Of (by subsumption)
+	exists	Exists
+	generalizes	Generalizes (by Subsumption)
+	in	In Set
+	is-a	Is A (by subsumption)
+	is-not-a	Not (Is A) (by subsumption)
+	not-in	Not in Set
+	property-value-of	Property Value Of
+	regex	Regular Expression
+http://hl7.org/fhir/flag-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/fm-status	6.0.0-ballot5
+	active	Active
+	cancelled	Cancelled
+	draft	Draft
+	entered-in-error	Entered in Error
+http://hl7.org/fhir/global-langpack-support	6.0.0-ballot5
+	explicit	Language Packs Supported by request
+	implicit	Global Language Packs Supported
+	not-supported	Not Supported
+http://hl7.org/fhir/goal-accept-status	6.0.0-ballot5
+	agree	Agree
+	disagree	Disagree
+	pending	Pending
+http://hl7.org/fhir/goal-status	6.0.0-ballot5
+	accepted	Accepted
+	active	Active
+	cancelled	Cancelled
+	completed	Completed
+	entered-in-error	Entered in Error
+	on-hold	On Hold
+	planned	Planned
+	proposed	Proposed
+	rejected	Rejected
+	unknown	Unknown
+http://hl7.org/fhir/group-characteristic-combination	6.0.0-ballot5
+	all-of	All of
+	any-of	Any of
+	at-least	At least
+	at-most	At most
+	dataset	Dataset
+	except-subset	Except subset
+	net-effect	Net effect
+	statistical	Statistical
+http://hl7.org/fhir/group-code	6.0.0-ballot5
+	collection	Collection
+	event-attendee	Event Attendee
+	exposure-group	Exposure Group
+	family	Family
+	herd	Herd
+	household	Household
+	locality	Locality
+	organization	Organization
+	patient-list	Patient-List
+	workplace	Workplace
+http://hl7.org/fhir/group-involvement	6.0.0-ballot5
+	casual	Casual
+	family-member	Family Member
+	full-time	Full-Time Employee
+	index-case	Index Case
+	owner	Owner
+	part-time	Part Time
+	pet	Pet
+	primary-contact	Primary Contact
+	primary-exposure	Primary Exposure
+	resident	Resident
+	secondary-exposure	Secondary Exposure
+	staff	Staff
+	visitor	Visitor
+http://hl7.org/fhir/group-membership-basis	6.0.0-ballot5
+	conceptual	Conceptual
+	definitional	Definitional
+	enumerated	Enumerated
+http://hl7.org/fhir/group-type	6.0.0-ballot5
+	animal	Animal
+	biologicallyDerivedProduct	BiologicallyDerivedProduct
+	careteam	CareTeam
+	device	Device
+	healthcareservice	HealthcareService
+	location	Location
+	medication	Medication
+	medicinalproductdefinition	MedicinalProductDefinition
+	nutritionProduct	NutritionProduct
+	organization	Organization
+	person	Person
+	practitioner	Practitioner
+	relatedperson	RelatedPerson
+	specimen	Specimen
+	substance	Substance
+	substancedefinition	SubstanceDefinition
+http://hl7.org/fhir/guidance-response-status	6.0.0-ballot5
+	data-requested	Data Requested
+	data-required	Data Required
+	entered-in-error	Entered In Error
+	failure	Failure
+	in-progress	In Progress
+	success	Success
+http://hl7.org/fhir/guide-page-generation	6.0.0-ballot5
+	generated	Generated
+	html	HTML
+	markdown	Markdown
+	xml	XML
+http://hl7.org/fhir/guide-parameter-code	6.0.0-ballot5
+	apply	Apply Metadata Value
+	expansion-parameter	Expansion Profile
+	generate-json	Generate JSON
+	generate-turtle	Generate Turtle
+	generate-xml	Generate XML
+	html-template	HTML Template
+	path-pages	Pages Path
+	path-resource	Resource Path
+	path-tx-cache	Terminology Cache Path
+	rule-broken-links	Broken Links Rule
+http://hl7.org/fhir/history-status	6.0.0-ballot5
+	completed	Completed
+	entered-in-error	Entered in Error
+	health-unknown	Health Unknown
+	partial	Partial
+http://hl7.org/fhir/http-verb	6.0.0-ballot5
+	DELETE	DELETE
+	GET	GET
+	HEAD	HEAD
+	PATCH	PATCH
+	POST	POST
+	PUT	PUT
+http://hl7.org/fhir/identifier-use	6.0.0-ballot5
+	official	Official
+	old	Old
+	secondary	Secondary
+	temp	Temp
+	usual	Usual
+http://hl7.org/fhir/identity-assuranceLevel	6.0.0-ballot5
+	level1	Level 1
+	level2	Level 2
+	level3	Level 3
+	level4	Level 4
+http://hl7.org/fhir/imagingselection-2dgraphictype	6.0.0-ballot5
+	circle	CIRCLE
+	ellipse	ELLIPSE
+	multipoint	MULTIPOINT
+	point	POINT
+	polyline	POLYLINE
+	unknown	UNKNOWN
+http://hl7.org/fhir/imagingselection-3dgraphictype	6.0.0-ballot5
+	ellipse	ELLIPSE
+	ellipsoid	ELLIPSOID
+	multipoint	MULTIPOINT
+	point	POINT
+	polygon	POLYGON
+	polyline	POLYLINE
+	unknown	UNKNOWN
+http://hl7.org/fhir/imagingselection-status	6.0.0-ballot5
+	available	Available
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	unknown	Unknown
+http://hl7.org/fhir/imagingstudy-status	6.0.0-ballot5
+	available	Available
+	cancelled	Cancelled
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/ingredient-manufacturer-role	6.0.0-ballot5
+	actual	Manufacturer actually makes this particular ingredient
+	allowed	Manufacturer is specifically allowed for this ingredient
+	possible	Manufacturer is known to make this ingredient in general
+http://hl7.org/fhir/invoice-status	6.0.0-ballot4
+	balanced	balanced
+	cancelled	cancelled
+	draft	draft
+	entered-in-error	entered in error
+	issued	issued
+http://hl7.org/fhir/issue-severity	6.0.0-ballot5
+	error	Error
+	fatal	Fatal
+	information	Information
+	success	Operation Successful
+	warning	Warning
+http://hl7.org/fhir/issue-type	6.0.0-ballot5
+	business-rule	Business Rule Violation
+	code-invalid	Invalid Code
+	conflict	Edit Version Conflict
+	deleted	Deleted
+	duplicate	Duplicate
+	exception	Exception
+	expired	Session Expired
+	extension	Unacceptable Extension
+	forbidden	Forbidden
+	incomplete	Incomplete Results
+	informational	Informational Note
+	invalid	Invalid Content
+	invariant	Validation rule failed
+	limited-filter	Limited Filter Application
+	lock-error	Lock Error
+	login	Login Required
+	multiple-matches	Multiple Matches
+	no-store	No Store Available
+	not-found	Not Found
+	not-supported	Content not supported
+	processing	Processing Failure
+	required	Required element missing
+	security	Security Problem
+	structure	Structural Issue
+	success	Operation Successful
+	suppressed	Information Suppressed
+	throttled	Throttled
+	timeout	Timeout
+	too-costly	Operation Too Costly
+	too-long	Content Too Long
+	transient	Transient Issue
+	unknown	Unknown User
+	value	Element value invalid
+http://hl7.org/fhir/item-type	6.0.0-ballot5
+	attachment	Attachment
+	boolean	Boolean
+	coding	Coding
+	date	Date
+	dateTime	Date Time
+	decimal	Decimal
+	display	Display
+	group	Group
+	integer	Integer
+	quantity	Quantity
+	question	Question
+	reference	Reference
+	string	String
+	text	Text
+	time	Time
+	url	Url
+http://hl7.org/fhir/link-type	6.0.0-ballot5
+	refer	Refer	Verwijzing
+	replaced-by	Replaced-by	Vervangen door
+	replaces	Replaces	Vervangt
+	seealso	See also	Zie ook
+http://hl7.org/fhir/list-mode	6.0.0-ballot5
+	changes	Change List
+	snapshot	Snapshot List
+	working	Working List
+http://hl7.org/fhir/list-status	6.0.0-ballot5
+	current	Current
+	entered-in-error	Entered In Error
+	retired	Retired
+http://hl7.org/fhir/location-characteristic	6.0.0-ballot5
+	has-icu	Has ICU
+	has-iso-ward	Isolation ward
+	has-neg-press	Negative pressure rooms available
+	has-oxy-nitro	Oxygen/nitrogen available
+	has-translation	Translation services available
+	wheelchair	Wheelchair accessible
+http://hl7.org/fhir/location-mode	6.0.0-ballot5
+	instance	Instance
+	kind	Kind
+http://hl7.org/fhir/location-status	6.0.0-ballot5
+	active	Active
+	inactive	Inactive
+	suspended	Suspended
+http://hl7.org/fhir/map-group-type-mode	6.0.0-ballot4
+	type-and-types	Default for type + combination
+	types	Default for Type Combination
+http://hl7.org/fhir/map-input-mode	6.0.0-ballot4
+	source	Source Instance
+	target	Target Instance
+http://hl7.org/fhir/map-model-mode	6.0.0-ballot4
+	produced	Produced Structure Definition
+	queried	Queried Structure Definition
+	source	Source Structure Definition
+	target	Target Structure Definition
+http://hl7.org/fhir/map-source-list-mode	6.0.0-ballot4
+	first	First
+	last	Last
+	not_first	All but the first
+	not_last	All but the last
+	only_one	Enforce only one
+http://hl7.org/fhir/map-target-list-mode	6.0.0-ballot4
+	first	First
+	last	Last
+	share	Share
+	single	single
+http://hl7.org/fhir/map-transform	6.0.0-ballot4
+	append	append
+	c	c
+	cast	cast
+	cc	cc
+	copy	copy
+	cp	cp
+	create	create
+	dateOp	dateOp
+	escape	escape
+	evaluate	evaluate
+	id	id
+	pointer	pointer
+	qty	qty
+	reference	reference
+	translate	translate
+	truncate	truncate
+	uuid	uuid
+http://hl7.org/fhir/measure-report-status	6.0.0-ballot5
+	complete	Complete
+	error	Error
+	pending	Pending
+http://hl7.org/fhir/measure-report-type	6.0.0-ballot5
+	data-exchange	Data Exchange
+	individual	Individual
+	other	Other
+	subject-list	Subject List
+	summary	Summary
+http://hl7.org/fhir/message-significance-category	6.0.0-ballot5
+	consequence	Consequence
+	currency	Currency
+	notification	Notification
+http://hl7.org/fhir/message-transport	6.0.0-ballot5
+	ftp	FTP
+	http	HTTP
+	mllp	MLLP
+http://hl7.org/fhir/messageheader-response-request	6.0.0-ballot5
+	always	Always
+	never	Never
+	on-error	Error/reject conditions only
+	on-success	Successful completion only
+http://hl7.org/fhir/metric-availability	6.0.0-ballot4
+	cont	Continuous
+	intr	Intermittent
+	unknown	Unknown
+http://hl7.org/fhir/metric-calibration-state	6.0.0-ballot4
+	calibrated	Calibrated
+	calibration-required	Calibration Required
+	not-calibrated	Not Calibrated
+	unknown	Unknown
+http://hl7.org/fhir/metric-calibration-type	6.0.0-ballot4
+	gain	Gain
+	offset	Offset
+	two-point	Two Point
+	unspecified	Unspecified
+http://hl7.org/fhir/metric-category	6.0.0-ballot4
+	calculation	Calculation
+	measurement	Measurement
+	setting	Setting
+	unspecified	Unspecified
+http://hl7.org/fhir/metric-operational-status	6.0.0-ballot5
+	off	Off
+	on	On
+	standby	Standby
+	unknown	Unknown
+http://hl7.org/fhir/metric-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	unknown	Unknown
+http://hl7.org/fhir/name-use	6.0.0-ballot5
+	anonymous	Anonymous
+	maiden	Name changed for Marriage
+	nickname	Nickname
+	official	Official
+	old	Old
+	temp	Temp
+	usual	Usual
+http://hl7.org/fhir/namingsystem-identifier-type	6.0.0-ballot5
+	iri-stem	IRI stem
+	oid	OID
+	other	Other
+	uri	URI
+	uuid	UUID
+	v2csmnemonic	V2CSMNemonic
+http://hl7.org/fhir/namingsystem-type	6.0.0-ballot5
+	codesystem	Code System
+	identifier	Identifier
+	root	Root
+http://hl7.org/fhir/narrative-status	6.0.0-ballot5
+	additional	Additional
+	empty	Empty
+	extensions	Extensions
+	generated	Generated
+http://hl7.org/fhir/note-type	6.0.0-ballot5
+	display	Display
+	print	Print (Form)
+	printoper	Print (Operator)
+http://hl7.org/fhir/nutritionproduct-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/observation-range-category	6.0.0-ballot5
+	absolute	absolute range
+	critical	critical range
+	reference	reference range
+http://hl7.org/fhir/observation-referencerange-normalvalue	6.0.0-ballot4
+	absent	Absent
+	negative	Negative
+http://hl7.org/fhir/observation-statistics	6.0.0-ballot5
+	20-percent	20th Percentile
+	4-dev	Quartile Deviation
+	4-lower	Lower Quartile
+	4-upper	Upper Quartile
+	5-1	1st Quintile
+	5-2	2nd Quintile
+	5-3	3rd Quintile
+	5-4	4th Quintile
+	80-percent	80th Percentile
+	average	Average
+	count	Count
+	kurtosis	Kurtosis
+	maximum	Maximum
+	median	Median
+	minimum	Minimum
+	regression	Regression
+	skew	Skew
+	std-dev	Standard Deviation
+	sum	Sum
+	total-count	Total Count
+	variance	Variance
+http://hl7.org/fhir/observation-status	6.0.0-ballot5
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	cannot-be-obtained	Cannot be obtained
+	corrected	Corrected
+	entered-in-error	Entered in Error
+	final	Final
+	in-process	In Process
+	preliminary	Preliminary
+	registered	Registered
+	specimen-in-process	Specimen-in-Process
+	unknown	Unknown
+http://hl7.org/fhir/observation-triggeredbytype	6.0.0-ballot5
+	re-run	Re-run (per policy)
+	reflex	Reflex
+	repeat	Repeat (per policy)
+http://hl7.org/fhir/operation-kind	6.0.0-ballot5
+	operation	Operation
+	query	Query
+http://hl7.org/fhir/operation-parameter-scope	6.0.0-ballot5
+	instance	Instance
+	system	System
+	type	Type
+http://hl7.org/fhir/operation-parameter-use	6.0.0-ballot5
+	in	In
+	out	Out
+http://hl7.org/fhir/organization-role	6.0.0-ballot5
+	HIE/HIO	HIE/HIO
+	agency	Agency
+	diagnostics	Diagnostics
+	member	Member
+	payer	Payer
+	provider	Provider
+	research	Research
+	supplier	Supplier
+http://hl7.org/fhir/participationstatus	6.0.0-ballot5
+	accepted	Accepted
+	declined	Declined
+	needs-action	Needs Action
+	tentative	Tentative
+http://hl7.org/fhir/patch-operation	6.0.0-ballot5
+	add	Add
+	delete	Delete
+	insert	Insert
+	move	Move
+	replace	Replace
+http://hl7.org/fhir/payment-issuertype	6.0.0-ballot5
+	insurance	Insurance
+	patient	Patient
+http://hl7.org/fhir/payment-kind	6.0.0-ballot5
+	deposit	Deposit on Account
+	kiosk	Kiosk Payment
+	online	Online Bill Payment
+	periodic-payment	Periodic Payment
+http://hl7.org/fhir/payment-outcome	6.0.0-ballot5
+	complete	Processing Complete
+	error	Error
+	partial	Partial Processing
+	queued	Queued
+http://hl7.org/fhir/permitted-data-type	6.0.0-ballot5
+	CodeableConcept	CodeableConcept
+	Period	Period
+	Quantity	Quantity
+	Range	Range
+	Ratio	Ratio
+	SampledData	SampledData
+	boolean	boolean
+	dateTime	dateTime
+	integer	integer
+	string	string
+	time	time
+http://hl7.org/fhir/price-component-type	6.0.0-ballot5
+	base	Base price
+	discount	Discount
+	informational	Informational
+	surcharge	Surcharge
+	tax	Tax
+http://hl7.org/fhir/product-intended-use	6.0.0-ballot5
+	Alleviation	Alleviation
+	Diagnosis	Diagnosis
+	Monitoring	Monitoring
+	Prevention	Prevention
+	Treatment	Treatment
+http://hl7.org/fhir/product-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+http://hl7.org/fhir/property-representation	6.0.0-ballot5
+	cdaText	CDA Text Format
+	typeAttr	Type Attribute
+	xhtml	XHTML
+	xmlAttr	XML Attribute
+	xmlText	XML Text
+http://hl7.org/fhir/provenance-entity-role	6.0.0-ballot5
+	instantiates	Instantiates
+	other	Other
+	quotation	Quotation
+	removal	Removal
+	revision	Revision
+	source	Source
+http://hl7.org/fhir/publication-status	6.0.0-ballot5
+	active	Active	actief	активный
+	draft	Draft	ontwerp	черновик
+	retired	Retired	verouderd	удалён
+	unknown	Unknown
+http://hl7.org/fhir/qualification-status	6.0.0-ballot5
+	active	Active
+	conditional	Conditional
+	in-progress	In-progress
+	inactive	Inactive
+	pending	Pending
+	revoked	Revoked
+	suspended	Suspended
+	temporary	Temporary
+http://hl7.org/fhir/quantity-comparator	6.0.0-ballot5
+	<	Less than
+	<=	Less or Equal to
+	>	Greater than
+	>=	Greater or Equal to
+	ad	Sufficient to achieve this total quantity
+	~	Approximately
+http://hl7.org/fhir/questionnaire-answer-constraint	6.0.0-ballot5
+	optionsOnly	Options only
+	optionsOrString	Options or string
+	optionsOrType	Options or 'type'
+http://hl7.org/fhir/questionnaire-answers-status	6.0.0-ballot5
+	amended	Amended
+	completed	Completed
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/questionnaire-disabled-display	6.0.0-ballot5
+	hidden	Hidden
+	protected	Protected
+http://hl7.org/fhir/questionnaire-enable-behavior	6.0.0-ballot5
+	all	All
+	any	Any
+http://hl7.org/fhir/questionnaire-enable-operator	6.0.0-ballot5
+	!=	Not Equals
+	<	Less Than
+	<=	Less or Equals
+	=	Equals
+	>	Greater Than
+	>=	Greater or Equals
+	exists	Exists
+http://hl7.org/fhir/reaction-event-severity	6.0.0-ballot5
+	mild	Mild
+	moderate	Moderate
+	severe	Severe
+http://hl7.org/fhir/reason-medication-not-given	6.0.0-ballot5
+	a	None
+	b	Away
+	c	Asleep
+	d	Vomit
+http://hl7.org/fhir/reference-handling-policy	6.0.0-ballot5
+	enforced	Reference Integrity Enforced
+	literal	Literal References
+	local	Local References Only
+	logical	Logical References
+	resolves	Resolves References
+http://hl7.org/fhir/reference-version-rules	6.0.0-ballot5
+	either	Either Specific or independent
+	independent	Version independent
+	specific	Version Specific
+http://hl7.org/fhir/related-artifact-type	6.0.0-ballot5
+	citation	Citation
+	composed-of	Composed Of
+	depends-on	Depends On
+	derived-from	Derived From
+	documentation	Documentation
+	justification	Justification
+	part-of	Part Of
+	predecessor	Predecessor
+	successor	Successor
+http://hl7.org/fhir/remittance-outcome	6.0.0-ballot5
+	complete	Complete
+	error	Error
+	partial	Partial
+http://hl7.org/fhir/request-intent	6.0.0-ballot5
+	directive	Directive
+	filler-order	Filler Order
+	instance-order	Instance Order
+	offer-response	Offer Response
+	option	Option
+	order	Order
+	original-order	Original Order
+	plan	Plan
+	proposal	Proposal
+	reflex-order	Reflex Order
+	solicit-offer	Solicit Offer
+http://hl7.org/fhir/request-priority	6.0.0-ballot5
+	asap	ASAP
+	routine	Routine
+	stat	STAT
+	urgent	Urgent
+http://hl7.org/fhir/request-status	6.0.0-ballot5
+	active	Active
+	completed	Completed
+	draft	Draft
+	ended	Ended
+	entered-in-error	Entered in Error
+	on-hold	On Hold
+	revoked	Revoked
+	unknown	Unknown
+http://hl7.org/fhir/requirement-category	6.0.0-ballot5
+	availability	Availability
+	behavioral
+	business	Business
+	design	Design decision
+	exchange	Exchange
+	functional	Functional
+	legal	Legal
+	non-functional	Non-functional
+	performance	Performance/Scalability
+	processing	Processing
+	safety	Safety
+	security	Security/Privacy
+	source
+	storage	Storage
+	ui	User Interface
+	ui-accessibility	UI Accessibility
+	ui-consistency	UI Consistency
+	ui-usability	UI Usability
+	user	User
+http://hl7.org/fhir/research-study-classifiers	6.0.0-ballot5
+	fda-regulated-device	FDA regulated device
+	fda-regulated-drug	FDA regulated drug
+	irb-exempt	IRB-exempt
+	mpg-paragraph-23b	MPG Paragraph 23b
+http://hl7.org/fhir/research-study-party-organization-type	6.0.0-ballot5
+	academic	Academic
+	fda	FDA
+	government	Government
+	industry	Industry
+	nih	NIH
+	nonprofit	Nonprofit
+http://hl7.org/fhir/resource-aggregation-mode	6.0.0-ballot5
+	bundled	Bundled
+	contained	Contained
+	referenced	Referenced
+http://hl7.org/fhir/resource-slicing-rules	6.0.0-ballot5
+	closed	Closed
+	open	Open
+	openAtEnd	Open at End
+http://hl7.org/fhir/resource-validation-mode	6.0.0-ballot5
+	create	Validate for Create
+	delete	Validate for Delete
+	profile	Validate Against a Profile
+	update	Validate for Update
+http://hl7.org/fhir/response-code	6.0.0-ballot5
+	fatal-error	Fatal Error
+	ok	OK
+	transient-error	Transient Error
+http://hl7.org/fhir/restful-capability-mode	6.0.0-ballot5
+	client	Client
+	server	Server
+http://hl7.org/fhir/restful-interaction	6.0.0-ballot5
+	batch	batch
+	capabilities	capabilities
+	create	create
+	create-conditional	create-conditional
+	delete	delete
+	delete-conditional-multiple	delete-conditional-multiple
+	delete-conditional-single	delete-conditional-single
+	delete-history	delete-history
+	delete-history-version	delete-history-version
+	history	history
+	history-instance	history-instance
+	history-system	history-system
+	history-type	history-type
+	operation	operation
+	patch	patch
+	patch-conditional	patch-conditional
+	read	read
+	search	search
+	search-compartment	search-compartment
+	search-system	search-system
+	search-type	search-type
+	transaction	transaction
+	update	update
+	update-conditional	update-conditional
+	vread	vread
+http://hl7.org/fhir/restful-security-service	6.0.0-ballot5
+	Basic	Basic
+	Certificates	Certificates
+	Kerberos	Kerberos
+	NTLM	NTLM
+	OAuth	OAuth
+	SMART-on-FHIR	SMART-on-FHIR
+http://hl7.org/fhir/safety-entries	6.0.0-ballot5
+	check-clocks
+	check-consent
+	check-dns-responses
+	check=validation
+	cross-resource
+	cs-declare
+	current
+	date-rendering
+	default-filters
+	deletion-check
+	deletion-replication
+	deletion-support
+	display-warnings
+	distribute-aod
+	enable-cors
+	error-checks
+	identity
+	json-for-errors
+	life-cycle
+	link-merge
+	missing-values
+	modifier-extensions
+	modifiers
+	must-support
+	obs-focus
+	render-narratives
+	search-parameters
+	time-zone
+	use-encryption
+	use-format-header
+	use-json
+	use-labels
+	use-openidconnect
+	use-operation-outcome
+	use-ouath
+	use-provenance
+	use-rbac
+	use-smime
+	use-tls
+	use-tls-per-bcp195
+	valid-checked
+http://hl7.org/fhir/search-comparator	6.0.0-ballot5
+	ap	Approximately
+	eb	Ends Before
+	eq	Equals
+	ge	Greater or Equals
+	gt	Greater Than
+	le	Less of Equal
+	lt	Less Than
+	ne	Not Equals
+	sa	Starts After
+http://hl7.org/fhir/search-entry-mode	6.0.0-ballot5
+	include	Include
+	match	Match
+	outcome	Outcome
+http://hl7.org/fhir/search-modifier-code	6.0.0-ballot5
+	above	Above
+	below	Below
+	code-text	Code Text
+	contains	Contains
+	exact	Exact
+	identifier	Identifier
+	in	In
+	iterate	Iterate
+	missing	Missing
+	not	Not
+	not-in	Not In
+	of-type	Of Type
+	text	Text
+	text-advanced	Text Advanced
+	type	Type
+http://hl7.org/fhir/search-param-type	6.0.0-ballot5
+	composite	Composite
+	date	Date/DateTime
+	number	Number
+	quantity	Quantity
+	reference	Reference
+	resource	Resource
+	special	Special
+	string	String
+	token	Token
+	uri	URI
+http://hl7.org/fhir/search-processingmode	6.0.0-ballot5
+	normal	Normal
+	other	Other
+	phonetic	Phonetic
+http://hl7.org/fhir/service-mode	6.0.0-ballot5
+	chat	Chat/Messaging
+	in-person	In Person
+	telephone	Telephone
+	videoconference	Video Conference
+http://hl7.org/fhir/sid/ex-icd-10-procedures	6.0.0-ballot5
+	123001	PROC-1
+	123002	PROC-2
+	123003	PROC-3
+http://hl7.org/fhir/simple-format-codes	6.0.0-ballot5
+	json	json
+	ttl	ttl
+	xml	xml
+http://hl7.org/fhir/slotstatus	6.0.0-ballot5
+	busy	Busy
+	busy-tentative	Busy (Tentative)
+	busy-unavailable	Busy (Unavailable)
+	entered-in-error	Entered in error
+	free	Free
+	unknown	Unknown
+http://hl7.org/fhir/sort-direction	6.0.0-ballot5
+	ascending	Ascending
+	descending	Descending
+http://hl7.org/fhir/spdx-license	6.0.0-ballot5
+	0BSD	BSD Zero Clause License
+	AAL	Attribution Assurance License
+	ADSL	Amazon Digital Services License
+	AFL-1.1	Academic Free License v1.1
+	AFL-1.2	Academic Free License v1.2
+	AFL-2.0	Academic Free License v2.0
+	AFL-2.1	Academic Free License v2.1
+	AFL-3.0	Academic Free License v3.0
+	AGPL-1.0-only	Affero General Public License v1.0 only
+	AGPL-1.0-or-later	Affero General Public License v1.0 or later
+	AGPL-3.0-only	GNU Affero General Public License v3.0 only
+	AGPL-3.0-or-later	GNU Affero General Public License v3.0 or later
+	AMDPLPA	AMD's plpa_map.c License
+	AML	Apple MIT License
+	AMPAS	Academy of Motion Picture Arts and Sciences BSD
+	ANTLR-PD	ANTLR Software Rights Notice
+	APAFML	Adobe Postscript AFM License
+	APL-1.0	Adaptive Public License 1.0
+	APSL-1.0	Apple Public Source License 1.0
+	APSL-1.1	Apple Public Source License 1.1
+	APSL-1.2	Apple Public Source License 1.2
+	APSL-2.0	Apple Public Source License 2.0
+	Abstyles	Abstyles License
+	Adobe-2006	Adobe Systems Incorporated Source Code License Agreement
+	Adobe-Glyph	Adobe Glyph List License
+	Afmparse	Afmparse License
+	Aladdin	Aladdin Free Public License
+	Apache-1.0	Apache License 1.0
+	Apache-1.1	Apache License 1.1
+	Apache-2.0	Apache License 2.0
+	Artistic-1.0	Artistic License 1.0
+	Artistic-1.0-Perl	Artistic License 1.0 (Perl)
+	Artistic-1.0-cl8	Artistic License 1.0 w/clause 8
+	Artistic-2.0	Artistic License 2.0
+	BSD-1-Clause	BSD 1-Clause License
+	BSD-2-Clause	BSD 2-Clause "Simplified" License
+	BSD-2-Clause-FreeBSD	BSD 2-Clause FreeBSD License
+	BSD-2-Clause-NetBSD	BSD 2-Clause NetBSD License
+	BSD-2-Clause-Patent	BSD-2-Clause Plus Patent License
+	BSD-3-Clause	BSD 3-Clause "New" or "Revised" License
+	BSD-3-Clause-Attribution	BSD with attribution
+	BSD-3-Clause-Clear	BSD 3-Clause Clear License
+	BSD-3-Clause-LBNL	Lawrence Berkeley National Labs BSD variant license
+	BSD-3-Clause-No-Nuclear-License	BSD 3-Clause No Nuclear License
+	BSD-3-Clause-No-Nuclear-License-2014	BSD 3-Clause No Nuclear License 2014
+	BSD-3-Clause-No-Nuclear-Warranty	BSD 3-Clause No Nuclear Warranty
+	BSD-4-Clause	BSD 4-Clause "Original" or "Old" License
+	BSD-4-Clause-UC	BSD-4-Clause (University of California-Specific)
+	BSD-Protection	BSD Protection License
+	BSD-Source-Code	BSD Source Code Attribution
+	BSL-1.0	Boost Software License 1.0
+	Bahyph	Bahyph License
+	Barr	Barr License
+	Beerware	Beerware License
+	BitTorrent-1.0	BitTorrent Open Source License v1.0
+	BitTorrent-1.1	BitTorrent Open Source License v1.1
+	Borceux	Borceux license
+	CATOSL-1.1	Computer Associates Trusted Open Source License 1.1
+	CC-BY-1.0	Creative Commons Attribution 1.0 Generic
+	CC-BY-2.0	Creative Commons Attribution 2.0 Generic
+	CC-BY-2.5	Creative Commons Attribution 2.5 Generic
+	CC-BY-3.0	Creative Commons Attribution 3.0 Unported
+	CC-BY-4.0	Creative Commons Attribution 4.0 International
+	CC-BY-NC-1.0	Creative Commons Attribution Non Commercial 1.0 Generic
+	CC-BY-NC-2.0	Creative Commons Attribution Non Commercial 2.0 Generic
+	CC-BY-NC-2.5	Creative Commons Attribution Non Commercial 2.5 Generic
+	CC-BY-NC-3.0	Creative Commons Attribution Non Commercial 3.0 Unported
+	CC-BY-NC-4.0	Creative Commons Attribution Non Commercial 4.0 International
+	CC-BY-NC-ND-1.0	Creative Commons Attribution Non Commercial No Derivatives 1.0 Generic
+	CC-BY-NC-ND-2.0	Creative Commons Attribution Non Commercial No Derivatives 2.0 Generic
+	CC-BY-NC-ND-2.5	Creative Commons Attribution Non Commercial No Derivatives 2.5 Generic
+	CC-BY-NC-ND-3.0	Creative Commons Attribution Non Commercial No Derivatives 3.0 Unported
+	CC-BY-NC-ND-4.0	Creative Commons Attribution Non Commercial No Derivatives 4.0 International
+	CC-BY-NC-SA-1.0	Creative Commons Attribution Non Commercial Share Alike 1.0 Generic
+	CC-BY-NC-SA-2.0	Creative Commons Attribution Non Commercial Share Alike 2.0 Generic
+	CC-BY-NC-SA-2.5	Creative Commons Attribution Non Commercial Share Alike 2.5 Generic
+	CC-BY-NC-SA-3.0	Creative Commons Attribution Non Commercial Share Alike 3.0 Unported
+	CC-BY-NC-SA-4.0	Creative Commons Attribution Non Commercial Share Alike 4.0 International
+	CC-BY-ND-1.0	Creative Commons Attribution No Derivatives 1.0 Generic
+	CC-BY-ND-2.0	Creative Commons Attribution No Derivatives 2.0 Generic
+	CC-BY-ND-2.5	Creative Commons Attribution No Derivatives 2.5 Generic
+	CC-BY-ND-3.0	Creative Commons Attribution No Derivatives 3.0 Unported
+	CC-BY-ND-4.0	Creative Commons Attribution No Derivatives 4.0 International
+	CC-BY-SA-1.0	Creative Commons Attribution Share Alike 1.0 Generic
+	CC-BY-SA-2.0	Creative Commons Attribution Share Alike 2.0 Generic
+	CC-BY-SA-2.5	Creative Commons Attribution Share Alike 2.5 Generic
+	CC-BY-SA-3.0	Creative Commons Attribution Share Alike 3.0 Unported
+	CC-BY-SA-4.0	Creative Commons Attribution Share Alike 4.0 International
+	CC0-1.0	Creative Commons Zero v1.0 Universal
+	CDDL-1.0	Common Development and Distribution License 1.0
+	CDDL-1.1	Common Development and Distribution License 1.1
+	CDLA-Permissive-1.0	Community Data License Agreement Permissive 1.0
+	CDLA-Sharing-1.0	Community Data License Agreement Sharing 1.0
+	CECILL-1.0	CeCILL Free Software License Agreement v1.0
+	CECILL-1.1	CeCILL Free Software License Agreement v1.1
+	CECILL-2.0	CeCILL Free Software License Agreement v2.0
+	CECILL-2.1	CeCILL Free Software License Agreement v2.1
+	CECILL-B	CeCILL-B Free Software License Agreement
+	CECILL-C	CeCILL-C Free Software License Agreement
+	CNRI-Jython	CNRI Jython License
+	CNRI-Python	CNRI Python License
+	CNRI-Python-GPL-Compatible	CNRI Python Open Source GPL Compatible License Agreement
+	CPAL-1.0	Common Public Attribution License 1.0
+	CPL-1.0	Common Public License 1.0
+	CPOL-1.02	Code Project Open License 1.02
+	CUA-OPL-1.0	CUA Office Public License v1.0
+	Caldera	Caldera License
+	ClArtistic	Clarified Artistic License
+	Condor-1.1	Condor Public License v1.1
+	Crossword	Crossword License
+	CrystalStacker	CrystalStacker License
+	Cube	Cube License
+	D-FSL-1.0	Deutsche Freie Software Lizenz
+	DOC	DOC License
+	DSDP	DSDP License
+	Dotseqn	Dotseqn License
+	ECL-1.0	Educational Community License v1.0
+	ECL-2.0	Educational Community License v2.0
+	EFL-1.0	Eiffel Forum License v1.0
+	EFL-2.0	Eiffel Forum License v2.0
+	EPL-1.0	Eclipse Public License 1.0
+	EPL-2.0	Eclipse Public License 2.0
+	EUDatagrid	EU DataGrid Software License
+	EUPL-1.0	European Union Public License 1.0
+	EUPL-1.1	European Union Public License 1.1
+	EUPL-1.2	European Union Public License 1.2
+	Entessa	Entessa Public License v1.0
+	ErlPL-1.1	Erlang Public License v1.1
+	Eurosym	Eurosym License
+	FSFAP	FSF All Permissive License
+	FSFUL	FSF Unlimited License
+	FSFULLR	FSF Unlimited License (with License Retention)
+	FTL	Freetype Project License
+	Fair	Fair License
+	Frameworx-1.0	Frameworx Open License 1.0
+	FreeImage	FreeImage Public License v1.0
+	GFDL-1.1-only	GNU Free Documentation License v1.1 only
+	GFDL-1.1-or-later	GNU Free Documentation License v1.1 or later
+	GFDL-1.2-only	GNU Free Documentation License v1.2 only
+	GFDL-1.2-or-later	GNU Free Documentation License v1.2 or later
+	GFDL-1.3-only	GNU Free Documentation License v1.3 only
+	GFDL-1.3-or-later	GNU Free Documentation License v1.3 or later
+	GL2PS	GL2PS License
+	GPL-1.0-only	GNU General Public License v1.0 only
+	GPL-1.0-or-later	GNU General Public License v1.0 or later
+	GPL-2.0-only	GNU General Public License v2.0 only
+	GPL-2.0-or-later	GNU General Public License v2.0 or later
+	GPL-3.0-only	GNU General Public License v3.0 only
+	GPL-3.0-or-later	GNU General Public License v3.0 or later
+	Giftware	Giftware License
+	Glide	3dfx Glide License
+	Glulxe	Glulxe License
+	HPND	Historical Permission Notice and Disclaimer
+	HaskellReport	Haskell Language Report License
+	IBM-pibs	IBM PowerPC Initialization and Boot Software
+	ICU	ICU License
+	IJG	Independent JPEG Group License
+	IPA	IPA Font License
+	IPL-1.0	IBM Public License v1.0
+	ISC	ISC License
+	ImageMagick	ImageMagick License
+	Imlib2	Imlib2 License
+	Info-ZIP	Info-ZIP License
+	Intel	Intel Open Source License
+	Intel-ACPI	Intel ACPI Software License Agreement
+	Interbase-1.0	Interbase Public License v1.0
+	JSON	JSON License
+	JasPer-2.0	JasPer License
+	LAL-1.2	Licence Art Libre 1.2
+	LAL-1.3	Licence Art Libre 1.3
+	LGPL-2.0-only	GNU Library General Public License v2 only
+	LGPL-2.0-or-later	GNU Library General Public License v2 or later
+	LGPL-2.1-only	GNU Lesser General Public License v2.1 only
+	LGPL-2.1-or-later	GNU Lesser General Public License v2.1 or later
+	LGPL-3.0-only	GNU Lesser General Public License v3.0 only
+	LGPL-3.0-or-later	GNU Lesser General Public License v3.0 or later
+	LGPLLR	Lesser General Public License For Linguistic Resources
+	LPL-1.0	Lucent Public License Version 1.0
+	LPL-1.02	Lucent Public License v1.02
+	LPPL-1.0	LaTeX Project Public License v1.0
+	LPPL-1.1	LaTeX Project Public License v1.1
+	LPPL-1.2	LaTeX Project Public License v1.2
+	LPPL-1.3a	LaTeX Project Public License v1.3a
+	LPPL-1.3c	LaTeX Project Public License v1.3c
+	Latex2e	Latex2e License
+	Leptonica	Leptonica License
+	LiLiQ-P-1.1	Licence Libre du Québec – Permissive version 1.1
+	LiLiQ-R-1.1	Licence Libre du Québec – Réciprocité version 1.1
+	LiLiQ-Rplus-1.1	Licence Libre du Québec – Réciprocité forte version 1.1
+	Libpng	libpng License
+	Linux-OpenIB	Linux Kernel Variant of OpenIB.org license
+	MIT	MIT License
+	MIT-0	MIT No Attribution
+	MIT-CMU	CMU License
+	MIT-advertising	Enlightenment License (e16)
+	MIT-enna	enna License
+	MIT-feh	feh License
+	MITNFA	MIT +no-false-attribs license
+	MPL-1.0	Mozilla Public License 1.0
+	MPL-1.1	Mozilla Public License 1.1
+	MPL-2.0	Mozilla Public License 2.0
+	MPL-2.0-no-copyleft-exception	Mozilla Public License 2.0 (no copyleft exception)
+	MS-PL	Microsoft Public License
+	MS-RL	Microsoft Reciprocal License
+	MTLL	Matrix Template Library License
+	MakeIndex	MakeIndex License
+	MirOS	MirOS License
+	Motosoto	Motosoto License
+	Multics	Multics License
+	Mup	Mup License
+	NASA-1.3	NASA Open Source Agreement 1.3
+	NBPL-1.0	Net Boolean Public License v1
+	NCSA	University of Illinois/NCSA Open Source License
+	NGPL	Nethack General Public License
+	NLOD-1.0	Norwegian Licence for Open Government Data
+	NLPL	No Limit Public License
+	NOSL	Netizen Open Source License
+	NPL-1.0	Netscape Public License v1.0
+	NPL-1.1	Netscape Public License v1.1
+	NPOSL-3.0	Non-Profit Open Software License 3.0
+	NRL	NRL License
+	NTP	NTP License
+	Naumen	Naumen Public License
+	Net-SNMP	Net-SNMP License
+	NetCDF	NetCDF license
+	Newsletr	Newsletr License
+	Nokia	Nokia Open Source License
+	Noweb	Noweb License
+	OCCT-PL	Open CASCADE Technology Public License
+	OCLC-2.0	OCLC Research Public License 2.0
+	ODbL-1.0	ODC Open Database License v1.0
+	OFL-1.0	SIL Open Font License 1.0
+	OFL-1.1	SIL Open Font License 1.1
+	OGTSL	Open Group Test Suite License
+	OLDAP-1.1	Open LDAP Public License v1.1
+	OLDAP-1.2	Open LDAP Public License v1.2
+	OLDAP-1.3	Open LDAP Public License v1.3
+	OLDAP-1.4	Open LDAP Public License v1.4
+	OLDAP-2.0	Open LDAP Public License v2.0 (or possibly 2.0A and 2.0B)
+	OLDAP-2.0.1	Open LDAP Public License v2.0.1
+	OLDAP-2.1	Open LDAP Public License v2.1
+	OLDAP-2.2	Open LDAP Public License v2.2
+	OLDAP-2.2.1	Open LDAP Public License v2.2.1
+	OLDAP-2.2.2	Open LDAP Public License 2.2.2
+	OLDAP-2.3	Open LDAP Public License v2.3
+	OLDAP-2.4	Open LDAP Public License v2.4
+	OLDAP-2.5	Open LDAP Public License v2.5
+	OLDAP-2.6	Open LDAP Public License v2.6
+	OLDAP-2.7	Open LDAP Public License v2.7
+	OLDAP-2.8	Open LDAP Public License v2.8
+	OML	Open Market License
+	OPL-1.0	Open Public License v1.0
+	OSET-PL-2.1	OSET Public License version 2.1
+	OSL-1.0	Open Software License 1.0
+	OSL-1.1	Open Software License 1.1
+	OSL-2.0	Open Software License 2.0
+	OSL-2.1	Open Software License 2.1
+	OSL-3.0	Open Software License 3.0
+	OpenSSL	OpenSSL License
+	PDDL-1.0	ODC Public Domain Dedication & License 1.0
+	PHP-3.0	PHP License v3.0
+	PHP-3.01	PHP License v3.01
+	Plexus	Plexus Classworlds License
+	PostgreSQL	PostgreSQL License
+	Python-2.0	Python License 2.0
+	QPL-1.0	Q Public License 1.0
+	Qhull	Qhull License
+	RHeCos-1.1	Red Hat eCos Public License v1.1
+	RPL-1.1	Reciprocal Public License 1.1
+	RPL-1.5	Reciprocal Public License 1.5
+	RPSL-1.0	RealNetworks Public Source License v1.0
+	RSA-MD	RSA Message-Digest License
+	RSCPL	Ricoh Source Code Public License
+	Rdisc	Rdisc License
+	Ruby	Ruby License
+	SAX-PD	Sax Public Domain Notice
+	SCEA	SCEA Shared Source License
+	SGI-B-1.0	SGI Free Software License B v1.0
+	SGI-B-1.1	SGI Free Software License B v1.1
+	SGI-B-2.0	SGI Free Software License B v2.0
+	SISSL	Sun Industry Standards Source License v1.1
+	SISSL-1.2	Sun Industry Standards Source License v1.2
+	SMLNJ	Standard ML of New Jersey License
+	SMPPL	Secure Messaging Protocol Public License
+	SNIA	SNIA Public License 1.1
+	SPL-1.0	Sun Public License v1.0
+	SWL	Scheme Widget Library (SWL) Software License Agreement
+	Saxpath	Saxpath License
+	Sendmail	Sendmail License
+	SimPL-2.0	Simple Public License 2.0
+	Sleepycat	Sleepycat License
+	Spencer-86	Spencer License 86
+	Spencer-94	Spencer License 94
+	Spencer-99	Spencer License 99
+	SugarCRM-1.1.3	SugarCRM Public License v1.1.3
+	TCL	TCL/TK License
+	TCP-wrappers	TCP Wrappers License
+	TMate	TMate Open Source License
+	TORQUE-1.1	TORQUE v2.5+ Software License v1.1
+	TOSL	Trusster Open Source License
+	UPL-1.0	Universal Permissive License v1.0
+	Unicode-DFS-2015	Unicode License Agreement - Data Files and Software (2015)
+	Unicode-DFS-2016	Unicode License Agreement - Data Files and Software (2016)
+	Unicode-TOU	Unicode Terms of Use
+	Unlicense	The Unlicense
+	VOSTROM	VOSTROM Public License for Open Source
+	VSL-1.0	Vovida Software License v1.0
+	Vim	Vim License
+	W3C	W3C Software Notice and License (2002-12-31)
+	W3C-19980720	W3C Software Notice and License (1998-07-20)
+	W3C-20150513	W3C Software Notice and Document License (2015-05-13)
+	WTFPL	Do What The F*ck You Want To Public License
+	Watcom-1.0	Sybase Open Watcom Public License 1.0
+	Wsuipa	Wsuipa License
+	X11	X11 License
+	XFree86-1.1	XFree86 License 1.1
+	XSkat	XSkat License
+	Xerox	Xerox License
+	Xnet	X.Net License
+	YPL-1.0	Yahoo! Public License v1.0
+	YPL-1.1	Yahoo! Public License v1.1
+	ZPL-1.1	Zope Public License 1.1
+	ZPL-2.0	Zope Public License 2.0
+	ZPL-2.1	Zope Public License 2.1
+	Zed	Zed License
+	Zend-2.0	Zend License v2.0
+	Zimbra-1.3	Zimbra Public License v1.3
+	Zimbra-1.4	Zimbra Public License v1.4
+	Zlib	zlib License
+	bzip2-1.0.5	bzip2 and libbzip2 License v1.0.5
+	bzip2-1.0.6	bzip2 and libbzip2 License v1.0.6
+	curl	curl License
+	diffmark	diffmark license
+	dvipdfm	dvipdfm License
+	eGenix	eGenix.com Public License 1.1.0
+	gSOAP-1.3b	gSOAP Public License v1.3b
+	gnuplot	gnuplot License
+	iMatix	iMatix Standard Function Library Agreement
+	libtiff	libtiff License
+	mpich2	mpich2 License
+	not-open-source	Not open source
+	psfrag	psfrag License
+	psutils	psutils License
+	xinetd	xinetd License
+	xpp	XPP License
+	zlib-acknowledgement	zlib/libpng License with Acknowledgement
+http://hl7.org/fhir/specimen-combined	6.0.0-ballot5
+	grouped	Grouped
+	pooled	Pooled
+http://hl7.org/fhir/specimen-contained-preference	6.0.0-ballot5
+	alternate	Alternate
+	preferred	Preferred
+http://hl7.org/fhir/specimen-role	6.0.0-ballot4
+	b	Blind Sample
+	c	Calibrator
+	e	Electronic QC
+	f	Filler Organization Proficiency
+	o	Operator Proficiency
+	p	Patient
+	q	Control specimen
+	r	Replicate (of patient sample as a control)
+	v	Verifying Calibrator
+http://hl7.org/fhir/specimen-status	6.0.0-ballot5
+	available	Available
+	entered-in-error	Entered in Error
+	unavailable	Unavailable
+	unsatisfactory	Unsatisfactory
+http://hl7.org/fhir/structure-definition-kind	6.0.0-ballot5
+	complex-type	Complex Data Type
+	logical	Logical
+	primitive-type	Primitive Data Type
+	resource	Resource
+http://hl7.org/fhir/subscription-notification-type	6.0.0-ballot5
+	event-notification	Event Notification
+	handshake	Handshake
+	heartbeat	Heartbeat
+	query-event	Query Event
+	query-status	Query Status
+http://hl7.org/fhir/subscription-payload-content	6.0.0-ballot5
+	empty	Empty
+	full-resource	Full-resource
+	id-only	Id-only
+http://hl7.org/fhir/subscription-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+	error	Error
+	off	Off
+	requested	Requested
+http://hl7.org/fhir/subscriptiontopic-cr-behavior	6.0.0-ballot5
+	test-fails	Test fails
+	test-passes	Test passes
+http://hl7.org/fhir/substance-name-authority	6.0.0-ballot5
+	BAN	BAN
+	COSING	COSING
+	FCC	FCC
+	HAB	HAB
+	INCI	INCI
+	INN	INN
+	IUIS	IUIS
+	JAN	JAN
+	JECFA	JECFA
+	MARTINDALE	MARTINDALE
+	PHF	PHF
+	Ph.Eur.	Ph.Eur.
+	PhF	PhF (Pharmacopée française)
+	USAN	USAN
+	USP	USP
+	UT	UMC Terminologies
+http://hl7.org/fhir/substance-status	6.0.0-ballot5
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/synchronicity-control	6.0.0-ballot5
+	asynchronous	Asynchronous
+	either	System
+	synchronous	Synchronous
+http://hl7.org/fhir/task-intent	6.0.0-ballot5
+	unknown	Unknown
+http://hl7.org/fhir/task-status	6.0.0-ballot5
+	accepted	Accepted
+	cancelled	Cancelled
+	completed	Completed
+	draft	Draft
+	entered-in-error	Entered in Error
+	failed	Failed
+	in-progress	In Progress
+	on-hold	On Hold
+	ready	Ready
+	received	Received
+	rejected	Rejected
+	requested	Requested
+	unknown	Unknown
+http://hl7.org/fhir/therapy-relationship-type	6.0.0-ballot5
+	contraindicated-except-with	Contraindicated unless the other therapy is given
+	contraindicated-only-with	Only contraindicated if the other therapy is given
+	indicated-except-with	Indicated except when the other therapy is given
+	indicated-only-after	Indicated only if the other therapy is planned to be given afterwards (prep)
+	indicated-only-before	Indicated only if the other therapy was given before (follow-up)
+	indicated-only-with	Indicated only when the other therapy is given (co-occurrent)
+	replace-other-therapy	Indicated to replace the other therapy
+	replace-other-therapy-contraindicated	Indicated to replace the other contraindicated therapy
+	replace-other-therapy-not-effective	Indicated to replace the other therapy not effective on patient
+	replace-other-therapy-not-tolerated	Indicated to replace the other therapy not well tolerated by patient
+http://hl7.org/fhir/trigger-type	6.0.0-ballot5
+	data-access-ended	Data Access Ended
+	data-accessed	Data Accessed
+	data-added	Data Added
+	data-changed	Data Changed
+	data-modified	Data Updated
+	data-removed	Data Removed
+	named-event	Named Event
+	periodic	Periodic
+	subscription-topic	Subscription Topic
+http://hl7.org/fhir/type-derivation-rule	6.0.0-ballot5
+	constraint	Constraint
+	specialization	Specialization
+http://hl7.org/fhir/udi-entry-type	6.0.0-ballot5
+	barcode	Barcode
+	card	Card
+	electronic-transmission	Electronic Transmission
+	manual	Manual
+	rfid	RFID
+	self-reported	Self Reported
+	unknown	Unknown
+http://hl7.org/fhir/variable-handling-example	6.0.0-ballot4
+	boolean	boolean variable
+	continuous	continuous variable
+	dichotomous	dichotomous variable
+	not-specified	not-specified
+	ordinal	ordinal variable
+	polychotomous	polychotomous variable
+	time-to-event	time-to-event
+http://hl7.org/fhir/variable-role	6.0.0-ballot5
+	covariate	Covariate
+	exposure	Exposure
+	outcome	Outcome
+	population	Population
+http://hl7.org/fhir/version-algorithm	6.0.0-ballot5
+	alpha	Alphabetical
+	date	Date
+	integer	Integer
+	major-minor	Major/Minor
+	natural	Natural
+	sct-url	SNOMED-CT URL
+	semver	SemVer
+	us-date	US Date
+http://hl7.org/fhir/versioning-policy	6.0.0-ballot5
+	no-version	No VersionId Support
+	versioned	Versioned
+	versioned-update	VersionId tracked fully
+http://hl7.org/fhir/vision-base-codes	6.0.0-ballot5
+	down	Down
+	in	In
+	out	Out
+	up	Up
+http://hl7.org/fhir/vision-eye-codes	6.0.0-ballot5
+	left	Left Eye
+	right	Right Eye
+http://hl7.org/fhir/w3c-provenance-activity-type	6.0.0-ballot5
+	Attribution	wasAttributedTo
+	Collection	isCollectionOf
+	Communication	wasInformedBy
+	Derivation	wasDerivedFrom
+	End	wasEndedBy
+	Generation	wasGeneratedBy
+	Invalidation	wasInvalidatedBy
+	Primary-Source	wasPrimarySourceOf
+	Quotation	wasQuotedFrom
+	Revision	wasRevisionOf
+	Start	wasStartedBy
+	Usage	used
+http://hl7.org/fhir/week-of-month	6.0.0-ballot5
+	first	First
+	fourth	Fourth
+	last	Last
+	second	Second
+	third	Third

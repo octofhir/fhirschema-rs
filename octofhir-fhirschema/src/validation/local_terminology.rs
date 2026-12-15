@@ -383,11 +383,18 @@ impl FhirValidator {
         errors: &mut Vec<ValidationError>,
         path: &str,
     ) {
-        let Some(index) = &self.local_terminology else {
+        if self.local_terminology.is_none() && self.core_codings.is_none() {
             return;
-        };
+        }
         let Some(url) = value["system"].as_str() else {
             return;
+        };
+        let Some(index) = self
+            .local_terminology
+            .as_ref()
+            .filter(|idx| idx.systems.contains_key(url))
+        else {
+            return self.check_core_coding(url, value, errors, path);
         };
         match resolve(&index.systems, url, value["version"].as_str()) {
             Some(System::Supplement) => errors.push(self.structural_issue(

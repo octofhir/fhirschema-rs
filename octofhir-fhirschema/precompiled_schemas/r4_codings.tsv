@@ -1,0 +1,2190 @@
+http://hl7.org/fhir/CodeSystem/medication-statement-status	4.0.1
+	active	Active
+	completed	Completed
+	entered-in-error	Entered in Error
+	intended	Intended
+	not-taken	Not Taken
+	on-hold	On Hold
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/medication-status	4.0.1
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/CodeSystem/medicationrequest-intent	4.0.1
+	filler-order	Filler Order
+	instance-order	Instance Order
+	option	Option
+	order	Order
+	original-order	Original Order
+	plan	Plan
+	proposal	Proposal
+	reflex-order	Reflex Order
+http://hl7.org/fhir/CodeSystem/medicationrequest-status	4.0.1
+	active	Active
+	cancelled	Cancelled
+	completed	Completed
+	draft	Draft
+	entered-in-error	Entered in Error
+	on-hold	On Hold
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/CodeSystem/status	4.0.1
+	attested	Attested
+	in-process	In process
+	req-revalid	Requires revalidation
+	reval-fail	Re-Validation failed
+	val-fail	Validation failed
+	validated	Validated
+http://hl7.org/fhir/CodeSystem/task-code	4.0.1
+	abort	Mark the focal resource as no longer active
+	approve	Activate/approve the focal resource
+	change	Change the focal resource
+	fulfill	Fulfill the focal request
+	replace	Replace the focal resource with the input resource
+	resume	Re-activate the focal resource
+	suspend	Suspend the focal resource
+http://hl7.org/fhir/FHIR-version	4.0.1
+	0.0.80	0.0.80
+	0.0.81	0.0.81
+	0.0.82	0.0.82
+	0.01	0.01
+	0.05	0.05
+	0.06	0.06
+	0.11	0.11
+	0.4.0	0.4.0
+	0.5.0	0.5.0
+	1.0.0	1.0.0
+	1.0.1	1.0.1
+	1.0.2	1.0.2
+	1.1.0	1.1.0
+	1.4.0	1.4.0
+	1.6.0	1.6.0
+	1.8.0	1.8.0
+	3.0.0	3.0.0
+	3.0.1	3.0.1
+	3.3.0	3.3.0
+	3.5.0	3.5.0
+	4.0.0	4.0.0
+	4.0.1	4.0.1
+http://hl7.org/fhir/abstract-types	4.0.1
+	Any	Any
+	Type	Type
+http://hl7.org/fhir/account-status	4.0.1
+	active	Active
+	entered-in-error	Entered in error
+	inactive	Inactive
+	on-hold	On Hold
+	unknown	Unknown
+http://hl7.org/fhir/action-cardinality-behavior	4.0.1
+	multiple	Multiple
+	single	Single
+http://hl7.org/fhir/action-condition-kind	4.0.1
+	applicability	Applicability
+	start	Start
+	stop	Stop
+http://hl7.org/fhir/action-grouping-behavior	4.0.1
+	logical-group	Logical Group
+	sentence-group	Sentence Group
+	visual-group	Visual Group
+http://hl7.org/fhir/action-participant-type	4.0.1
+	device	Device
+	patient	Patient
+	practitioner	Practitioner
+	related-person	Related Person
+http://hl7.org/fhir/action-precheck-behavior	4.0.1
+	no	No
+	yes	Yes
+http://hl7.org/fhir/action-relationship-type	4.0.1
+	after	After
+	after-end	After End
+	after-start	After Start
+	before	Before
+	before-end	Before End
+	before-start	Before Start
+	concurrent	Concurrent
+	concurrent-with-end	Concurrent With End
+	concurrent-with-start	Concurrent With Start
+http://hl7.org/fhir/action-required-behavior	4.0.1
+	could	Could
+	must	Must
+	must-unless-documented	Must Unless Documented
+http://hl7.org/fhir/action-selection-behavior	4.0.1
+	all	All
+	all-or-none	All Or None
+	any	Any
+	at-most-one	At Most One
+	exactly-one	Exactly One
+	one-or-more	One Or More
+http://hl7.org/fhir/additionalmaterials	4.0.1
+	document	Document
+	email	Email
+	image	Image
+	model	Model
+	other	Other
+	xray	XRay
+http://hl7.org/fhir/address-type	4.0.1
+	both	Postal & Physical
+	physical	Physical
+	postal	Postal
+http://hl7.org/fhir/address-use	4.0.1
+	billing	Billing
+	home	Home
+	old	Old / Incorrect
+	temp	Temporary
+	work	Work
+http://hl7.org/fhir/administrative-gender	4.0.1
+	female	Female
+	male	Male
+	other	Other
+	unknown	Unknown
+http://hl7.org/fhir/adverse-event-actuality	4.0.1
+	actual	Adverse Event
+	potential	Potential Adverse Event
+http://hl7.org/fhir/allergy-intolerance-category	4.0.1
+	biologic	Biologic
+	environment	Environment
+	food	Food
+	medication	Medication
+http://hl7.org/fhir/allergy-intolerance-criticality	4.0.1
+	high	High Risk
+	low	Low Risk
+	unable-to-assess	Unable to Assess Risk
+http://hl7.org/fhir/allergy-intolerance-type	4.0.1
+	allergy	Allergy
+	intolerance	Intolerance
+http://hl7.org/fhir/animal-genderstatus	4.0.1
+	intact	Intact	intact
+	neutered	Neutered	gesteriliseerd
+	unknown	Unknown	onbekend
+http://hl7.org/fhir/animal-species	4.0.1
+	canislf	Dog
+	ovisa	Sheep
+	serinuscd	Domestic Canary
+http://hl7.org/fhir/appointmentstatus	4.0.1
+	arrived	Arrived
+	booked	Booked
+	cancelled	Cancelled
+	checked-in	Checked In
+	entered-in-error	Entered in error
+	fulfilled	Fulfilled
+	noshow	No Show
+	pending	Pending
+	proposed	Proposed
+	waitlist	Waitlisted
+http://hl7.org/fhir/assert-direction-codes	4.0.1
+	request	request
+	response	response
+http://hl7.org/fhir/assert-operator-codes	4.0.1
+	contains	contains
+	empty	empty
+	equals	equals
+	eval	evaluate
+	greaterThan	greaterThan
+	in	in
+	lessThan	lessThan
+	notContains	notContains
+	notEmpty	notEmpty
+	notEquals	notEquals
+	notIn	notIn
+http://hl7.org/fhir/assert-response-code-types	4.0.1
+	bad	bad
+	conflict	conflict
+	created	created
+	forbidden	forbidden
+	gone	gone
+	methodNotAllowed	methodNotAllowed
+	noContent	noContent
+	notFound	notFound
+	notModified	notModified
+	okay	okay
+	preconditionFailed	preconditionFailed
+	unprocessable	unprocessable
+http://hl7.org/fhir/asset-availability	4.0.1
+	lease	Lease
+http://hl7.org/fhir/audit-event-action	4.0.1
+	C	Create
+	D	Delete
+	E	Execute
+	R	Read/View/Print
+	U	Update
+http://hl7.org/fhir/audit-event-outcome	4.0.1
+	0	Success
+	12	Major failure
+	4	Minor failure
+	8	Serious failure
+http://hl7.org/fhir/binding-strength	4.0.1
+	example	Example
+	extensible	Extensible
+	preferred	Preferred
+	required	Required
+http://hl7.org/fhir/bundle-type	4.0.1
+	batch	Batch
+	batch-response	Batch Response
+	collection	Collection
+	document	Document
+	history	History List
+	message	Message
+	searchset	Search Results
+	transaction	Transaction
+	transaction-response	Transaction Response
+http://hl7.org/fhir/capability-statement-kind	4.0.1
+	capability	Capability
+	instance	Instance
+	requirements	Requirements
+http://hl7.org/fhir/care-plan-activity-status	4.0.1
+	cancelled	Cancelled
+	completed	Completed
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	not-started	Not Started
+	on-hold	On Hold
+	scheduled	Scheduled
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/care-team-status	4.0.1
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	proposed	Proposed
+	suspended	Suspended
+http://hl7.org/fhir/chargeitem-status	4.0.1
+	aborted	Aborted
+	billable	Billable
+	billed	Billed
+	entered-in-error	Entered in Error
+	not-billable	Not billable
+	planned	Planned
+	unknown	Unknown
+http://hl7.org/fhir/claim-use	4.0.1
+	claim	Claim
+	preauthorization	Preauthorization
+	predetermination	Predetermination
+http://hl7.org/fhir/code-search-support	4.0.1
+	all	Implicit Codes
+	explicit	Explicit Codes
+http://hl7.org/fhir/codesystem-content-mode	4.0.1
+	complete	Complete
+	example	Example
+	fragment	Fragment
+	not-present	Not Present
+	supplement	Supplement
+http://hl7.org/fhir/codesystem-hierarchy-meaning	4.0.1
+	classified-with	Classified With
+	grouped-by	Grouped By
+	is-a	Is-A
+	part-of	Part Of
+http://hl7.org/fhir/compartment-type	4.0.1
+	Device	Device
+	Encounter	Encounter
+	Patient	Patient
+	Practitioner	Practitioner
+	RelatedPerson	RelatedPerson
+http://hl7.org/fhir/composition-attestation-mode	4.0.1
+	legal	Legal
+	official	Official
+	personal	Personal
+	professional	Professional
+http://hl7.org/fhir/composition-status	4.0.1
+	amended	Amended
+	entered-in-error	Entered in Error
+	final	Final
+	preliminary	Preliminary
+http://hl7.org/fhir/concept-map-equivalence	4.0.1
+	disjoint	Disjoint
+	equal	Equal
+	equivalent	Equivalent
+	inexact	Inexact
+	narrower	Narrower
+	relatedto	Related To
+	specializes	Specializes
+	subsumes	Subsumes
+	unmatched	Unmatched
+	wider	Wider
+http://hl7.org/fhir/concept-properties	4.0.1
+	child	Child
+	deprecated	Deprecated
+	inactive	Inactive
+	notSelectable	Not Selectable
+	parent	Parent
+http://hl7.org/fhir/concept-property-type	4.0.1
+	Coding	Coding (external reference)
+	boolean	boolean
+	code	code (internal reference)
+	dateTime	dateTime
+	decimal	decimal
+	integer	integer
+	string	string
+http://hl7.org/fhir/concept-subsumption-outcome	4.0.1
+	equivalent	Equivalent
+	not-subsumed	Not-Subsumed
+	subsumed-by	Subsumed-By
+	subsumes	Subsumes
+http://hl7.org/fhir/conceptmap-unmapped-mode	4.0.1
+	fixed	Fixed Code
+	other-map	Other Map
+	provided	Provided Code
+http://hl7.org/fhir/conditional-delete-status	4.0.1
+	multiple	Multiple Deletes Supported
+	not-supported	Not Supported
+	single	Single Deletes Supported
+http://hl7.org/fhir/conditional-read-status	4.0.1
+	full-support	Full Support
+	modified-since	If-Modified-Since
+	not-match	If-None-Match
+	not-supported	Not Supported
+http://hl7.org/fhir/consent-data-meaning	4.0.1
+	authoredby	AuthoredBy
+	dependents	Dependents
+	instance	Instance
+	related	Related
+http://hl7.org/fhir/consent-provision-type	4.0.1
+	deny	Opt Out
+	permit	Opt In
+http://hl7.org/fhir/consent-state-codes	4.0.1
+	active	Active
+	draft	Pending
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	proposed	Proposed
+	rejected	Rejected
+http://hl7.org/fhir/consentperformer	4.0.1
+	consenter	Consenter
+	delegatee	Delegatee
+	delegator	Delegator
+	grantee	Grantee
+	grantor	Grantor
+http://hl7.org/fhir/constraint-severity	4.0.1
+	error	Error
+	warning	Warning
+http://hl7.org/fhir/contact-point-system	4.0.1
+	email	Email
+	fax	Fax
+	other	Other
+	pager	Pager
+	phone	Phone
+	sms	SMS
+	url	URL
+http://hl7.org/fhir/contact-point-use	4.0.1
+	home	Home
+	mobile	Mobile
+	old	Old
+	temp	Temp
+	work	Work
+http://hl7.org/fhir/contract-action-status	4.0.1
+	complete	Complete
+http://hl7.org/fhir/contract-asset-context	4.0.1
+	custodian	Custodian
+http://hl7.org/fhir/contract-asset-scope	4.0.1
+	thing	Thing
+http://hl7.org/fhir/contract-asset-subtype	4.0.1
+	participation	Participation
+http://hl7.org/fhir/contract-asset-type	4.0.1
+	participation	Participation
+http://hl7.org/fhir/contract-decision-mode	4.0.1
+	policy	Policy
+http://hl7.org/fhir/contract-definition-subtype	4.0.1
+	temp	Temporary Value
+http://hl7.org/fhir/contract-definition-type	4.0.1
+	temp	Temporary Value
+http://hl7.org/fhir/contract-expiration-type	4.0.1
+	breach	Breach
+http://hl7.org/fhir/contract-legalstate	4.0.1
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	disputed	Disputed
+	entered-in-error	Entered in Error
+	executable	Executable
+	executed	Executed
+	negotiable	Negotiable
+	offered	Offered
+	policy	Policy
+	rejected	Rejected
+	renewed	Renewed
+	resolved	Resolved
+	revoked	Revoked
+	terminated	Terminated
+http://hl7.org/fhir/contract-party-role	4.0.1
+	flunky	FLunky
+http://hl7.org/fhir/contract-publicationstatus	4.0.1
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	disputed	Disputed
+	entered-in-error	Entered in Error
+	executable	Executable
+	executed	Executed
+	negotiable	Negotiable
+	offered	Offered
+	policy	Policy
+	rejected	Rejected
+	renewed	Renewed
+	resolved	Resolved
+	revoked	Revoked
+	terminated	Terminated
+http://hl7.org/fhir/contract-scope	4.0.1
+	policy	Policy
+http://hl7.org/fhir/contract-security-category	4.0.1
+	policy	Policy
+http://hl7.org/fhir/contract-security-classification	4.0.1
+	policy	Policy
+http://hl7.org/fhir/contract-security-control	4.0.1
+	policy	Policy
+http://hl7.org/fhir/contract-status	4.0.1
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	disputed	Disputed
+	entered-in-error	Entered in Error
+	executable	Executable
+	executed	Executed
+	negotiable	Negotiable
+	offered	Offered
+	policy	Policy
+	rejected	Rejected
+	renewed	Renewed
+	resolved	Resolved
+	revoked	Revoked
+	terminated	Terminated
+http://hl7.org/fhir/contributor-type	4.0.1
+	author	Author
+	editor	Editor
+	endorser	Endorser
+	reviewer	Reviewer
+http://hl7.org/fhir/data-types	4.0.1
+	Address	Address
+	Age	Age
+	Annotation	Annotation
+	Attachment	Attachment
+	BackboneElement	BackboneElement
+	CodeableConcept	CodeableConcept
+	Coding	Coding
+	ContactDetail	ContactDetail
+	ContactPoint	ContactPoint
+	Contributor	Contributor
+	Count	Count
+	DataRequirement	DataRequirement
+	Distance	Distance
+	Dosage	Dosage
+	Duration	Duration
+	Element	Element
+	ElementDefinition	ElementDefinition
+	Expression	Expression
+	Extension	Extension
+	HumanName	HumanName
+	Identifier	Identifier
+	MarketingStatus	MarketingStatus
+	Meta	Meta
+	Money	Money
+	MoneyQuantity	MoneyQuantity
+	Narrative	Narrative
+	ParameterDefinition	ParameterDefinition
+	Period	Period
+	Population	Population
+	ProdCharacteristic	ProdCharacteristic
+	ProductShelfLife	ProductShelfLife
+	Quantity	Quantity
+	Range	Range
+	Ratio	Ratio
+	Reference	Reference
+	RelatedArtifact	RelatedArtifact
+	SampledData	SampledData
+	Signature	Signature
+	SimpleQuantity	SimpleQuantity
+	SubstanceAmount	SubstanceAmount
+	Timing	Timing
+	TriggerDefinition	TriggerDefinition
+	UsageContext	UsageContext
+	base64Binary	base64Binary
+	boolean	boolean
+	canonical	canonical
+	code	code
+	date	date
+	dateTime	dateTime
+	decimal	decimal
+	id	id
+	instant	instant
+	integer	integer
+	markdown	markdown
+	oid	oid
+	positiveInt	positiveInt
+	string	string
+	time	time
+	unsignedInt	unsignedInt
+	uri	uri
+	url	url
+	uuid	uuid
+	xhtml	XHTML
+http://hl7.org/fhir/days-of-week	4.0.1
+	fri	Friday
+	mon	Monday
+	sat	Saturday
+	sun	Sunday
+	thu	Thursday
+	tue	Tuesday
+	wed	Wednesday
+http://hl7.org/fhir/definition-resource-types	4.0.1
+	ActivityDefinition	ActivityDefinition
+	EventDefinition	EventDefinition
+	Measure	Measure
+	OperationDefinition	OperationDefinition
+	PlanDefinition	PlanDefinition
+	Questionnaire	Questionnaire
+http://hl7.org/fhir/detectedissue-severity	4.0.1
+	high	High
+	low	Low
+	moderate	Moderate
+http://hl7.org/fhir/device-action	4.0.1
+	explanted	Explanted
+	implanted	Implanted
+	manipulated	Manipulated
+http://hl7.org/fhir/device-definition-status	4.0.1
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	unknown	Unknown
+http://hl7.org/fhir/device-nametype	4.0.1
+	manufacturer-name	Manufacturer name
+	model-name	Model name
+	other	other
+	patient-reported-name	Patient Reported name
+	udi-label-name	UDI Label name
+	user-friendly-name	User Friendly name
+http://hl7.org/fhir/device-statement-status	4.0.1
+	active	Active
+	completed	Completed
+	entered-in-error	Entered in Error
+	intended	Intended
+	on-hold	On Hold
+	stopped	Stopped
+http://hl7.org/fhir/device-status	4.0.1
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+	unknown	Unknown
+http://hl7.org/fhir/diagnostic-report-status	4.0.1
+	amended	Amended
+	appended	Appended
+	cancelled	Cancelled
+	corrected	Corrected
+	entered-in-error	Entered in Error
+	final	Final
+	partial	Partial
+	preliminary	Preliminary
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/discriminator-type	4.0.1
+	exists	Exists
+	pattern	Pattern
+	profile	Profile
+	type	Type
+	value	Value
+http://hl7.org/fhir/document-mode	4.0.1
+	consumer	Consumer
+	producer	Producer
+http://hl7.org/fhir/document-reference-status	4.0.1
+	current	Current
+	entered-in-error	Entered in Error
+	superseded	Superseded
+http://hl7.org/fhir/document-relationship-type	4.0.1
+	appends	Appends
+	replaces	Replaces
+	signs	Signs
+	transforms	Transforms
+http://hl7.org/fhir/eligibilityrequest-purpose	4.0.1
+	auth-requirements	Coverage auth-requirements
+	benefits	Coverage benefits
+	discovery	Coverage Discovery
+	validation	Coverage Validation
+http://hl7.org/fhir/eligibilityresponse-purpose	4.0.1
+	auth-requirements	Coverage auth-requirements
+	benefits	Coverage benefits
+	discovery	Coverage Discovery
+	validation	Coverage Validation
+http://hl7.org/fhir/encounter-location-status	4.0.1
+	active	Active
+	completed	Completed
+	planned	Planned
+	reserved	Reserved
+http://hl7.org/fhir/encounter-status	4.0.1
+	arrived	Arrived
+	cancelled	Cancelled
+	entered-in-error	Entered in Error
+	finished	Finished
+	in-progress	In Progress
+	onleave	On Leave
+	planned	Planned
+	triaged	Triaged
+	unknown	Unknown
+http://hl7.org/fhir/endpoint-status	4.0.1
+	active	Active
+	entered-in-error	Entered in error
+	error	Error
+	off	Off
+	suspended	Suspended
+	test	Test
+http://hl7.org/fhir/episode-of-care-status	4.0.1
+	active	Active
+	cancelled	Cancelled
+	entered-in-error	Entered in Error
+	finished	Finished
+	onhold	On Hold
+	planned	Planned
+	waitlist	Waitlist
+http://hl7.org/fhir/event-capability-mode	4.0.1
+	receiver	Receiver
+	sender	Sender
+http://hl7.org/fhir/event-resource-types	4.0.1
+	ChargeItem	ChargeItem
+	ClaimResponse	ClaimResponse
+	ClinicalImpression	ClinicalImpression
+	Communication	Communication
+	Composition	Composition
+	Condition	Condition
+	Consent	Consent
+	Coverage	Coverage
+	DeviceUseStatement	DeviceUseStatement
+	DiagnosticReport	DiagnosticReport
+	DocumentManifest	DocumentManifest
+	DocumentReference	DocumentReference
+	Encounter	Encounter
+	EnrollmentResponse	EnrollmentResponse
+	EpisodeOfCare	EpisodeOfCare
+	ExplanationOfBenefit	ExplanationOfBenefit
+	FamilyMemberHistory	FamilyMemberHistory
+	GuidanceResponse	GuidanceResponse
+	ImagingStudy	ImagingStudy
+	Immunization	Immunization
+	MeasureReport	MeasureReport
+	Media	Media
+	MedicationAdministration	MedicationAdministration
+	MedicationDispense	MedicationDispense
+	MedicationStatement	MedicationStatement
+	Observation	Observation
+	PaymentNotice	PaymentNotice
+	PaymentReconciliation	PaymentReconciliation
+	Procedure	Procedure
+	ProcessResponse	ProcessResponse
+	QuestionnaireResponse	QuestionnaireResponse
+	RiskAssessment	RiskAssessment
+	SupplyDelivery	SupplyDelivery
+	Task	Task
+http://hl7.org/fhir/event-status	4.0.1
+	completed	Completed
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	not-done	Not Done
+	on-hold	On Hold
+	preparation	Preparation
+	stopped	Stopped
+	unknown	Unknown
+http://hl7.org/fhir/event-timing	4.0.1
+	AFT	Afternoon
+	AFT.early	Early Afternoon
+	AFT.late	Late Afternoon
+	EVE	Evening
+	EVE.early	Early Evening
+	EVE.late	Late Evening
+	MORN	Morning
+	MORN.early	Early Morning
+	MORN.late	Late Morning
+	NIGHT	Night
+	NOON	Noon
+	PHS	After Sleep
+http://hl7.org/fhir/ex-claimitemtype	4.0.1
+	group	Group
+	product	Product
+	service	Service
+http://hl7.org/fhir/ex-fdi	4.0.1
+	11	11
+	12	12
+	13	13
+	14	14
+	15	15
+	16	16
+	17	17
+	18	18
+	21	21
+	22	22
+	23	23
+	24	24
+	25	25
+	26	26
+	27	27
+	28	28
+	31	31
+	32	32
+	33	33
+	34	34
+	35	35
+	36	36
+	37	37
+	38	38
+	41	41
+	42	42
+	43	43
+	44	44
+	45	45
+	46	46
+	47	47
+	48	48
+http://hl7.org/fhir/ex-onsettype	4.0.1
+	lmn	Last Menstruation
+	lxm	Last Exam
+	sym	Start of Symptoms
+http://hl7.org/fhir/ex-oralprostho	4.0.1
+	1	Fixed Bridge
+	2	Maryland Bridge
+	3	Denture Acrylic
+	4	Denture Chrome Cobalt
+http://hl7.org/fhir/ex-pharmaservice	4.0.1
+	compoundfee	Compounding Fee
+	dispensefee	Dispense Fee
+	drugcost	Drug Cost
+	flushot	Flu Shot
+	markup	Markup
+	smokecess	Smoking cessation
+http://hl7.org/fhir/ex-servicemodifier	4.0.1
+	ah	After hours
+	sr	Side of the Road
+http://hl7.org/fhir/ex-serviceproduct	4.0.1
+	exam	Exam
+	flushot	Flu shot
+http://hl7.org/fhir/ex-udi	4.0.1
+	gudid	GUDID (FDA)
+http://hl7.org/fhir/examplescenario-actor-type	4.0.1
+	entity	System
+	person	Person
+http://hl7.org/fhir/explanationofbenefit-status	4.0.1
+	active	Active
+	cancelled	Cancelled
+	draft	Draft
+	entered-in-error	Entered In Error
+http://hl7.org/fhir/exposure-state	4.0.1
+	exposure	Exposure
+	exposure-alternative	Exposure Alternative
+http://hl7.org/fhir/expression-language	4.0.1
+	application/x-fhir-query	FHIR Query
+	text/cql	CQL
+	text/fhirpath	FHIRPath
+http://hl7.org/fhir/extension-context-type	4.0.1
+	element	Element ID
+	extension	Extension URL
+	fhirpath	FHIRPath
+http://hl7.org/fhir/feeding-device	4.0.1
+	angled-utensil	Angled utensils
+	autofeeding-device	Automated feeding devices
+	bigcut-nipple	Enlarged, cross-cut nipple
+	foam-handle	Foam handle utensils
+	glass-lid	Glass with lid/sippy cup
+	haberman-bottle	Haberman bottle
+	handhold-cup	Double handhold on glass/cup
+	midflo-nipple	Middle flow nipple
+	nose-cup	Nose cup
+	ortho-nipple	Orthodontic nipple
+	preemie-nipple	Preemie nipple
+	provale-cup	Provale Cup
+	rocker-knife	Rocker knife
+	rubber-mat	Rubber matting under tray
+	scoop-plate	Scoop plate
+	sippy-no-valve	Sippy cup without valve
+	sippy-valve	Sippy cup with valve
+	sloflo-nipple	Slow flow nipple
+	spout-cup	Spout cup
+	standard-nipple	Standard nipple
+	straw	Straw
+	utensil-holder	Hand wrap utensil holder
+http://hl7.org/fhir/filter-operator	4.0.1
+	=	Equals
+	descendent-of	Descendent Of (by subsumption)
+	exists	Exists
+	generalizes	Generalizes (by Subsumption)
+	in	In Set
+	is-a	Is A (by subsumption)
+	is-not-a	Not (Is A) (by subsumption)
+	not-in	Not in Set
+	regex	Regular Expression
+http://hl7.org/fhir/flag-priority-code	4.0.1
+	PH	High priority
+	PL	Low priority
+	PM	Medium priority
+	PN	No alarm
+http://hl7.org/fhir/flag-status	4.0.1
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/fm-conditions	4.0.1
+	123987	Headache
+http://hl7.org/fhir/fm-status	4.0.1
+	active	Active
+	cancelled	Cancelled
+	draft	Draft
+	entered-in-error	Entered in Error
+http://hl7.org/fhir/gender-identity	4.0.1
+	female	female
+	male	male
+	non-binary	non-binary
+	non-disclose	does not wish to disclose
+	other	other
+	transgender-female	transgender female
+	transgender-male	transgender male
+http://hl7.org/fhir/goal-status	4.0.1
+	accepted	Accepted
+	active	Active
+	cancelled	Cancelled
+	completed	Completed
+	entered-in-error	Entered in Error
+	on-hold	On Hold
+	planned	Planned
+	proposed	Proposed
+	rejected	Rejected
+http://hl7.org/fhir/goal-status-reason	4.0.1
+	financial-barrier	Financial Reason
+	lack-of-social-support	Lack Of Social Support
+	lack-of-transportation	Lack Of Transportation
+	life-event	Life Event
+	patient-request	Patient Request
+	permanent-not-attainable	Goal Not Attainable Permanently
+	replaced	Replaced
+	surgery	Surgery
+	temp-not-attainable	Goal Not Attainable Temporarily
+http://hl7.org/fhir/graph-compartment-rule	4.0.1
+	custom	Custom
+	different	Different
+	identical	Identical
+	matching	Matching
+http://hl7.org/fhir/graph-compartment-use	4.0.1
+	condition	Condition
+	requirement	Requirement
+http://hl7.org/fhir/group-measure	4.0.1
+	mean	Mean
+	mean-of-mean	Mean of Study Means
+	mean-of-median	Mean of Study Medins
+	median	Median
+	median-of-mean	Median of Study Means
+	median-of-median	Median of Study Medians
+http://hl7.org/fhir/group-type	4.0.1
+	animal	Animal
+	device	Device
+	medication	Medication
+	person	Person
+	practitioner	Practitioner
+	substance	Substance
+http://hl7.org/fhir/guidance-response-status	4.0.1
+	data-requested	Data Requested
+	data-required	Data Required
+	entered-in-error	Entered In Error
+	failure	Failure
+	in-progress	In Progress
+	success	Success
+http://hl7.org/fhir/guide-page-generation	4.0.1
+	generated	Generated
+	html	HTML
+	markdown	Markdown
+	xml	XML
+http://hl7.org/fhir/guide-parameter-code	4.0.1
+	apply	Apply Metadata Value
+	expansion-parameter	Expansion Profile
+	generate-json	Generate JSON
+	generate-turtle	Generate Turtle
+	generate-xml	Generate XML
+	html-template	HTML Template
+	path-pages	Pages Path
+	path-resource	Resource Path
+	path-tx-cache	Terminology Cache Path
+	rule-broken-links	Broken Links Rule
+http://hl7.org/fhir/history-status	4.0.1
+	completed	Completed
+	entered-in-error	Entered in Error
+	health-unknown	Health Unknown
+	partial	Partial
+http://hl7.org/fhir/http-operations	4.0.1
+	delete	DELETE
+	get	GET
+	head	HEAD
+	options	OPTIONS
+	patch	PATCH
+	post	POST
+	put	PUT
+http://hl7.org/fhir/http-verb	4.0.1
+	DELETE	DELETE
+	GET	GET
+	HEAD	HEAD
+	PATCH	PATCH
+	POST	POST
+	PUT	PUT
+http://hl7.org/fhir/identifier-use	4.0.1
+	official	Official
+	old	Old
+	secondary	Secondary
+	temp	Temp
+	usual	Usual
+http://hl7.org/fhir/identity-assuranceLevel	4.0.1
+	level1	Level 1
+	level2	Level 2
+	level3	Level 3
+	level4	Level 4
+http://hl7.org/fhir/imagingstudy-status	4.0.1
+	available	Available
+	cancelled	Cancelled
+	entered-in-error	Entered in Error
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/intervention	4.0.1
+	other	Other
+	unknown	Unknown
+http://hl7.org/fhir/invoice-priceComponentType	4.0.1
+	base	base price
+	deduction	deduction
+	discount	discount
+	informational	informational
+	surcharge	surcharge
+	tax	tax
+http://hl7.org/fhir/invoice-status	4.0.1
+	balanced	balanced
+	cancelled	cancelled
+	draft	draft
+	entered-in-error	entered in error
+	issued	issued
+http://hl7.org/fhir/issue-severity	4.0.1
+	error	Error
+	fatal	Fatal
+	information	Information
+	warning	Warning
+http://hl7.org/fhir/issue-type	4.0.1
+	business-rule	Business Rule Violation
+	code-invalid	Invalid Code
+	conflict	Edit Version Conflict
+	deleted	Deleted
+	duplicate	Duplicate
+	exception	Exception
+	expired	Session Expired
+	extension	Unacceptable Extension
+	forbidden	Forbidden
+	incomplete	Incomplete Results
+	informational	Informational Note
+	invalid	Invalid Content
+	invariant	Validation rule failed
+	lock-error	Lock Error
+	login	Login Required
+	multiple-matches	Multiple Matches
+	no-store	No Store Available
+	not-found	Not Found
+	not-supported	Content not supported
+	processing	Processing Failure
+	required	Required element missing
+	security	Security Problem
+	structure	Structural Issue
+	suppressed	Information Suppressed
+	throttled	Throttled
+	timeout	Timeout
+	too-costly	Operation Too Costly
+	too-long	Content Too Long
+	transient	Transient Issue
+	unknown	Unknown User
+	value	Element value invalid
+http://hl7.org/fhir/item-type	4.0.1
+	attachment	Attachment
+	boolean	Boolean
+	choice	Choice
+	date	Date
+	dateTime	Date Time
+	decimal	Decimal
+	display	Display
+	group	Group
+	integer	Integer
+	open-choice	Open Choice
+	quantity	Quantity
+	question	Question
+	reference	Reference
+	string	String
+	text	Text
+	time	Time
+	url	Url
+http://hl7.org/fhir/knowledge-resource-types	4.0.1
+	ActivityDefinition	ActivityDefinition
+	CodeSystem	CodeSystem
+	ConceptMap	ConceptMap
+	Library	Library
+	Measure	Measure
+	PlanDefinition	PlanDefinition
+	StructureDefinition	StructureDefinition
+	StructureMap	StructureMap
+	ValueSet	ValueSet
+http://hl7.org/fhir/language-preference-type	4.0.1
+	verbal	verbal
+	written	written
+http://hl7.org/fhir/link-type	4.0.1
+	refer	Refer	Verwijzing
+	replaced-by	Replaced-by	Vervangen door
+	replaces	Replaces	Vervangt
+	seealso	See also	Zie ook
+http://hl7.org/fhir/linkage-type	4.0.1
+	alternate	Alternate Record
+	historical	Historical/Obsolete Record
+	source	Source of Truth
+http://hl7.org/fhir/list-mode	4.0.1
+	changes	Change List
+	snapshot	Snapshot List
+	working	Working List
+http://hl7.org/fhir/list-status	4.0.1
+	current	Current
+	entered-in-error	Entered In Error
+	retired	Retired
+http://hl7.org/fhir/location-mode	4.0.1
+	instance	Instance
+	kind	Kind
+http://hl7.org/fhir/location-status	4.0.1
+	active	Active
+	inactive	Inactive
+	suspended	Suspended
+http://hl7.org/fhir/map-context-type	4.0.1
+	type	Type
+	variable	Variable
+http://hl7.org/fhir/map-group-type-mode	4.0.1
+	none	Not a Default
+	type-and-types	Default for type + combination
+	types	Default for Type Combination
+http://hl7.org/fhir/map-input-mode	4.0.1
+	source	Source Instance
+	target	Target Instance
+http://hl7.org/fhir/map-model-mode	4.0.1
+	produced	Produced Structure Definition
+	queried	Queried Structure Definition
+	source	Source Structure Definition
+	target	Target Structure Definition
+http://hl7.org/fhir/map-source-list-mode	4.0.1
+	first	First
+	last	Last
+	not_first	All but the first
+	not_last	All but the last
+	only_one	Enforce only one
+http://hl7.org/fhir/map-target-list-mode	4.0.1
+	collate	Collate
+	first	First
+	last	Last
+	share	Share
+http://hl7.org/fhir/map-transform	4.0.1
+	append	append
+	c	c
+	cast	cast
+	cc	cc
+	copy	copy
+	cp	cp
+	create	create
+	dateOp	dateOp
+	escape	escape
+	evaluate	evaluate
+	id	id
+	pointer	pointer
+	qty	qty
+	reference	reference
+	translate	translate
+	truncate	truncate
+	uuid	uuid
+http://hl7.org/fhir/measure-report-status	4.0.1
+	complete	Complete
+	error	Error
+	pending	Pending
+http://hl7.org/fhir/measure-report-type	4.0.1
+	data-collection	Data Collection
+	individual	Individual
+	subject-list	Subject List
+	summary	Summary
+http://hl7.org/fhir/message-significance-category	4.0.1
+	consequence	Consequence
+	currency	Currency
+	notification	Notification
+http://hl7.org/fhir/messageheader-response-request	4.0.1
+	always	Always
+	never	Never
+	on-error	Error/reject conditions only
+	on-success	Successful completion only
+http://hl7.org/fhir/metric-calibration-state	4.0.1
+	calibrated	Calibrated
+	calibration-required	Calibration Required
+	not-calibrated	Not Calibrated
+	unspecified	Unspecified
+http://hl7.org/fhir/metric-calibration-type	4.0.1
+	gain	Gain
+	offset	Offset
+	two-point	Two Point
+	unspecified	Unspecified
+http://hl7.org/fhir/metric-category	4.0.1
+	calculation	Calculation
+	measurement	Measurement
+	setting	Setting
+	unspecified	Unspecified
+http://hl7.org/fhir/metric-color	4.0.1
+	black	Color Black
+	blue	Color Blue
+	cyan	Color Cyan
+	green	Color Green
+	magenta	Color Magenta
+	red	Color Red
+	white	Color White
+	yellow	Color Yellow
+http://hl7.org/fhir/metric-operational-status	4.0.1
+	entered-in-error	Entered In Error
+	off	Off
+	on	On
+	standby	Standby
+http://hl7.org/fhir/name-use	4.0.1
+	anonymous	Anonymous
+	maiden	Name changed for Marriage
+	nickname	Nickname
+	official	Official
+	old	Old
+	temp	Temp
+	usual	Usual
+http://hl7.org/fhir/namingsystem-identifier-type	4.0.1
+	oid	OID
+	other	Other
+	uri	URI
+	uuid	UUID
+http://hl7.org/fhir/namingsystem-type	4.0.1
+	codesystem	Code System
+	identifier	Identifier
+	root	Root
+http://hl7.org/fhir/narrative-status	4.0.1
+	additional	Additional
+	empty	Empty
+	extensions	Extensions
+	generated	Generated
+http://hl7.org/fhir/network-type	4.0.1
+	1	Machine Name
+	2	IP Address
+	3	Telephone Number
+	4	Email address
+	5	URI
+http://hl7.org/fhir/note-type	4.0.1
+	display	Display
+	print	Print (Form)
+	printoper	Print (Operator)
+http://hl7.org/fhir/observation-range-category	4.0.1
+	absolute	absolute range
+	critical	critical range
+	reference	reference range
+http://hl7.org/fhir/observation-status	4.0.1
+	amended	Amended
+	cancelled	Cancelled
+	corrected	Corrected
+	entered-in-error	Entered in Error
+	final	Final
+	preliminary	Preliminary
+	registered	Registered
+	unknown	Unknown
+http://hl7.org/fhir/operation-kind	4.0.1
+	operation	Operation
+	query	Query
+http://hl7.org/fhir/operation-parameter-use	4.0.1
+	in	In
+	out	Out
+http://hl7.org/fhir/organization-role	4.0.1
+	HIE/HIO	HIE/HIO
+	agency	Agency
+	diagnostics	Diagnostics
+	member	Member
+	payer	Payer
+	provider	Provider
+	research	Research
+	supplier	Supplier
+http://hl7.org/fhir/orientation-type	4.0.1
+	antisense	Antisense orientation of referenceSeq
+	sense	Sense orientation of referenceSeq
+http://hl7.org/fhir/participantrequired	4.0.1
+	information-only	Information Only
+	optional	Optional
+	required	Required
+http://hl7.org/fhir/participationstatus	4.0.1
+	accepted	Accepted
+	declined	Declined
+	needs-action	Needs Action
+	tentative	Tentative
+http://hl7.org/fhir/permitted-data-type	4.0.1
+	CodeableConcept	CodeableConcept
+	Period	Period
+	Quantity	Quantity
+	Range	Range
+	Ratio	Ratio
+	SampledData	SampledData
+	boolean	boolean
+	dateTime	dateTime
+	integer	integer
+	string	string
+	time	time
+http://hl7.org/fhir/practitioner-specialty	4.0.1
+	cardio	Cardiologist
+	dent	Dentist
+	dietary	Dietary consultant
+	midw	Midwife
+	sysarch	Systems architect
+http://hl7.org/fhir/procedure-progress-status-code	4.0.1
+	anesthesia-induced	Anesthesia Induced
+	closed-incision	Closed Incision
+	in-operating-room	In Operating Room
+	in-recovery-room	In Recovery Room
+	open-incision	Open Incision
+	prepared	Prepared
+http://hl7.org/fhir/product-category	4.0.1
+	biologicalAgent	BiologicalAgent
+	cells	Cells
+	fluid	Fluid
+	organ	Organ
+	tissue	Tissue
+http://hl7.org/fhir/product-status	4.0.1
+	available	Available
+	unavailable	Unavailable
+http://hl7.org/fhir/product-storage-scale	4.0.1
+	celsius	Celsius
+	farenheit	Fahrenheit
+	kelvin	Kelvin
+http://hl7.org/fhir/property-representation	4.0.1
+	cdaText	CDA Text Format
+	typeAttr	Type Attribute
+	xhtml	XHTML
+	xmlAttr	XML Attribute
+	xmlText	XML Text
+http://hl7.org/fhir/provenance-entity-role	4.0.1
+	derivation	Derivation
+	quotation	Quotation
+	removal	Removal
+	revision	Revision
+	source	Source
+http://hl7.org/fhir/provenance-participant-role	4.0.1
+	assembler	Assembler
+	attester	Attester
+	author	Author
+	composer	Composer
+	custodian	Custodian
+	enterer	Enterer
+	informant	Informant
+	legal	Legal Authenticator
+	performer	Performer
+	verifier	Verifier
+http://hl7.org/fhir/publication-status	4.0.1
+	active	Active	actief	активный
+	draft	Draft	ontwerp	черновик
+	retired	Retired	verouderd	удалён
+	unknown	Unknown
+http://hl7.org/fhir/quality-type	4.0.1
+	indel	INDEL Comparison
+	snp	SNP Comparison
+	unknown	UNKNOWN Comparison
+http://hl7.org/fhir/quantity-comparator	4.0.1
+	<	Less than
+	<=	Less or Equal to
+	>	Greater than
+	>=	Greater or Equal to
+http://hl7.org/fhir/questionnaire-answers-status	4.0.1
+	amended	Amended
+	completed	Completed
+	entered-in-error	Entered in Error
+	in-progress	In Progress
+	stopped	Stopped
+http://hl7.org/fhir/questionnaire-display-category	4.0.1
+	help	Help
+	instructions	Instructions
+	security	Security
+http://hl7.org/fhir/questionnaire-enable-behavior	4.0.1
+	all	All
+	any	Any
+http://hl7.org/fhir/questionnaire-enable-operator	4.0.1
+	!=	Not Equals
+	<	Less Than
+	<=	Less or Equals
+	=	Equals
+	>	Greater Than
+	>=	Greater or Equals
+	exists	Exists
+http://hl7.org/fhir/questionnaire-item-control	4.0.1
+	atable	Answer Table
+	autocomplete	Auto-complete
+	check-box	Check-box
+	drop-down	Drop down
+	flyover	Fly-over
+	footer	Footer
+	group
+	gtable	Group Table
+	header	Header
+	help	Help-Button
+	htable	Horizontal Answer Table
+	inline	In-line
+	list	List
+	lookup	Lookup
+	lower	Lower-bound
+	prompt	Prompt
+	question
+	radio-button	Radio Button
+	slider	Slider
+	spinner	Spinner
+	table	Vertical Answer Table
+	text
+	text-box	Text Box
+	unit	Unit
+	upper	Upper-bound
+http://hl7.org/fhir/reaction-event-severity	4.0.1
+	mild	Mild
+	moderate	Moderate
+	severe	Severe
+http://hl7.org/fhir/reason-medication-not-given	4.0.1
+	a	None
+	b	Away
+	c	Asleep
+	d	Vomit
+http://hl7.org/fhir/reference-handling-policy	4.0.1
+	enforced	Reference Integrity Enforced
+	literal	Literal References
+	local	Local References Only
+	logical	Logical References
+	resolves	Resolves References
+http://hl7.org/fhir/reference-version-rules	4.0.1
+	either	Either Specific or independent
+	independent	Version independent
+	specific	Version Specific
+http://hl7.org/fhir/related-artifact-type	4.0.1
+	citation	Citation
+	composed-of	Composed Of
+	depends-on	Depends On
+	derived-from	Derived From
+	documentation	Documentation
+	justification	Justification
+	predecessor	Predecessor
+	successor	Successor
+http://hl7.org/fhir/relation-type	4.0.1
+	is-replaced-by	Replaced By
+	triggers	Triggers
+http://hl7.org/fhir/remittance-outcome	4.0.1
+	complete	Processing Complete
+	error	Error
+	partial	Partial Processing
+	queued	Queued
+http://hl7.org/fhir/report-action-result-codes	4.0.1
+	error	Error
+	fail	Fail
+	pass	Pass
+	skip	Skip
+	warning	Warning
+http://hl7.org/fhir/report-participant-type	4.0.1
+	client	Client
+	server	Server
+	test-engine	Test Engine
+http://hl7.org/fhir/report-result-codes	4.0.1
+	fail	Fail
+	pass	Pass
+	pending	Pending
+http://hl7.org/fhir/report-status-codes	4.0.1
+	completed	Completed
+	entered-in-error	Entered In Error
+	in-progress	In Progress
+	stopped	Stopped
+	waiting	Waiting
+http://hl7.org/fhir/repository-type	4.0.1
+	directlink	Click and see
+	login	Result cannot be access unless an account is logged in
+	oauth	Result need to be fetched with API and need LOGIN( or cookies are required when visiting the link of resource)
+	openapi	The URL is the RESTful or other kind of API that can access to the result.
+	other	Some other complicated or particular way to get resource from URL.
+http://hl7.org/fhir/request-intent	4.0.1
+	directive	Directive
+	filler-order	Filler Order
+	instance-order	Instance Order
+	option	Option
+	order	Order
+	original-order	Original Order
+	plan	Plan
+	proposal	Proposal
+	reflex-order	Reflex Order
+http://hl7.org/fhir/request-priority	4.0.1
+	asap	ASAP
+	routine	Routine
+	stat	STAT
+	urgent	Urgent
+http://hl7.org/fhir/request-resource-types	4.0.1
+	Appointment	Appointment
+	AppointmentResponse	AppointmentResponse
+	CarePlan	CarePlan
+	Claim	Claim
+	CommunicationRequest	CommunicationRequest
+	Contract	Contract
+	DeviceRequest	DeviceRequest
+	EnrollmentRequest	EnrollmentRequest
+	ImmunizationRecommendation	ImmunizationRecommendation
+	MedicationRequest	MedicationRequest
+	NutritionOrder	NutritionOrder
+	ServiceRequest	ServiceRequest
+	SupplyRequest	SupplyRequest
+	Task	Task
+	VisionPrescription	VisionPrescription
+http://hl7.org/fhir/request-status	4.0.1
+	active	Active
+	completed	Completed
+	draft	Draft
+	entered-in-error	Entered in Error
+	on-hold	On Hold
+	revoked	Revoked
+	unknown	Unknown
+http://hl7.org/fhir/research-element-type	4.0.1
+	exposure	Exposure
+	outcome	Outcome
+	population	Population
+http://hl7.org/fhir/research-study-status	4.0.1
+	active	Active
+	administratively-completed	Administratively Completed
+	approved	Approved
+	closed-to-accrual	Closed to Accrual
+	closed-to-accrual-and-intervention	Closed to Accrual and Intervention
+	completed	Completed
+	disapproved	Disapproved
+	in-review	In Review
+	temporarily-closed-to-accrual	Temporarily Closed to Accrual
+	temporarily-closed-to-accrual-and-intervention	Temporarily Closed to Accrual and Intervention
+	withdrawn	Withdrawn
+http://hl7.org/fhir/research-subject-status	4.0.1
+	candidate	Candidate
+	eligible	Eligible
+	follow-up	Follow-up
+	ineligible	Ineligible
+	not-registered	Not Registered
+	off-study	Off-study
+	on-study	On-study
+	on-study-intervention	On-study-intervention
+	on-study-observation	On-study-observation
+	pending-on-study	Pending on-study
+	potential-candidate	Potential Candidate
+	screening	Screening
+	withdrawn	Withdrawn
+http://hl7.org/fhir/resource-aggregation-mode	4.0.1
+	bundled	Bundled
+	contained	Contained
+	referenced	Referenced
+http://hl7.org/fhir/resource-slicing-rules	4.0.1
+	closed	Closed
+	open	Open
+	openAtEnd	Open at End
+http://hl7.org/fhir/resource-status	4.0.1
+	abandoned	abandoned
+	accepted	accepted
+	active	active
+	ahead-of-target	ahead-of-target
+	arrived	arrived
+	behind-target	behind-target
+	busy-unavailable	busy-unavailable
+	complete	complete
+	confirmed	confirmed
+	declined	declined
+	differential	differential
+	draft	draft
+	error	error
+	failed	failed
+	free	free
+	hw-discon	hw-discon
+	inactive	inactive
+	not-ready	not-ready
+	on-target	on-target
+	partial	partial
+	planned	planned
+	proposed	proposed
+	received	received
+	refuted	refuted
+	replaced	replaced
+	requested	requested
+	resolved	resolved
+	suspended	suspended
+	transduc-discon	transduc-discon
+	unconfirmed	unconfirmed
+	unknown	unknown
+http://hl7.org/fhir/resource-types	4.0.1
+	Account	Account	Cuenta	账户
+	ActivityDefinition	ActivityDefinition	DefinicionDeActividad	DefinizioneAttivita	活动定义
+	AdverseEvent	AdverseEvent	EventoAdverso	EventoAvverso	不良事件
+	AllergyIntolerance	AllergiaIntolerancia	AllergiaIntolleranza	AllergyIntolerance	IntoléranceAllergique	变态反应与不耐性
+	Appointment	Appointment	Appuntamento	Cita	RendezVous	预约
+	AppointmentResponse	AppointmentResponse	CitaRespuesta	RispostaAppuntamento	RéponseRendezVous	预约响应
+	AuditEvent	AuditEvent	EventoSeguridad	ÉvènementSécurité	审计事件
+	Basic	Basic	Basico	Basique	初级资源
+	Binary	Binaire	Binario	Binary	二进制资源
+	BiologicallyDerivedProduct	BiologicallyDerivedProduct
+	BodyStructure	BodyStructure	EstructuraDelCuerpo	MorphologieDeCorps	StrutturaDelCorpo	身体结构
+	Bundle	Bundle	Paquet	Paquete	捆束
+	CapabilityStatement	CapabilityStatement	DeclaracionDeCapacidad	能力声明
+	CarePlan	CarePlan	PianoDiCura	PlanDeCuidado	PlanDeSoins	照护计划
+	CareTeam	CareTeam	EquipoDeCuidado	照护团队
+	CatalogEntry	CatalogEntry	EntradaDeCatalogo	条目定义
+	ChargeItem	CargoDeItem	ChargeItem	收费项目
+	ChargeItemDefinition	ChargeItemDefinition
+	Claim	Claim	Reclamación / Factura	Réclamation	赔单
+	ClaimResponse	ClaimResponse	RéponseARéclamation	赔单请求
+	ClinicalImpression	ClinicalImpression	HallazgoClinico	ImpressionClinique	ImpressioneClinica	临床印象
+	CodeSystem	CodeSystem	SistemaDeCodigos	SistemaDiCodifica	代码系统
+	Communication	Communication	Comunicación	Comunicazione	通讯
+	CommunicationRequest	CommunicationRequest	ComunicaciónRequerimiento	DemandeDeCommunication	RichiestaDiComunicazione	通讯请求
+	CompartmentDefinition	CompartmentDefinition	DefinicionDeCompartimento	逻辑区块定义
+	Composition	Composición	Composition	Composizione	组合式文书
+	ConceptMap	CarteDeConcepts	ConceptMap	MapaDeConceptos	MappaDiConcetti	概念映射
+	Condition	Condición	Condition	Condizione	情况
+	Consent	Consenso	Consent	Consentimiento	同意书
+	Contract	Contato	Contract	Contrat	Contratto	合同
+	Coverage	Cobertura	Copertura	Couverture	Coverage	保险责任
+	CoverageEligibilityRequest	CouvertureDemandeEligibilité	CoverageEligibilityRequest	RichiestaEleggibilitaCopertura	资格请求
+	CoverageEligibilityResponse	CoverageEligibilityResponse	RispostaEleggibilitaCopertura	RéponseEligibilitéCouverture	资格响应
+	DetectedIssue	DetectedIssue	Problema-Detectado /ProblemaDetectado	ProblemaRilevato	Problème Détecté	已发现问题
+	Device	Device	Dispositif	Dispositivo	装置
+	DeviceDefinition	DefiniciónDeDispositivo	DeviceDefinition	DéfinitionDeDispositif	装置组件
+	DeviceMetric	DeviceMetric	MetricaDeDispositivo	MétriqueDispositif	装置指标
+	DeviceRequest	DemandeUtilisationDispositif	DeviceRequest	RichiestaDispositivo	SolicitudDeDispositivo	装置请求
+	DeviceUseStatement	DeviceUseStatement	装置使用声明
+	DiagnosticReport	DiagnosticReport	InformeDiagnostico	RapportDiagnostique	RefertoDiagnostico	诊断报告
+	DocumentManifest	DocumentManifest	Manifeste	ManifestoDocumento	文档清单
+	DocumentReference	DocumentReference	ReferenciaDocumento	RiferimentoDocumento	RéférenceDocument	文档引用
+	DomainResource	DomainResource	RecursoDeDominio	领域资源
+	EffectEvidenceSynthesis	EffectEvidenceSynthesis
+	Encounter	Encounter	Encuentro	Venue	就医过程
+	Endpoint	Endpoint	端点
+	EnrollmentRequest	DemandeInscription	EnrollmentRequest	RichiestaIscrizione	SolicitudDeEnrolamiento	保险注册请求
+	EnrollmentResponse	EnrollmentResponse	RespuestaDeEnrolamiento	RispostaIscrizione	RéponseInscription	保险注册响应
+	EpisodeOfCare	EpisodeOfCare	EpisodioDeCuidado	EpisodioDiCura	ÉpisodeDeSoins	照护服务节段
+	EventDefinition	DefinitionDeEvento	DefinizioneEvento	EventDefinition	事件定义
+	Evidence	Evidence
+	EvidenceVariable	EvidenceVariable
+	ExampleScenario	EjemploDeEscenario	ExampleScenario	ScenarioDiEsempio	示例场景
+	ExplanationOfBenefit	ExplanationOfBenefit	ExplicationDuBénéfice	赔付说明
+	FamilyMemberHistory	FamilyMemberHistory	HistoireMembreFamille	HistorialMiembroFamiliar	家族史
+	Flag	Bandera	Drapeau	Flag	标记
+	Goal	But	Goal	Objetivo	目标
+	GraphDefinition	DefinitionGrafico	GraphDefinition	图形定义
+	Group	Group	Groupe	Grupo	Gruppo	群组
+	GuidanceResponse	GuidanceResponse	RespuestaDeOrientacion	指导意见响应
+	HealthcareService	HealthcareService	ServiceDeSanté	ServicioDeCuidado	ServizioSanitario	医疗保健服务项目
+	ImagingStudy	EstudioImagen / EstudioImagen	EtudeImagerie	ImagingStudy	成像检查
+	Immunization	Immunisation	Immunization	Immunizzazione	Inmunización	免疫接种
+	ImmunizationEvaluation	ImmunizationEvaluation
+	ImmunizationRecommendation	ImmunizationRecommendation	RecomendaciónInmunización /	RecommendationImmunisation	免疫接种建议
+	ImplementationGuide	GuiaDeImplementacion	ImplementationGuide	实施指南
+	InsurancePlan	InsurancePlan
+	Invoice	Invoice
+	Library	Library	Librería	库
+	Linkage	Enlace / Conexión / Vinculo / Acoplamiento	Linkage	链接关系
+	List	List	Lista	Liste	列表
+	Location	Locacion	Localisation	Location	位置
+	Measure	Measure	Medida	Misura	指标
+	MeasureReport	MeasureReport	ReporteMedida	指标报告
+	Media	Media	Medio	Média	媒体
+	Medication	Medicación /Medicamento	Medication	Médication	药物
+	MedicationAdministration	AdministraciónMedicación / AdministracionMedicamento	AdministrationMédicaments	MedicationAdministration	药物施用
+	MedicationDispense	DispensaciónMedicación /DispensacionMedicamento	DispensationMédicaments	MedicationDispense	药物配发
+	MedicationKnowledge	MedicationKnowledge
+	MedicationRequest	MedicationRequest	PrescripciónMedicaciónTODO /PrescripcionMedicamento	PrescriptionMédicamenteuseTODO	药物请求
+	MedicationStatement	MedicationStatement	ResumenMedicación /ResumenMedicamento	ÉtatMédication	药物声明
+	MedicinalProduct	MedicinalProduct	ProdottoMedicinale
+	MedicinalProductAuthorization	AutorizzazioneProdottoMedicinale	MedicinalProductAuthorization
+	MedicinalProductContraindication	MedicinalProductContraindication
+	MedicinalProductIndication	MedicinalProductIndication	MedicinalProductInteraction
+	MedicinalProductIngredient	IngredienteProdottoMedicinale	MedicinalProductIngredient
+	MedicinalProductInteraction	MedicinalProductInteraction
+	MedicinalProductManufactured	MedicinalProductManufactured
+	MedicinalProductPackaged	MedicinalProductPackaged
+	MedicinalProductPharmaceutical	MedicinalProductPharmaceutical
+	MedicinalProductUndesirableEffect	MedicinalProductUndesirableEffect
+	MessageDefinition	DefinicionMensaje	DefinizioneMessaggio	MessageDefinition	消息定义
+	MessageHeader	CabeceraMensaje	EntêteMessage	MessageHeader	消息标头
+	MolecularSequence	MolecularSequence	SecuenciaMolecular	分子序列
+	NamingSystem	NamingSystem	SistemaDeNombres	SystèmeDeNommage	命名系统
+	NutritionOrder	NutritionOrder	OrdenNutrición	OrdreNutrition	营养医嘱
+	Observation	Observación	Observation	Osservazione	观察
+	ObservationDefinition	DefinicionDeEspecimen	DefinizioneOsservazione	ObservationDefinition	观察定义
+	OperationDefinition	DefinicionDeOperacion	DefinizioneOperazione	DéfinitionOpération	OperationDefinition	操作定义
+	OperationOutcome	OperationOutcome	ResultadoOperación	RisultatoOperazione	RésultatOpération	操作结局
+	Organization	Organisation	Organización	Organization	Organizzazione	组织机构
+	OrganizationAffiliation	OrganizationAffiliation
+	Parameters	Parameters	Parametros	参数
+	Patient	Paciente	Patient	Paziente	患者
+	PaymentNotice	AvisPaiement	AvisoDePago	AvvisoDiPagamento	PaymentNotice	付款通知
+	PaymentReconciliation	ConciliacionDePago	PaymentReconciliation	RiconciliazionePagamento	RéconciliationPaiement	付款对账
+	Person	Person	Persona	Personne	人员
+	PlanDefinition	DefinicionDePlan	PlanDefinition	计划定义
+	Practitioner	Practicante / Profesional	Practitioner	Praticien	执业人员
+	PractitionerRole	PractitionerRole	RolProfesional	执业人员角色
+	Procedure	Procedimiento	Procedura	Procedure	Procédure	操作项目
+	Provenance	Procedencia	Provenance	Provenienza	出处
+	Questionnaire	Cuestionario	Questionario	Questionnaire	调查问卷
+	QuestionnaireResponse	QuestionnaireResponse	RespuestaAlCuestionario	RispostaQuestionario	RéponseQuestionnaire	调查问卷答复
+	RelatedPerson	PersonaCorrelata	PersonaRelacionada	PersonneEnRelation	RelatedPerson	相关人员
+	RequestGroup	GrupoDeSolicitudes	GruppoDiRichieste	RequestGroup	请求分组
+	ResearchDefinition	ResearchDefinition
+	ResearchElementDefinition	ResearchElementDefinition
+	ResearchStudy	EstudioDeInvestigacion	ResearchStudy	调查研究
+	ResearchSubject	ResearchSubject	SujetoDeInvestigacion	研究主题
+	Resource	Recurso	Resource	资源
+	RiskAssessment	EvaluacionDeRiesgo	RiskAssessment	ÉvaluationRisques	风险评估
+	RiskEvidenceSynthesis	RiskEvidenceSynthesis
+	Schedule	Agenda	Schedule	日程安排
+	SearchParameter	ParametroDeBusqueda	ParametroDiRicerca	ParamètreRecherche	SearchParameter	搜索参数
+	ServiceRequest	DemandeService	PeticiónServicio	RichiestaDiServizio	ServiceRequest	服务项目请求
+	Slot	Hueco / Zocalo / Espacio	Slot	槽位
+	Specimen	Campione	Especimen	Specimen	Spécimen	标本
+	SpecimenDefinition	DefinicionDeEspecimen	DefinizioneCampione	SpecimenDefinition	标本定义
+	StructureDefinition	DefinicionDeEstructura	DefinizioneStruttura	DéfinitionStructure	StructureDefinition	结构定义
+	StructureMap	MapaDeEstructura	StructureMap	结构映射
+	Subscription	Sottoscrizione	Souscription	Subscription	Suscripción	订阅
+	Substance	Sostanza	Substance	Sustancia	物质
+	SubstanceNucleicAcid	SubstanceNucleicAcid
+	SubstancePolymer	SubstancePolymer
+	SubstanceProtein	SubstanceProtein
+	SubstanceReferenceInformation	SubstanceReferenceInformation
+	SubstanceSourceMaterial	SubstanceSourceMaterial
+	SubstanceSpecification	SubstanceSpecification
+	SupplyDelivery	Entrega de Suministro	Supply Livraison	SupplyDelivery	供应交付
+	SupplyRequest	Demande d'approvisionnement	Solicitud de Suministro	SupplyRequest	供应请求
+	Task	Tarea	Task	任务
+	TerminologyCapabilities	CapacidadTerminologica	TerminologyCapabilities	术语服务能力
+	TestReport	RapportTest	ReporteDePrueba	TestReport	测试报告
+	TestScript	ScriptDePrueba	ScriptTest	TestScript	测试脚本
+	ValueSet	ConjuntoValores / ConjuntoDeValores	EnsembleValeurs	ValueSet	取值集合
+	VerificationResult	VerificationResult
+	VisionPrescription	PrescripcionDeVision	PrescriptionVision	VisionPrescription	视力处方
+http://hl7.org/fhir/resource-validation-mode	4.0.1
+	create	Validate for Create
+	delete	Validate for Delete
+	profile	Validate Against a Profile
+	update	Validate for Update
+http://hl7.org/fhir/response-code	4.0.1
+	fatal-error	Fatal Error
+	ok	OK
+	transient-error	Transient Error
+http://hl7.org/fhir/restful-capability-mode	4.0.1
+	client	Client
+	server	Server
+http://hl7.org/fhir/restful-interaction	4.0.1
+	batch	batch
+	capabilities	capabilities
+	create	create
+	delete	delete
+	history	history
+	history-instance	history-instance
+	history-system	history-system
+	history-type	history-type
+	operation	operation
+	patch	patch
+	read	read
+	search	search
+	search-system	search-system
+	search-type	search-type
+	transaction	transaction
+	update	update
+	vread	vread
+http://hl7.org/fhir/search-comparator	4.0.1
+	ap	Approximately
+	eb	Ends Before
+	eq	Equals
+	ge	Greater or Equals
+	gt	Greater Than
+	le	Less of Equal
+	lt	Less Than
+	ne	Not Equals
+	sa	Starts After
+http://hl7.org/fhir/search-entry-mode	4.0.1
+	include	Include
+	match	Match
+	outcome	Outcome
+http://hl7.org/fhir/search-modifier-code	4.0.1
+	above	Above
+	below	Below
+	contains	Contains
+	exact	Exact
+	identifier	Identifier
+	in	In
+	missing	Missing
+	not	Not
+	not-in	Not In
+	ofType	Of Type
+	text	Text
+	type	Type
+http://hl7.org/fhir/search-param-type	4.0.1
+	composite	Composite
+	date	Date/DateTime
+	number	Number
+	quantity	Quantity
+	reference	Reference
+	special	Special
+	string	String
+	token	Token
+	uri	URI
+http://hl7.org/fhir/search-xpath-usage	4.0.1
+	distance	Distance
+	nearby	Nearby
+	normal	Normal
+	other	Other
+	phonetic	Phonetic
+http://hl7.org/fhir/secondary-finding	4.0.1
+	acmg-version1	ACMG Version 1
+	acmg-version2	ACMG Version 2
+http://hl7.org/fhir/sequence-type	4.0.1
+	aa	AA Sequence
+	dna	DNA Sequence
+	rna	RNA Sequence
+http://hl7.org/fhir/sid/ex-icd-10-procedures	4.0.1
+	123001	PROC-1
+	123002	PROC-2
+	123003	PROC-3
+http://hl7.org/fhir/slotstatus	4.0.1
+	busy	Busy
+	busy-tentative	Busy (Tentative)
+	busy-unavailable	Busy (Unavailable)
+	entered-in-error	Entered in error
+	free	Free
+http://hl7.org/fhir/sort-direction	4.0.1
+	ascending	Ascending
+	descending	Descending
+http://hl7.org/fhir/spdx-license	4.0.1
+	0BSD	BSD Zero Clause License
+	AAL	Attribution Assurance License
+	ADSL	Amazon Digital Services License
+	AFL-1.1	Academic Free License v1.1
+	AFL-1.2	Academic Free License v1.2
+	AFL-2.0	Academic Free License v2.0
+	AFL-2.1	Academic Free License v2.1
+	AFL-3.0	Academic Free License v3.0
+	AGPL-1.0-only	Affero General Public License v1.0 only
+	AGPL-1.0-or-later	Affero General Public License v1.0 or later
+	AGPL-3.0-only	GNU Affero General Public License v3.0 only
+	AGPL-3.0-or-later	GNU Affero General Public License v3.0 or later
+	AMDPLPA	AMD's plpa_map.c License
+	AML	Apple MIT License
+	AMPAS	Academy of Motion Picture Arts and Sciences BSD
+	ANTLR-PD	ANTLR Software Rights Notice
+	APAFML	Adobe Postscript AFM License
+	APL-1.0	Adaptive Public License 1.0
+	APSL-1.0	Apple Public Source License 1.0
+	APSL-1.1	Apple Public Source License 1.1
+	APSL-1.2	Apple Public Source License 1.2
+	APSL-2.0	Apple Public Source License 2.0
+	Abstyles	Abstyles License
+	Adobe-2006	Adobe Systems Incorporated Source Code License Agreement
+	Adobe-Glyph	Adobe Glyph List License
+	Afmparse	Afmparse License
+	Aladdin	Aladdin Free Public License
+	Apache-1.0	Apache License 1.0
+	Apache-1.1	Apache License 1.1
+	Apache-2.0	Apache License 2.0
+	Artistic-1.0	Artistic License 1.0
+	Artistic-1.0-Perl	Artistic License 1.0 (Perl)
+	Artistic-1.0-cl8	Artistic License 1.0 w/clause 8
+	Artistic-2.0	Artistic License 2.0
+	BSD-1-Clause	BSD 1-Clause License
+	BSD-2-Clause	BSD 2-Clause "Simplified" License
+	BSD-2-Clause-FreeBSD	BSD 2-Clause FreeBSD License
+	BSD-2-Clause-NetBSD	BSD 2-Clause NetBSD License
+	BSD-2-Clause-Patent	BSD-2-Clause Plus Patent License
+	BSD-3-Clause	BSD 3-Clause "New" or "Revised" License
+	BSD-3-Clause-Attribution	BSD with attribution
+	BSD-3-Clause-Clear	BSD 3-Clause Clear License
+	BSD-3-Clause-LBNL	Lawrence Berkeley National Labs BSD variant license
+	BSD-3-Clause-No-Nuclear-License	BSD 3-Clause No Nuclear License
+	BSD-3-Clause-No-Nuclear-License-2014	BSD 3-Clause No Nuclear License 2014
+	BSD-3-Clause-No-Nuclear-Warranty	BSD 3-Clause No Nuclear Warranty
+	BSD-4-Clause	BSD 4-Clause "Original" or "Old" License
+	BSD-4-Clause-UC	BSD-4-Clause (University of California-Specific)
+	BSD-Protection	BSD Protection License
+	BSD-Source-Code	BSD Source Code Attribution
+	BSL-1.0	Boost Software License 1.0
+	Bahyph	Bahyph License
+	Barr	Barr License
+	Beerware	Beerware License
+	BitTorrent-1.0	BitTorrent Open Source License v1.0
+	BitTorrent-1.1	BitTorrent Open Source License v1.1
+	Borceux	Borceux license
+	CATOSL-1.1	Computer Associates Trusted Open Source License 1.1
+	CC-BY-1.0	Creative Commons Attribution 1.0 Generic
+	CC-BY-2.0	Creative Commons Attribution 2.0 Generic
+	CC-BY-2.5	Creative Commons Attribution 2.5 Generic
+	CC-BY-3.0	Creative Commons Attribution 3.0 Unported
+	CC-BY-4.0	Creative Commons Attribution 4.0 International
+	CC-BY-NC-1.0	Creative Commons Attribution Non Commercial 1.0 Generic
+	CC-BY-NC-2.0	Creative Commons Attribution Non Commercial 2.0 Generic
+	CC-BY-NC-2.5	Creative Commons Attribution Non Commercial 2.5 Generic
+	CC-BY-NC-3.0	Creative Commons Attribution Non Commercial 3.0 Unported
+	CC-BY-NC-4.0	Creative Commons Attribution Non Commercial 4.0 International
+	CC-BY-NC-ND-1.0	Creative Commons Attribution Non Commercial No Derivatives 1.0 Generic
+	CC-BY-NC-ND-2.0	Creative Commons Attribution Non Commercial No Derivatives 2.0 Generic
+	CC-BY-NC-ND-2.5	Creative Commons Attribution Non Commercial No Derivatives 2.5 Generic
+	CC-BY-NC-ND-3.0	Creative Commons Attribution Non Commercial No Derivatives 3.0 Unported
+	CC-BY-NC-ND-4.0	Creative Commons Attribution Non Commercial No Derivatives 4.0 International
+	CC-BY-NC-SA-1.0	Creative Commons Attribution Non Commercial Share Alike 1.0 Generic
+	CC-BY-NC-SA-2.0	Creative Commons Attribution Non Commercial Share Alike 2.0 Generic
+	CC-BY-NC-SA-2.5	Creative Commons Attribution Non Commercial Share Alike 2.5 Generic
+	CC-BY-NC-SA-3.0	Creative Commons Attribution Non Commercial Share Alike 3.0 Unported
+	CC-BY-NC-SA-4.0	Creative Commons Attribution Non Commercial Share Alike 4.0 International
+	CC-BY-ND-1.0	Creative Commons Attribution No Derivatives 1.0 Generic
+	CC-BY-ND-2.0	Creative Commons Attribution No Derivatives 2.0 Generic
+	CC-BY-ND-2.5	Creative Commons Attribution No Derivatives 2.5 Generic
+	CC-BY-ND-3.0	Creative Commons Attribution No Derivatives 3.0 Unported
+	CC-BY-ND-4.0	Creative Commons Attribution No Derivatives 4.0 International
+	CC-BY-SA-1.0	Creative Commons Attribution Share Alike 1.0 Generic
+	CC-BY-SA-2.0	Creative Commons Attribution Share Alike 2.0 Generic
+	CC-BY-SA-2.5	Creative Commons Attribution Share Alike 2.5 Generic
+	CC-BY-SA-3.0	Creative Commons Attribution Share Alike 3.0 Unported
+	CC-BY-SA-4.0	Creative Commons Attribution Share Alike 4.0 International
+	CC0-1.0	Creative Commons Zero v1.0 Universal
+	CDDL-1.0	Common Development and Distribution License 1.0
+	CDDL-1.1	Common Development and Distribution License 1.1
+	CDLA-Permissive-1.0	Community Data License Agreement Permissive 1.0
+	CDLA-Sharing-1.0	Community Data License Agreement Sharing 1.0
+	CECILL-1.0	CeCILL Free Software License Agreement v1.0
+	CECILL-1.1	CeCILL Free Software License Agreement v1.1
+	CECILL-2.0	CeCILL Free Software License Agreement v2.0
+	CECILL-2.1	CeCILL Free Software License Agreement v2.1
+	CECILL-B	CeCILL-B Free Software License Agreement
+	CECILL-C	CeCILL-C Free Software License Agreement
+	CNRI-Jython	CNRI Jython License
+	CNRI-Python	CNRI Python License
+	CNRI-Python-GPL-Compatible	CNRI Python Open Source GPL Compatible License Agreement
+	CPAL-1.0	Common Public Attribution License 1.0
+	CPL-1.0	Common Public License 1.0
+	CPOL-1.02	Code Project Open License 1.02
+	CUA-OPL-1.0	CUA Office Public License v1.0
+	Caldera	Caldera License
+	ClArtistic	Clarified Artistic License
+	Condor-1.1	Condor Public License v1.1
+	Crossword	Crossword License
+	CrystalStacker	CrystalStacker License
+	Cube	Cube License
+	D-FSL-1.0	Deutsche Freie Software Lizenz
+	DOC	DOC License
+	DSDP	DSDP License
+	Dotseqn	Dotseqn License
+	ECL-1.0	Educational Community License v1.0
+	ECL-2.0	Educational Community License v2.0
+	EFL-1.0	Eiffel Forum License v1.0
+	EFL-2.0	Eiffel Forum License v2.0
+	EPL-1.0	Eclipse Public License 1.0
+	EPL-2.0	Eclipse Public License 2.0
+	EUDatagrid	EU DataGrid Software License
+	EUPL-1.0	European Union Public License 1.0
+	EUPL-1.1	European Union Public License 1.1
+	EUPL-1.2	European Union Public License 1.2
+	Entessa	Entessa Public License v1.0
+	ErlPL-1.1	Erlang Public License v1.1
+	Eurosym	Eurosym License
+	FSFAP	FSF All Permissive License
+	FSFUL	FSF Unlimited License
+	FSFULLR	FSF Unlimited License (with License Retention)
+	FTL	Freetype Project License
+	Fair	Fair License
+	Frameworx-1.0	Frameworx Open License 1.0
+	FreeImage	FreeImage Public License v1.0
+	GFDL-1.1-only	GNU Free Documentation License v1.1 only
+	GFDL-1.1-or-later	GNU Free Documentation License v1.1 or later
+	GFDL-1.2-only	GNU Free Documentation License v1.2 only
+	GFDL-1.2-or-later	GNU Free Documentation License v1.2 or later
+	GFDL-1.3-only	GNU Free Documentation License v1.3 only
+	GFDL-1.3-or-later	GNU Free Documentation License v1.3 or later
+	GL2PS	GL2PS License
+	GPL-1.0-only	GNU General Public License v1.0 only
+	GPL-1.0-or-later	GNU General Public License v1.0 or later
+	GPL-2.0-only	GNU General Public License v2.0 only
+	GPL-2.0-or-later	GNU General Public License v2.0 or later
+	GPL-3.0-only	GNU General Public License v3.0 only
+	GPL-3.0-or-later	GNU General Public License v3.0 or later
+	Giftware	Giftware License
+	Glide	3dfx Glide License
+	Glulxe	Glulxe License
+	HPND	Historical Permission Notice and Disclaimer
+	HaskellReport	Haskell Language Report License
+	IBM-pibs	IBM PowerPC Initialization and Boot Software
+	ICU	ICU License
+	IJG	Independent JPEG Group License
+	IPA	IPA Font License
+	IPL-1.0	IBM Public License v1.0
+	ISC	ISC License
+	ImageMagick	ImageMagick License
+	Imlib2	Imlib2 License
+	Info-ZIP	Info-ZIP License
+	Intel	Intel Open Source License
+	Intel-ACPI	Intel ACPI Software License Agreement
+	Interbase-1.0	Interbase Public License v1.0
+	JSON	JSON License
+	JasPer-2.0	JasPer License
+	LAL-1.2	Licence Art Libre 1.2
+	LAL-1.3	Licence Art Libre 1.3
+	LGPL-2.0-only	GNU Library General Public License v2 only
+	LGPL-2.0-or-later	GNU Library General Public License v2 or later
+	LGPL-2.1-only	GNU Lesser General Public License v2.1 only
+	LGPL-2.1-or-later	GNU Lesser General Public License v2.1 or later
+	LGPL-3.0-only	GNU Lesser General Public License v3.0 only
+	LGPL-3.0-or-later	GNU Lesser General Public License v3.0 or later
+	LGPLLR	Lesser General Public License For Linguistic Resources
+	LPL-1.0	Lucent Public License Version 1.0
+	LPL-1.02	Lucent Public License v1.02
+	LPPL-1.0	LaTeX Project Public License v1.0
+	LPPL-1.1	LaTeX Project Public License v1.1
+	LPPL-1.2	LaTeX Project Public License v1.2
+	LPPL-1.3a	LaTeX Project Public License v1.3a
+	LPPL-1.3c	LaTeX Project Public License v1.3c
+	Latex2e	Latex2e License
+	Leptonica	Leptonica License
+	LiLiQ-P-1.1	Licence Libre du Québec – Permissive version 1.1
+	LiLiQ-R-1.1	Licence Libre du Québec – Réciprocité version 1.1
+	LiLiQ-Rplus-1.1	Licence Libre du Québec – Réciprocité forte version 1.1
+	Libpng	libpng License
+	Linux-OpenIB	Linux Kernel Variant of OpenIB.org license
+	MIT	MIT License
+	MIT-0	MIT No Attribution
+	MIT-CMU	CMU License
+	MIT-advertising	Enlightenment License (e16)
+	MIT-enna	enna License
+	MIT-feh	feh License
+	MITNFA	MIT +no-false-attribs license
+	MPL-1.0	Mozilla Public License 1.0
+	MPL-1.1	Mozilla Public License 1.1
+	MPL-2.0	Mozilla Public License 2.0
+	MPL-2.0-no-copyleft-exception	Mozilla Public License 2.0 (no copyleft exception)
+	MS-PL	Microsoft Public License
+	MS-RL	Microsoft Reciprocal License
+	MTLL	Matrix Template Library License
+	MakeIndex	MakeIndex License
+	MirOS	MirOS License
+	Motosoto	Motosoto License
+	Multics	Multics License
+	Mup	Mup License
+	NASA-1.3	NASA Open Source Agreement 1.3
+	NBPL-1.0	Net Boolean Public License v1
+	NCSA	University of Illinois/NCSA Open Source License
+	NGPL	Nethack General Public License
+	NLOD-1.0	Norwegian Licence for Open Government Data
+	NLPL	No Limit Public License
+	NOSL	Netizen Open Source License
+	NPL-1.0	Netscape Public License v1.0
+	NPL-1.1	Netscape Public License v1.1
+	NPOSL-3.0	Non-Profit Open Software License 3.0
+	NRL	NRL License
+	NTP	NTP License
+	Naumen	Naumen Public License
+	Net-SNMP	Net-SNMP License
+	NetCDF	NetCDF license
+	Newsletr	Newsletr License
+	Nokia	Nokia Open Source License
+	Noweb	Noweb License
+	OCCT-PL	Open CASCADE Technology Public License
+	OCLC-2.0	OCLC Research Public License 2.0
+	ODbL-1.0	ODC Open Database License v1.0
+	OFL-1.0	SIL Open Font License 1.0
+	OFL-1.1	SIL Open Font License 1.1
+	OGTSL	Open Group Test Suite License
+	OLDAP-1.1	Open LDAP Public License v1.1
+	OLDAP-1.2	Open LDAP Public License v1.2
+	OLDAP-1.3	Open LDAP Public License v1.3
+	OLDAP-1.4	Open LDAP Public License v1.4
+	OLDAP-2.0	Open LDAP Public License v2.0 (or possibly 2.0A and 2.0B)
+	OLDAP-2.0.1	Open LDAP Public License v2.0.1
+	OLDAP-2.1	Open LDAP Public License v2.1
+	OLDAP-2.2	Open LDAP Public License v2.2
+	OLDAP-2.2.1	Open LDAP Public License v2.2.1
+	OLDAP-2.2.2	Open LDAP Public License 2.2.2
+	OLDAP-2.3	Open LDAP Public License v2.3
+	OLDAP-2.4	Open LDAP Public License v2.4
+	OLDAP-2.5	Open LDAP Public License v2.5
+	OLDAP-2.6	Open LDAP Public License v2.6
+	OLDAP-2.7	Open LDAP Public License v2.7
+	OLDAP-2.8	Open LDAP Public License v2.8
+	OML	Open Market License
+	OPL-1.0	Open Public License v1.0
+	OSET-PL-2.1	OSET Public License version 2.1
+	OSL-1.0	Open Software License 1.0
+	OSL-1.1	Open Software License 1.1
+	OSL-2.0	Open Software License 2.0
+	OSL-2.1	Open Software License 2.1
+	OSL-3.0	Open Software License 3.0
+	OpenSSL	OpenSSL License
+	PDDL-1.0	ODC Public Domain Dedication & License 1.0
+	PHP-3.0	PHP License v3.0
+	PHP-3.01	PHP License v3.01
+	Plexus	Plexus Classworlds License
+	PostgreSQL	PostgreSQL License
+	Python-2.0	Python License 2.0
+	QPL-1.0	Q Public License 1.0
+	Qhull	Qhull License
+	RHeCos-1.1	Red Hat eCos Public License v1.1
+	RPL-1.1	Reciprocal Public License 1.1
+	RPL-1.5	Reciprocal Public License 1.5
+	RPSL-1.0	RealNetworks Public Source License v1.0
+	RSA-MD	RSA Message-Digest License
+	RSCPL	Ricoh Source Code Public License
+	Rdisc	Rdisc License
+	Ruby	Ruby License
+	SAX-PD	Sax Public Domain Notice
+	SCEA	SCEA Shared Source License
+	SGI-B-1.0	SGI Free Software License B v1.0
+	SGI-B-1.1	SGI Free Software License B v1.1
+	SGI-B-2.0	SGI Free Software License B v2.0
+	SISSL	Sun Industry Standards Source License v1.1
+	SISSL-1.2	Sun Industry Standards Source License v1.2
+	SMLNJ	Standard ML of New Jersey License
+	SMPPL	Secure Messaging Protocol Public License
+	SNIA	SNIA Public License 1.1
+	SPL-1.0	Sun Public License v1.0
+	SWL	Scheme Widget Library (SWL) Software License Agreement
+	Saxpath	Saxpath License
+	Sendmail	Sendmail License
+	SimPL-2.0	Simple Public License 2.0
+	Sleepycat	Sleepycat License
+	Spencer-86	Spencer License 86
+	Spencer-94	Spencer License 94
+	Spencer-99	Spencer License 99
+	SugarCRM-1.1.3	SugarCRM Public License v1.1.3
+	TCL	TCL/TK License
+	TCP-wrappers	TCP Wrappers License
+	TMate	TMate Open Source License
+	TORQUE-1.1	TORQUE v2.5+ Software License v1.1
+	TOSL	Trusster Open Source License
+	UPL-1.0	Universal Permissive License v1.0
+	Unicode-DFS-2015	Unicode License Agreement - Data Files and Software (2015)
+	Unicode-DFS-2016	Unicode License Agreement - Data Files and Software (2016)
+	Unicode-TOU	Unicode Terms of Use
+	Unlicense	The Unlicense
+	VOSTROM	VOSTROM Public License for Open Source
+	VSL-1.0	Vovida Software License v1.0
+	Vim	Vim License
+	W3C	W3C Software Notice and License (2002-12-31)
+	W3C-19980720	W3C Software Notice and License (1998-07-20)
+	W3C-20150513	W3C Software Notice and Document License (2015-05-13)
+	WTFPL	Do What The F*ck You Want To Public License
+	Watcom-1.0	Sybase Open Watcom Public License 1.0
+	Wsuipa	Wsuipa License
+	X11	X11 License
+	XFree86-1.1	XFree86 License 1.1
+	XSkat	XSkat License
+	Xerox	Xerox License
+	Xnet	X.Net License
+	YPL-1.0	Yahoo! Public License v1.0
+	YPL-1.1	Yahoo! Public License v1.1
+	ZPL-1.1	Zope Public License 1.1
+	ZPL-2.0	Zope Public License 2.0
+	ZPL-2.1	Zope Public License 2.1
+	Zed	Zed License
+	Zend-2.0	Zend License v2.0
+	Zimbra-1.3	Zimbra Public License v1.3
+	Zimbra-1.4	Zimbra Public License v1.4
+	Zlib	zlib License
+	bzip2-1.0.5	bzip2 and libbzip2 License v1.0.5
+	bzip2-1.0.6	bzip2 and libbzip2 License v1.0.6
+	curl	curl License
+	diffmark	diffmark license
+	dvipdfm	dvipdfm License
+	eGenix	eGenix.com Public License 1.1.0
+	gSOAP-1.3b	gSOAP Public License v1.3b
+	gnuplot	gnuplot License
+	iMatix	iMatix Standard Function Library Agreement
+	libtiff	libtiff License
+	mpich2	mpich2 License
+	not-open-source	Not open source
+	psfrag	psfrag License
+	psutils	psutils License
+	xinetd	xinetd License
+	xpp	XPP License
+	zlib-acknowledgement	zlib/libpng License with Acknowledgement
+http://hl7.org/fhir/specimen-contained-preference	4.0.1
+	alternate	Alternate
+	preferred	Preferred
+http://hl7.org/fhir/specimen-status	4.0.1
+	available	Available
+	entered-in-error	Entered in Error
+	unavailable	Unavailable
+	unsatisfactory	Unsatisfactory
+http://hl7.org/fhir/strand-type	4.0.1
+	crick	Crick strand of referenceSeq
+	watson	Watson strand of referenceSeq
+http://hl7.org/fhir/structure-definition-kind	4.0.1
+	complex-type	Complex Data Type
+	logical	Logical
+	primitive-type	Primitive Data Type
+	resource	Resource
+http://hl7.org/fhir/subscription-channel-type	4.0.1
+	email	Email
+	message	Message
+	rest-hook	Rest Hook
+	sms	SMS
+	websocket	Websocket
+http://hl7.org/fhir/subscription-status	4.0.1
+	active	Active
+	error	Error
+	off	Off
+	requested	Requested
+http://hl7.org/fhir/substance-status	4.0.1
+	active	Active
+	entered-in-error	Entered in Error
+	inactive	Inactive
+http://hl7.org/fhir/supplydelivery-status	4.0.1
+	abandoned	Abandoned
+	completed	Delivered
+	entered-in-error	Entered In Error
+	in-progress	In Progress
+http://hl7.org/fhir/supplyrequest-status	4.0.1
+	active	Active
+	cancelled	Cancelled
+	completed	Completed
+	draft	Draft
+	entered-in-error	Entered in Error
+	suspended	Suspended
+	unknown	Unknown
+http://hl7.org/fhir/task-intent	4.0.1
+	unknown	Unknown
+http://hl7.org/fhir/task-status	4.0.1
+	accepted	Accepted
+	cancelled	Cancelled
+	completed	Completed
+	draft	Draft
+	entered-in-error	Entered in Error
+	failed	Failed
+	in-progress	In Progress
+	on-hold	On Hold
+	ready	Ready
+	received	Received
+	rejected	Rejected
+	requested	Requested
+http://hl7.org/fhir/transaction-mode	4.0.1
+	batch	Batches supported
+	both	Batches & Transactions
+	not-supported	None
+	transaction	Transactions Supported
+http://hl7.org/fhir/trigger-type	4.0.1
+	data-access-ended	Data Access Ended
+	data-accessed	Data Accessed
+	data-added	Data Added
+	data-changed	Data Changed
+	data-modified	Data Updated
+	data-removed	Data Removed
+	named-event	Named Event
+	periodic	Periodic
+http://hl7.org/fhir/type-derivation-rule	4.0.1
+	constraint	Constraint
+	specialization	Specialization
+http://hl7.org/fhir/udi-entry-type	4.0.1
+	barcode	Barcode
+	card	Card
+	manual	Manual
+	rfid	RFID
+	self-reported	Self Reported
+	unknown	Unknown
+http://hl7.org/fhir/unknown-content-code	4.0.1
+	both	Unknown Elements and Extensions
+	elements	Unknown Elements
+	extensions	Unknown Extensions
+	no	Neither Elements or Extensions
+http://hl7.org/fhir/variable-type	4.0.1
+	continuous	Continuous
+	descriptive	Descriptive
+	dichotomous	Dichotomous
+http://hl7.org/fhir/versioning-policy	4.0.1
+	no-version	No VersionId Support
+	versioned	Versioned
+	versioned-update	VersionId tracked fully
+http://hl7.org/fhir/vision-base-codes	4.0.1
+	down	Down
+	in	In
+	out	Out
+	up	Up
+http://hl7.org/fhir/vision-eye-codes	4.0.1
+	left	Left Eye
+	right	Right Eye

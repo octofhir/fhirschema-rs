@@ -81,22 +81,22 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **838 of 927**
-checks (90.40%). Error counts matched on 734 checks.
+The default run agreed with the pinned HL7 expectations on **841 of 927**
+checks (90.72%). Error counts matched on 735 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 553 | 46 | 9 | 118 |
+| R4 | 608 | 556 | 43 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 311 | 278 | 32 | 1 | 32 |
-| Total | 927 | 838 | 79 | 10 | 151 |
+| Total | 927 | 841 | 76 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 870 | 784 | 76 | 10 | 113 |
+| Base | 870 | 787 | 73 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
 
 ## Fresh Java comparison on 15 December
@@ -110,17 +110,31 @@ on all 794 previously compared checks. Seven new checks were comparable.
 
 | Release | Compared | Same verdict | Same error count | Java alone rejected | OctoFHIR alone rejected |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 517 | 478 | 433 | 35 | 4 |
+| R4 | 517 | 481 | 434 | 32 | 4 |
 | R4B | 6 | 5 | 5 | 0 | 1 |
 | R5 | 278 | 248 | 212 | 25 | 5 |
-| Total | 801 | 731 | 650 | 60 | 10 |
+| Total | 801 | 734 | 651 | 57 | 10 |
 
-Agreement rose from 730 to **731 of 801 (91.26%)** after the workgroup
-check. The isolated run without case options stayed at **593 of 780**
+Agreement rose from 730 to 731 after the workgroup check and to **734 of 801 (91.64%)**
+after the core Coding checks. The isolated run without case options rose from 593 to **596 of 780**
 unique inputs. Neither comparison lost agreement. Offline Java rejected
 all four new signed patient notes inputs, including two accepted by the
 pinned outcomes. Its errors include unresolved references and terminology
 issues. These verdicts alone cannot measure signature verification.
+
+### Core Coding checks
+
+The library runner enables `with_core_codings(release, true)` on both the
+shared validator and per-case overlays. The library itself defaults to off.
+Two R4 QuestionnaireResponses now report an incorrect display for the
+`string` item type. Java additionally reports a ValueSet failure for each.
+All four invalid codes in the R4 Contract now have separate diagnostics.
+
+The [case-by-case audit](JAVA_GAPS_2026_12_15.md) pairs results with the
+same 801 Java outcomes. No checks regressed or became unavailable.
+Of the 67 remaining mismatches, 23 also disagree with the pinned HL7
+verdict. The other 44 need investigation of the differing expectations
+before changing the validator.
 
 ### Publication workgroups
 

@@ -69,7 +69,8 @@ impl Engine {
             MapQuestionnaireProvider::default(),
             tx.as_ref(),
         )
-        .with_core_release(version);
+        .with_core_release(version)
+        .with_core_codings(version, true);
         Ok(Self {
             version,
             core,
@@ -142,6 +143,7 @@ impl Engine {
         }
         let mut local = validator(schemas, &self.fhirpath, forms, self.tx.as_ref())
             .with_core_release(self.version)
+            .with_core_codings(self.version, true)
             .with_hl7_publication_workgroup(run.case.for_publication)
             .with_example_urls_allowed(run.case.examples)
             .with_no_html_in_strings(run.case.security_checks)

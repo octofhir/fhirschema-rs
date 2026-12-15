@@ -411,3 +411,57 @@ async fn local_boolean_filters_respect_versions_and_other_operators() {
     vs["compose"]["include"][0]["filter"][0] = json!({"property":"inactive","op":"=","value":"1"});
     assert!(issues(&v, vs).await.is_empty());
 }
+
+#[tokio::test]
+async fn core_codings_are_opt_in_release_scoped_and_respect_local_overrides() {
+    const ITEM: &str = "http://hl7.org/fhir/item-type";
+    let bad = observation(json!({"system":ITEM,"code":"invalid-code"}));
+    let default = FhirValidator::from_embedded(FhirVersion::R4, None);
+    assert!(issues(&default, bad.clone()).await.is_empty());
+    for version in [
+        FhirVersion::R4,
+        FhirVersion::R4B,
+        FhirVersion::R5,
+        FhirVersion::R6,
+    ] {
+        let v = FhirValidator::from_embedded(version, None).with_core_codings(version, false);
+        assert_eq!(
+            issues(&v, bad.clone()).await,
+            ["Observation.code.coding[0].code"]
+        );
+        for coding in [
+            json!({"system":ITEM,"code":"string","display":"Local name"}),
+            json!({"system":ITEM,"code":"invalid-code","version":"unknown"}),
+            json!({"system":"https://example.org/not-installed","code":"x"}),
+        ] {
+            assert!(issues(&v, observation(coding)).await.is_empty());
+        }
+    }
+    let mut local = system();
+    local["url"] = json!(ITEM);
+    let v = validator(FhirVersion::R4, &[local]).with_core_codings(FhirVersion::R4, true);
+    assert!(
+        issues(&v, observation(json!({"system":ITEM,"code":"A"})))
+            .await
+            .is_empty()
+    );
+    assert_eq!(
+        issues(&v, observation(json!({"system":ITEM,"code":"string"}))).await,
+        ["Observation.code.coding[0].code"]
+    );
+}
+
+#[tokio::test]
+async fn strict_core_displays_match_designations_and_preserve_issue_paths() {
+    let v = FhirValidator::from_embedded(FhirVersion::R4, None)
+        .with_core_codings(FhirVersion::R4, true);
+    let coding = json!({"system":"http://hl7.org/fhir/item-type","code":"string","version":"4.0.1","display":"Australia"});
+    assert_eq!(
+        issues(&v, observation(coding)).await,
+        ["Observation.code.coding[0].display"]
+    );
+    for display in ["intact", "Intact"] {
+        let coding = json!({"system":"http://hl7.org/fhir/animal-genderstatus","code":"intact","display":display});
+        assert!(issues(&v, observation(coding)).await.is_empty());
+    }
+}
