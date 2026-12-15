@@ -200,3 +200,25 @@ fn decimal_places(n: &JsonValue) -> u64 {
         .map_or(0, |(_, frac)| frac.trim_end_matches('0').len());
     (digits as i64 - exp).max(0) as u64
 }
+
+// Only literal REST resource references carry a reliable type segment.
+pub(super) fn unknown_rest_type(reference: &str, release: crate::FhirVersion) -> Option<String> {
+    if reference.contains(['?', '#']) || reference.chars().any(char::is_whitespace) {
+        return None;
+    }
+    let base = reference
+        .split_once("/_history/")
+        .map_or(reference, |(base, _)| base);
+    if !(base.starts_with("https://")
+        || base.starts_with("http://")
+        || base.matches('/').count() == 1)
+    {
+        return None;
+    }
+    let ty = reference_resource_type(reference)?;
+    if !ty.chars().all(|c| c.is_ascii_alphanumeric()) || base.ends_with('/') {
+        return None;
+    }
+    let schemas = crate::get_schemas(release);
+    (!schemas.is_empty() && !schemas.get(&ty).is_some_and(|s| s.kind == "resource")).then_some(ty)
+}

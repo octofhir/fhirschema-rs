@@ -59,7 +59,8 @@ impl Engine {
             &fhirpath,
             MapQuestionnaireProvider::default(),
             args,
-        )?;
+        )?
+        .with_core_release(version);
         Ok(Self {
             version,
             core,
@@ -120,6 +121,7 @@ impl Engine {
             }
         }
         let local = validator(schemas, &self.fhirpath, forms, args)?
+            .with_core_release(self.version)
             .with_structure_interfaces(interfaces)
             .with_local_terminology(Arc::new(terms));
         validate_library(&local, resource, &names).await

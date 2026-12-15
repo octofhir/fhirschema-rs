@@ -21,6 +21,7 @@ pub mod compiler;
 mod definition;
 mod prepared;
 mod resources;
+mod search;
 mod slicing;
 mod terminology_resources;
 mod xhtml;
@@ -422,6 +423,7 @@ pub struct FhirValidator {
     questionnaire_provider: Option<Arc<dyn questionnaire::QuestionnaireProvider>>,
     /// Which QuestionnaireResponse convention checks to enforce.
     questionnaire_strictness: questionnaire::QrStrictness,
+    core_release: Option<crate::FhirVersion>,
     /// When true, references carrying a `targetProfile` are dereferenced (via
     /// the reference resolver) and the referenced resource is validated for
     /// conformance to at least one declared targetProfile. Off by default: it
@@ -451,6 +453,7 @@ impl FhirValidator {
             reference_resolver: None,
             questionnaire_provider: None,
             questionnaire_strictness: questionnaire::QrStrictness::default(),
+            core_release: None,
             check_target_profile: false,
             max_reference_depth: DEFAULT_MAX_REFERENCE_DEPTH,
         }
@@ -471,6 +474,7 @@ impl FhirValidator {
             reference_resolver: None,
             questionnaire_provider: None,
             questionnaire_strictness: questionnaire::QrStrictness::default(),
+            core_release: None,
             check_target_profile: false,
             max_reference_depth: DEFAULT_MAX_REFERENCE_DEPTH,
         }
@@ -498,6 +502,14 @@ impl FhirValidator {
             Some(evaluator) => Self::new_with_fhirpath(provider, evaluator),
             None => Self::new(provider),
         }
+        .with_core_release(version)
+    }
+
+    /// Check SearchParameter declarations and Questionnaire reference answers
+    /// against a bundled core release. Use only with a matching resource model.
+    pub fn with_core_release(mut self, version: crate::FhirVersion) -> Self {
+        self.core_release = Some(version);
+        self
     }
 
     // =========================================================================
@@ -840,10 +852,11 @@ impl FhirValidator {
             && let Some(canonical) = resource["questionnaire"].as_str()
             && let Some(questionnaire) = self.resolve_questionnaire(resource, canonical).await
         {
-            questionnaire::validate_questionnaire_response(
+            questionnaire::validate_with_model(
                 resource,
                 &questionnaire,
                 self.questionnaire_strictness,
+                self.core_release,
                 &mut errors,
             );
         }

@@ -315,3 +315,23 @@ fn an_in_progress_form_can_be_incomplete_but_answer_types_still_apply() {
     qr["item"] = json!([{"linkId":"a","answer":[{"valueInteger":1}]}]);
     assert_eq!(errors(form, qr).len(), 1);
 }
+
+#[tokio::test]
+async fn form_reference_checks_rest_types_only() {
+    use octofhir_fhirschema::{FhirValidator, FhirVersion};
+    let v = FhirValidator::from_embedded(FhirVersion::R4, None);
+    for (reference, valid) in [
+        ("https://example.org/Chicken/example", false),
+        ("Patient/123/_history/4", true),
+        ("urn:uuid:da627a0e-7f52-4080-92ea-6268e5bb18da", true),
+    ] {
+        let qr = json!({"resourceType":"QuestionnaireResponse","status":"completed","questionnaire":"#q",
+        "contained":[{"resourceType":"Questionnaire","id":"q","status":"active","item":[{"linkId":"a","type":"reference"}]}],
+        "item":[{"linkId":"a","answer":[{"valueReference":{"reference":reference}}]}]});
+        let result = v.validate(&qr, vec!["QuestionnaireResponse".into()]).await;
+        assert_eq!(result.valid, valid, "{reference}: {:?}", result.errors);
+        if !valid {
+            assert_eq!(result.errors[0].error_type, "FS1016");
+        }
+    }
+}

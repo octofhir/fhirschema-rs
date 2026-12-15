@@ -5,7 +5,14 @@ use serde_json::Value;
 
 const USE: &str = "http://hl7.org/fhir/StructureDefinition/version-specific-use";
 
-fn outside(meta: &Value, release: (u16, u16)) -> bool {
+pub(crate) fn outside(meta: &Value, version: FhirVersion) -> bool {
+    let release = match version {
+        FhirVersion::R4 => (4, 0),
+        FhirVersion::R4B => (4, 3),
+        FhirVersion::R5 => (5, 0),
+        FhirVersion::R6 => (6, 0),
+    };
+
     let Some(extensions) = meta["extension"].as_array() else {
         return false;
     };
@@ -38,12 +45,6 @@ impl StructureDefinition {
     /// major.minor version-specific-use bounds on targetProfile entries in
     /// both views. Missing or unrecognized bounds leave a target available.
     pub fn from_json_for_version(mut doc: Value, version: FhirVersion) -> serde_json::Result<Self> {
-        let release = match version {
-            FhirVersion::R4 => (4, 0),
-            FhirVersion::R4B => (4, 3),
-            FhirVersion::R5 => (5, 0),
-            FhirVersion::R6 => (6, 0),
-        };
         for part in ["snapshot", "differential"] {
             let Some(rows) = doc
                 .get_mut(part)
@@ -65,7 +66,7 @@ impl StructureDefinition {
                     if let Some(targets) = ty.get_mut("targetProfile").and_then(Value::as_array_mut)
                     {
                         let mut entries = metadata.iter();
-                        targets.retain(|_| !entries.next().is_some_and(|m| outside(m, release)));
+                        targets.retain(|_| !entries.next().is_some_and(|m| outside(m, version)));
                     }
                 }
             }

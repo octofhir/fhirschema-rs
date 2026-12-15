@@ -105,6 +105,9 @@ impl FhirValidator {
         errors: &mut Vec<ValidationError>,
         path: &str,
     ) {
+        if let Some(release) = self.core_release {
+            self.check_search_model(resource, release, errors, path);
+        }
         if resource["type"] != "composite" {
             return;
         }

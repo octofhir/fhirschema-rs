@@ -112,11 +112,22 @@ pub fn validate_questionnaire_response(
     strictness: QrStrictness,
     errors: &mut Vec<ValidationError>,
 ) {
+    validate_with_model(qr, questionnaire, strictness, None, errors);
+}
+
+pub(super) fn validate_with_model(
+    qr: &JsonValue,
+    questionnaire: &JsonValue,
+    strictness: QrStrictness,
+    release: Option<crate::FhirVersion>,
+    errors: &mut Vec<ValidationError>,
+) {
     let mut answers = HashMap::new();
     if let Some(qr_items) = qr.get("item") {
         collect_qr_answers(qr_items, &mut answers);
     }
     Response {
+        release,
         form: questionnaire,
         scopes: vec![answers],
         draft: qr["status"] == "in-progress",
@@ -133,6 +144,7 @@ pub fn validate_questionnaire_response(
 type AnswerIndex<'a> = HashMap<&'a str, Vec<&'a serde_json::Map<String, JsonValue>>>;
 
 struct Response<'a, 'e> {
+    release: Option<crate::FhirVersion>,
     form: &'a JsonValue,
     scopes: Vec<AnswerIndex<'a>>,
     draft: bool,
@@ -306,6 +318,16 @@ impl<'a> Response<'a, '_> {
                                     &answer_path,
                                     self.errors,
                                 );
+                            }
+                            if key == "valueReference"
+                                && let Some(release) = self.release
+                                && let Some(reference) = answer[key]["reference"].as_str()
+                                && let Some(ty) = limits::unknown_rest_type(reference, release)
+                            {
+                                self.errors.push(error(
+                                    &format!("{answer_path}.valueReference.reference"),
+                                    format!("Unknown resource type '{ty}' in reference answer"),
+                                ));
                             }
                             limits.check(&q, key, &answer[key], &answer_path, self.errors);
                         }

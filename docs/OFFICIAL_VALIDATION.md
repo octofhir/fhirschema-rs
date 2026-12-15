@@ -80,23 +80,43 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **795 of 920**
-checks (86.41%). Error counts matched on 697 checks.
+The default run agreed with the pinned HL7 expectations on **800 of 920**
+checks (86.96%). Error counts matched on 702 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 527 | 66 | 15 | 118 |
+| R4 | 608 | 530 | 63 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 261 | 41 | 2 | 32 |
-| Total | 920 | 795 | 108 | 17 | 151 |
+| R5 | 304 | 263 | 39 | 2 | 32 |
+| Total | 920 | 800 | 103 | 17 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 744 | 102 | 17 | 113 |
+| Base | 863 | 749 | 97 | 17 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Search parameters and reference answers
+
+Compared with [75029f8](https://github.com/octofhir/fhirschema-rs/commit/75029f88b2e030be866c6fd5449c9562a19a7986),
+agreement increased by 5 recorded verdicts and 5 contextual verdicts.
+Isolated agreement reached 587 of 773. No previously matching verdict
+regressed and skip counts stayed the same.
+
+`FhirValidator::from_embedded` enables release-specific checks. For a
+custom provider with a matching core model, use `.with_core_release(version)`.
+
+- The validator checks `derivedFrom` type and base constraints for indexed
+  core SearchParameters. Unknown parents and other versions are inconclusive.
+  The index loads on first use. To regenerate the tables from HL7 core
+  packages, run `python3 octofhir-fhirschema/scripts/search_parameters.py`.
+- Active bases respect `version-specific-use` on each primitive. Expression
+  checks cover direct fields and unions of those fields, including inherited
+  elements. More complex FHIRPath expressions are left to an evaluator.
+- A resolved Questionnaire allows the validator to flag unknown resource
+  types in literal REST reference answers without fetching the target.
 
 ## Version-specific extension targets
 
@@ -349,9 +369,10 @@ after the terminology checks, to 678 after the XHTML checks, to 681 after the
 Questionnaire and Timing changes, to 684 after checking canonical targets,
 to 690 after resolving local codes and scopes, to 692 with the updated
 FHIRPath engine, to 695 with local filters and required bindings, to
-699 after checking inherited constraints and choice paths, and to **701**
-after checking version-specific targets.
-No verdict lost agreement. Error counts matched on 630. These results are
+699 after checking inherited constraints and choice paths, to 701 after
+checking version-specific targets and to **706** with search parameter
+and reference answer checks.
+No verdict lost agreement. Error counts matched on 635. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

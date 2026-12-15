@@ -36,7 +36,7 @@
 pub mod schema;
 pub mod structure_definition;
 pub mod validation;
-mod versioned_targets;
+pub(crate) mod versioned_targets;
 
 // Re-export commonly used types at the module level
 pub use schema::{
