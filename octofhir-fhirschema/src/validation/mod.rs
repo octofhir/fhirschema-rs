@@ -1893,6 +1893,16 @@ impl FhirValidator {
                 {
                     errors.push(self.structural_issue(FhirSchemaErrorCode::InvalidValue,path,
                         "Embedded resource does not match the permitted types or structural profiles"));
+                } else if !element.children.is_empty()
+                    && let Some(obj) = value.as_object()
+                {
+                    let fields = &element.children;
+                    self.validate_required_children(value, element, fields, errors, path);
+                    for (key, val) in obj {
+                        if fields.contains_key(key) {
+                            self.validate_object_field(key, val, obj, fields, errors, path, root);
+                        }
+                    }
                 }
             }
             CompiledTypeInfo::Extension => {
@@ -2921,7 +2931,7 @@ impl FhirValidator {
             context.variables,
             issues.errors,
             path,
-            element.context_type(),
+            element.context_type().or(element.invariant_type.as_deref()),
             None,
             cache,
         )

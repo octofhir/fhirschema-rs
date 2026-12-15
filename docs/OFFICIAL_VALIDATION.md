@@ -81,23 +81,35 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **812 of 920**
-checks (88.26%). Error counts matched on 709 checks.
+The default run agreed with the pinned HL7 expectations on **813 of 920**
+checks (88.37%). Error counts matched on 710 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 537 | 56 | 15 | 118 |
+| R4 | 608 | 538 | 56 | 14 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 268 | 35 | 1 | 32 |
-| Total | 920 | 812 | 92 | 16 | 151 |
+| Total | 920 | 813 | 92 | 15 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 758 | 89 | 16 | 113 |
+| Base | 863 | 759 | 89 | 15 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## Typed embedded resources
+
+A differential that restricts a resource slot to one concrete type can
+constrain its children without repeating their definitions. For example,
+`Patient.contained.name` inherits the array shape and HumanName type from
+Practitioner. The embedded resource keeps its own structural checks, and
+the evaluator receives the declared complex type for element invariants.
+
+The R4 `contained-invariant-instance.json` check now passes with zero errors
+in both the pinned and contextual comparisons. No other verdict changed.
+The isolated comparison remains at 591 of 773.
 
 ## String and Markdown policies
 
@@ -466,9 +478,9 @@ FHIRPath engine, to 695 with local filters and required bindings, to
 checking version-specific targets and to 706 with search parameter
 and reference answer checks, to 707 after checking extension slicing, to 709
 after checking the JSON source, to 713 after the guide, snapshot and search
-declaration checks, to 715 with active-only bindings and to **718** with the
-markup policies.
-No verdict lost agreement. Error counts matched on 641. These results are
+declaration checks, to 715 with active-only bindings, to 718 with the markup
+policies and to **719** with typed embedded resource overlays.
+No verdict lost agreement. Error counts matched on 642. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

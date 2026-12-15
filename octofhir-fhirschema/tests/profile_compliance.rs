@@ -377,3 +377,80 @@ async fn guide_globals_apply_at_each_resource_boundary_and_honor_version_pins() 
         .await;
     assert_eq!(result.errors[0].error_type, "FS1002");
 }
+
+#[tokio::test]
+async fn contained_overlay_inherits_practitioner_fields_and_keeps_resource_checks() {
+    let target = profile(
+        "Target",
+        json!([
+            {"path":"Patient.contained","type":[{"code":"Practitioner"}]},
+            {"path":"Patient.contained.name","min":1,"max":"1"},
+            {"path":"Patient.contained.name.family","min":1}
+        ]),
+    );
+    let v = validator(&[target]);
+    let good = json!({"resourceType":"Practitioner","id":"p","active":true,
+        "name":[{"family":"Smith","given":["Sam"]}]});
+    for (child, valid) in [
+        (good.clone(), true),
+        (json!({"resourceType":"Practitioner","id":"p"}), false),
+        (
+            json!({"resourceType":"Practitioner","id":"p","name":[{"given":["Sam"]}]}),
+            false,
+        ),
+        (
+            json!({"resourceType":"Practitioner","id":"p","name":[{"family":"A"},{"family":"B"}]}),
+            false,
+        ),
+        (
+            json!({"resourceType":"Patient","id":"p","name":[{"family":"Smith"}]}),
+            false,
+        ),
+        (
+            {
+                let mut bad = good;
+                bad["active"] = json!("yes");
+                bad
+            },
+            false,
+        ),
+    ] {
+        let patient = json!({"resourceType":"Patient","contained":[child],"generalPractitioner":[{"reference":"#p"}]});
+        let result = v.validate(&patient, vec![TARGET.into()]).await;
+        assert_eq!(result.valid, valid, "{patient}: {:?}", result.errors);
+    }
+}
+
+#[tokio::test]
+async fn invariant_focus_uses_the_type_inherited_from_the_embedded_resource() {
+    use octofhir_fhirschema::{InMemorySchemaProvider, validation::SchemaCompiler};
+    use std::sync::Arc;
+    let rule = json!([{"key":"focus","severity":"error","human":"Check type","expression":"%context.type().name.exists()"}]);
+    let doc = profile(
+        "Target",
+        json!([
+            {"path":"Patient.contained","type":[{"code":"Practitioner"}]},
+            {"path":"Patient.contained.name","constraint":rule},
+            {"path":"Patient.generalPractitioner","constraint":rule}
+        ]),
+    );
+    let mut provider = InMemorySchemaProvider::new();
+    for (key, schema) in get_schemas(FhirVersion::R5) {
+        provider.add_schema_owned(key.clone(), schema.clone());
+    }
+    provider.add_schema_owned(
+        TARGET,
+        translate(serde_json::from_value(doc).unwrap(), None).unwrap(),
+    );
+    let compiler = SchemaCompiler::new(Arc::new(provider));
+    let schema = compiler.compile(TARGET).await.unwrap();
+    let name = &schema.elements["contained"].children["name"];
+    assert!(name.is_array);
+    assert_eq!(name.invariant_type.as_deref(), Some("HumanName"));
+    assert_eq!(
+        schema.elements["generalPractitioner"]
+            .invariant_type
+            .as_deref(),
+        Some("Reference")
+    );
+}

@@ -672,18 +672,39 @@ impl SchemaCompiler {
                 schema_name: element.type_name.clone(),
             });
         }
-        let type_info = self.determine_type_info(element);
+        // A single concrete resource supplies the base fields for an inline
+        // differential. Preserve the dynamic resource boundary for validation.
+        let overlay_type = match (
+            element.type_name.as_deref(),
+            element.resource_types.as_deref(),
+        ) {
+            (Some("Resource"), Some([only]))
+                if only.code != "Resource" && element.elements.is_some() =>
+            {
+                Some(only.code.as_str())
+            }
+            _ => None,
+        };
+        let type_info = if overlay_type.is_some() {
+            CompiledTypeInfo::Resource
+        } else {
+            self.determine_type_info(element)
+        };
         let mut children = HashMap::new();
         let mut required = element.required.clone().unwrap_or_default();
 
         // Expand nested elements based on type
-        match &type_info {
-            CompiledTypeInfo::Coding
-            | CompiledTypeInfo::Attachment
-            | CompiledTypeInfo::BackboneElement
-            | CompiledTypeInfo::Complex => {
+        match (&type_info, overlay_type) {
+            (
+                CompiledTypeInfo::Coding
+                | CompiledTypeInfo::Attachment
+                | CompiledTypeInfo::BackboneElement
+                | CompiledTypeInfo::Complex,
+                _,
+            )
+            | (CompiledTypeInfo::Resource, Some(_)) => {
                 // An overlay on a Reference (`target.reference`) leaves it its other elements.
-                if let Some(type_name) = &element.type_name
+                if let Some(type_name) = overlay_type.or(element.type_name.as_deref())
                     && (Self::should_expand_named_type(type_name)
                         || (type_name == "Reference" && element.elements.is_some()))
                 {
@@ -701,9 +722,15 @@ impl SchemaCompiler {
                             // so an inherited element keeps its cardinality.
                             let chain = self.resolve_chain(&type_schema).await?;
                             let merged = self.merge_chain(&chain);
-                            required.extend(merged.required.unwrap_or_default());
+                            if overlay_type.is_none() {
+                                required.extend(merged.required.unwrap_or_default());
+                            }
                             let mut merged_children = merged.elements.unwrap_or_default();
                             self.merge_element_maps(&mut merged_children, nested);
+                            // The embedded schema walk handles all unconstrained fields.
+                            if overlay_type.is_some() {
+                                merged_children.retain(|key, _| nested.contains_key(key));
+                            }
                             children = Box::pin(self.expand_elements(
                                 Some(&merged_children),
                                 visiting,
@@ -788,6 +815,15 @@ impl SchemaCompiler {
                 None
             },
             reference_targets: element.refers.clone(),
+            invariant_type: element
+                .type_name
+                .as_deref()
+                .filter(|name| {
+                    !constraints.is_empty()
+                        && !is_primitive_type(name)
+                        && !matches!(*name, "Resource" | "BackboneElement" | "Element")
+                })
+                .map(Arc::from),
             constraints,
             pattern: element.pattern.as_ref().map(|p| p.value.clone()),
             pattern_exact: element.pattern_exact.unwrap_or(false),

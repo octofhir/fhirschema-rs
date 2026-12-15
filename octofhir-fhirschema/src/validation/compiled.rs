@@ -86,6 +86,8 @@ pub struct CompiledElement {
     pub resource_types: Option<Box<CompiledResourceTypes>>,
     /// Reference target types (for Reference elements)
     pub reference_targets: Option<Vec<String>>,
+    /// Declared complex type of an invariant focus when JSON alone is ambiguous.
+    pub invariant_type: Option<Arc<str>>,
     /// Element-level FHIRPath constraints
     pub constraints: Vec<CompiledConstraint>,
     /// Pattern/fixed value constraints
@@ -141,15 +143,9 @@ pub struct CompiledLimits {
 }
 
 impl CompiledElement {
-    /// FHIR type name to hand a FHIRPath evaluator as the type of this element's
-    /// value, for invariants declared on it.
-    ///
-    /// Only primitives are named: their JSON is a bare scalar that the evaluator
-    /// cannot classify on its own, and invariants like
-    /// `$this is dateTime implies $this.toString().length() >= 10` depend on
-    /// getting it right. The other variants carry no type name here — `None`
-    /// leaves the evaluator to model the value from its JSON shape, which is
-    /// what it already did for every element.
+    /// Static primitive name for scalar checks and invariant evaluation.
+    /// For complex values the evaluator also consults `invariant_type`.
+    /// Resource instances supply their own type through `resourceType`.
     pub fn context_type(&self) -> Option<&'static str> {
         match &self.type_info {
             CompiledTypeInfo::Primitive(primitive) => Some(primitive.as_str()),
@@ -173,6 +169,7 @@ impl Default for CompiledElement {
             binding: None,
             resource_types: None,
             reference_targets: None,
+            invariant_type: None,
             constraints: Vec::new(),
             pattern: None,
             pattern_exact: false,
