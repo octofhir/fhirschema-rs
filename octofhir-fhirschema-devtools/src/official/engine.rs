@@ -96,6 +96,7 @@ impl Engine {
             && files.clone().next().is_none()
             && run.case.launch_context.is_empty()
             && run.case.examples
+            && !run.case.for_publication
             && !run.case.security_checks
             && !run.case.no_html_in_markdown
         {
@@ -141,6 +142,7 @@ impl Engine {
         }
         let mut local = validator(schemas, &self.fhirpath, forms, self.tx.as_ref())
             .with_core_release(self.version)
+            .with_hl7_publication_workgroup(run.case.for_publication)
             .with_example_urls_allowed(run.case.examples)
             .with_no_html_in_strings(run.case.security_checks)
             .with_no_html_in_markdown(run.case.no_html_in_markdown)
@@ -259,6 +261,39 @@ fn endpoint(release: FhirVersion, args: &Args) -> Option<&str> {
 mod tests {
     use super::*;
     use clap::Parser;
+    #[tokio::test]
+    async fn publication_policy_is_scoped_to_each_manifest_entry() {
+        use serde_json::json;
+        let engine = Engine::new(FhirVersion::R4, &Args::parse_from(["runner"]))
+            .await
+            .unwrap();
+        let resource = json!({"resourceType":"CodeSystem","status":"draft","content":"complete",
+            "url":"http://hl7.org/fhir/sample"});
+        for (flag, publish) in [
+            (json!(false), false),
+            (json!("true"), true),
+            (json!("false"), false),
+            (json!(true), true),
+            (json!(false), false),
+        ] {
+            let case = serde_json::from_value(json!({"name":"sample","file":"sample.json",
+                "for-publication":flag}))
+            .unwrap();
+            let run = Run {
+                module: "tx",
+                version: FhirVersion::R4,
+                case: &case,
+                profile: None,
+                expected_errors: usize::from(publish),
+            };
+            let result = engine
+                .validate(&run, Path::new("."), &resource, vec!["CodeSystem".into()])
+                .await
+                .unwrap();
+            assert_eq!(result.error_count, run.expected_errors);
+        }
+    }
+
     #[test]
     fn endpoint_requires_opt_in_and_honors_custom_servers() {
         let mut args =

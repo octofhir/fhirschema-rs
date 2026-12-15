@@ -129,6 +129,12 @@ pub struct TestCase {
     pub allow_comments: bool,
     #[serde(rename = "security-checks", default)]
     pub security_checks: bool,
+    #[serde(
+        rename = "for-publication",
+        default,
+        deserialize_with = "publication_flag"
+    )]
+    pub for_publication: bool,
     #[serde(default = "enabled")]
     pub examples: bool,
     #[serde(rename = "launch-context", default)]
@@ -138,6 +144,19 @@ pub struct TestCase {
     #[serde(rename = "use-test", default = "enabled")]
     pub use_test: bool,
     pub java: Option<Outcome>,
+}
+
+// The upstream manifest uses both JSON booleans and their string forms.
+fn publication_flag<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<bool, D::Error> {
+    match serde_json::Value::deserialize(deserializer)? {
+        serde_json::Value::Bool(value) => Ok(value),
+        serde_json::Value::String(value) => value.parse().map_err(serde::de::Error::custom),
+        _ => Err(serde::de::Error::custom(
+            "expected true or false for for-publication",
+        )),
+    }
 }
 
 fn enabled() -> bool {

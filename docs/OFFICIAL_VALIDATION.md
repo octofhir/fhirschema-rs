@@ -81,23 +81,62 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **837 of 927**
-checks (90.29%). Error counts matched on 733 checks.
+The default run agreed with the pinned HL7 expectations on **838 of 927**
+checks (90.40%). Error counts matched on 734 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 552 | 47 | 9 | 118 |
+| R4 | 608 | 553 | 46 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 311 | 278 | 32 | 1 | 32 |
-| Total | 927 | 837 | 80 | 10 | 151 |
+| Total | 927 | 838 | 79 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 870 | 783 | 77 | 10 | 113 |
+| Base | 870 | 784 | 76 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## Fresh Java comparison on 15 December
+
+We ran Java validator 7.0.4 (`26ac5363b325`, JDK 22.0.1) offline with
+`-no-http-access -tx n/a -allow-example-urls=true` on R4, R4B and R5.
+The contextual comparison uses local profiles, supporting resources and
+supported manifest flags. Of 927 checks, 116 needed unsupported settings
+and 10 produced no usable Java outcome. Java error counts stayed the same
+on all 794 previously compared checks. Seven new checks were comparable.
+
+| Release | Compared | Same verdict | Same error count | Java alone rejected | OctoFHIR alone rejected |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| R4 | 517 | 478 | 433 | 35 | 4 |
+| R4B | 6 | 5 | 5 | 0 | 1 |
+| R5 | 278 | 248 | 212 | 25 | 5 |
+| Total | 801 | 731 | 650 | 60 | 10 |
+
+Agreement rose from 730 to **731 of 801 (91.26%)** after the workgroup
+check. The isolated run without case options stayed at **593 of 780**
+unique inputs. Neither comparison lost agreement. Offline Java rejected
+all four new signed patient notes inputs, including two accepted by the
+pinned outcomes. Its errors include unresolved references and terminology
+issues. These verdicts alone cannot measure signature verification.
+
+### Publication workgroups
+
+The runner reads `for-publication` as a boolean or its string form. This
+enables `validator.with_hl7_publication_workgroup(true)` for that entry.
+The library defaults to off. For supported canonical resource types under
+`http://hl7.org/fhir/`, this checks the presence of a root workgroup
+extension. It does not validate workgroup codes or all publication rules.
+ImplementationGuide metadata remains a separate policy.
+
+The same CodeSystem passes ordinary validation and fails publication
+validation without a workgroup. This gained one pinned verdict without
+regressions or changes to skips. In a separate set of 104 synthetic R4
+probes across 13 resource types, all matched Java on the presence or
+absence of the specific `VALIDATION_HL7_WG_NEEDED` error. These probes
+are outside both totals.
 
 ## Moving to the 15 December corpus
 
@@ -118,9 +157,9 @@ Two of four new signature scenarios agree. OctoFHIR accepts both the
 changed-title and nested patient notes examples that Java rejects. The
 structural validator does not verify signatures.
 
-The [saved Java comparisons](#separate-offline-java-comparison) below use
+The [historical Java comparisons](#separate-offline-java-comparison) below use
 the 13 December inputs. Their 727 of 794 contextual and 590 of 773 isolated
-results exclude the seven new checks. No fresh JVM run was used for this update.
+results exclude the seven new checks. The fresh run above includes all seven.
 
 ## Boolean ValueSet filters
 

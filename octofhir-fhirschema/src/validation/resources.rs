@@ -73,6 +73,9 @@ impl FhirValidator {
                     .await;
             }
         }
+        if self.require_hl7_workgroup {
+            self.check_publication_workgroup(kind, resource, errors, path);
+        }
         match kind {
             "MeasureReport" => self.check_measure_report(resource, errors, path),
             "CapabilityStatement" => self.check_capability_search(resource, errors, path),

@@ -2,7 +2,54 @@
 use super::{FhirSchemaErrorCode as Code, FhirValidator, ValidationError};
 use serde_json::Value;
 
+const WORKGROUP: &str = "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg";
+
 impl FhirValidator {
+    /// Require an explicit owning workgroup on supported HL7 canonical resources
+    /// during publication. Disabled by default. This checks extension presence
+    /// only. ImplementationGuides have a separate metadata policy.
+    pub fn with_hl7_publication_workgroup(mut self, enabled: bool) -> Self {
+        self.require_hl7_workgroup = enabled;
+        self
+    }
+
+    pub(super) fn check_publication_workgroup(
+        &self,
+        kind: &str,
+        resource: &Value,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        // The canonical namespace is literal and independent of publisher text.
+        if matches!(
+            kind,
+            "ActivityDefinition"
+                | "CapabilityStatement"
+                | "CodeSystem"
+                | "ConceptMap"
+                | "Library"
+                | "Measure"
+                | "OperationDefinition"
+                | "PlanDefinition"
+                | "Questionnaire"
+                | "SearchParameter"
+                | "StructureDefinition"
+                | "ValueSet"
+        ) && resource["url"]
+            .as_str()
+            .is_some_and(|url| url.starts_with("http://hl7.org/fhir/"))
+            && !resource["extension"]
+                .as_array()
+                .is_some_and(|ext| ext.iter().any(|e| e["url"] == WORKGROUP))
+        {
+            errors.push(self.structural_issue(
+                Code::CardinalityViolation,
+                &format!("{path}.extension"),
+                format!("HL7 publication of {kind} requires an owning workgroup declared using {WORKGROUP}"),
+            ));
+        }
+    }
+
     /// Require explicit standards status and owning workgroup extensions on
     /// ImplementationGuides under the HL7 FHIR canonical namespace. Disabled
     /// by default. This checks presence, not terminology or publication readiness.
@@ -31,10 +78,7 @@ impl FhirValidator {
                 "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
                 "standards status",
             ),
-            (
-                "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
-                "owning workgroup",
-            ),
+            (WORKGROUP, "owning workgroup"),
         ] {
             if !extensions.iter().any(|ext| ext["url"] == url) {
                 errors.push(self.structural_issue(

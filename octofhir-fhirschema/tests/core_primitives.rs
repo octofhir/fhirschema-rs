@@ -242,3 +242,32 @@ async fn hl7_guide_metadata_is_opt_in_and_scoped_to_the_canonical_namespace() {
         assert!(other.valid, "{other:?}");
     }
 }
+
+#[tokio::test]
+async fn publication_workgroup_requires_a_root_extension_only_in_the_hl7_namespace() {
+    let v = validator(FhirVersion::R4).with_hl7_publication_workgroup(true);
+    let wg = json!({"url":"http://hl7.org/fhir/StructureDefinition/structuredefinition-wg","valueCode":"fhir"});
+    let mut vs = json!({"resourceType":"ValueSet","status":"draft","publisher":"HL7"});
+    for url in [
+        "http://example.org/fhir/test",
+        "http://hl7.org/fhir-other/test",
+        "https://hl7.org/fhir/test",
+        "http://terminology.hl7.org/ValueSet/test",
+    ] {
+        vs["url"] = json!(url);
+        let result = v.validate(&vs, vec!["ValueSet".into()]).await;
+        assert!(result.valid, "{url}: {result:?}");
+    }
+    vs["url"] = json!("http://hl7.org/fhir/uv/test/ValueSet/one");
+    vs["publisher"] = json!("Test");
+    vs["extension"] = json!([{"url":"http://example.org/outer","extension":[wg]}]);
+    let result = v.validate(&vs, vec!["ValueSet".into()]).await;
+    assert_eq!(result.errors.len(), 1, "{result:?}");
+    assert_eq!(
+        result.errors[0].path,
+        vec![json!("ValueSet"), json!("extension")]
+    );
+    vs["extension"] = json!([wg]);
+    let result = v.validate(&vs, vec!["ValueSet".into()]).await;
+    assert!(result.valid, "{result:?}");
+}
