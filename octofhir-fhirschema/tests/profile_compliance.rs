@@ -249,7 +249,7 @@ async fn rule_paths(v: &FhirValidator, sd: &Value) -> Vec<String> {
 async fn root_extension_url_and_inherited_identity_are_distinct() {
     let core = "http://hl7.org/fhir/StructureDefinition/Extension";
     let base = extension("Target", core, TARGET);
-    let v = validator(&[base.clone()]);
+    let v = validator(std::slice::from_ref(&base));
     assert!(rule_paths(&v, &base).await.is_empty());
     let mut wrong = extension("Child", core, TARGET);
     wrong["snapshot"] = wrong["differential"].clone();
@@ -482,4 +482,33 @@ async fn contained_required_bindings_use_their_own_profile_scope() {
         .remove("version");
     sd["contained"][0]["compose"]["exclude"] = json!([{"system":"http://hl7.org/fhir/administrative-gender","concept":[{"code":"other"}]}]);
     check(&v, &sd, None).await;
+}
+
+#[tokio::test]
+async fn explicit_non_bindable_type_slice_is_distinct_from_inherited_snapshot_binding() {
+    let v = FhirValidator::from_embedded(FhirVersion::R4, None);
+    for (ty, declared, expected) in [
+        ("boolean", true, 1),
+        ("boolean", false, 0),
+        ("Range", true, 0),
+        ("string", true, 0),
+    ] {
+        let row = json!({"id":"Observation.value[x]:typed","path":"Observation.value[x]","sliceName":"typed",
+            "type":[{"code":ty}],"binding":{"strength":"required","valueSet":"http://example.org/ValueSet/test"}});
+        let mut sd = profile("Test", json!([row]));
+        sd["type"] = json!("Observation");
+        sd["baseDefinition"] = json!("http://hl7.org/fhir/StructureDefinition/Observation");
+        sd["snapshot"] = json!({"element":[row]});
+        if !declared {
+            sd["differential"]["element"][0]
+                .as_object_mut()
+                .unwrap()
+                .remove("binding");
+        }
+        let result = v.validate(&sd, vec!["StructureDefinition".into()]).await;
+        assert_eq!(result.errors.len(), expected, "{result:?}");
+        if expected == 1 {
+            assert_eq!(result.errors[0].path.last(), Some(&json!("binding")));
+        }
+    }
 }

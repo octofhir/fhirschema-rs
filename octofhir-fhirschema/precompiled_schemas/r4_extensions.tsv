@@ -1,0 +1,394 @@
+11179-objectClass	0	ElementDefinition.mapping
+11179-objectClassProperty	0	ElementDefinition.mapping
+11179-permitted-value-conceptmap	0	Questionnaire.item.answerValueSet	StructureDefinition.differential.element.binding.valueSet	StructureDefinition.snapshot.element.binding.valueSet
+11179-permitted-value-valueset	0	Questionnaire.item.answerValueSet	StructureDefinition.differential.element.binding.valueSet	StructureDefinition.snapshot.element.binding.valueSet
+DiagnosticReport-geneticsAnalysis	0	DiagnosticReport
+DiagnosticReport-geneticsAssessedCondition	0	DiagnosticReport
+DiagnosticReport-geneticsFamilyMemberHistory	0	DiagnosticReport
+DiagnosticReport-geneticsReferences	0	DiagnosticReport
+allergyintolerance-assertedDate	0	AllergyIntolerance
+allergyintolerance-certainty	0	AllergyIntolerance.reaction
+allergyintolerance-duration	0	AllergyIntolerance.reaction
+allergyintolerance-reasonRefuted	0	AllergyIntolerance
+allergyintolerance-resolutionAge	0	AllergyIntolerance
+allergyintolerance-substanceExposureRisk	0	AllergyIntolerance
+auditevent-Accession	0	AuditEvent.entity
+auditevent-Anonymized	0	AuditEvent.entity
+auditevent-Encrypted	0	AuditEvent.entity
+auditevent-Instance	0	AuditEvent.entity
+auditevent-MPPS	0	AuditEvent.entity
+auditevent-NumberOfInstances	0	AuditEvent.entity
+auditevent-ParticipantObjectContainsStudy	0	AuditEvent.entity
+auditevent-SOPClass	0	AuditEvent.entity
+bodySite	0	Element
+capabilitystatement-expectation	0	CapabilityStatement.document	CapabilityStatement.rest.interaction	CapabilityStatement.rest.operation	CapabilityStatement.rest.resource.interaction	CapabilityStatement.rest.resource.searchInclude	CapabilityStatement.rest.resource.searchParam	CapabilityStatement.rest.resource.searchRevInclude	CapabilityStatement.rest.searchParam
+capabilitystatement-prohibited	1	CapabilityStatement.document	CapabilityStatement.rest.interaction	CapabilityStatement.rest.operation	CapabilityStatement.rest.resource.interaction	CapabilityStatement.rest.resource.searchParam	CapabilityStatement.rest.searchParam
+capabilitystatement-search-parameter-combination	0	CapabilityStatement.rest.resource
+capabilitystatement-supported-system	0	CapabilityStatement
+capabilitystatement-websocket	0	CapabilityStatement.rest
+careplan-activity-title	0	CarePlan.activity
+codesystem-alternate	0	CodeSystem.concept
+codesystem-author	0	CodeSystem
+codesystem-concept-comments	0	CodeSystem.concept
+codesystem-conceptOrder	0	CodeSystem.concept
+codesystem-effectiveDate	0	CodeSystem
+codesystem-expirationDate	0	CodeSystem
+codesystem-history	0	CodeSystem
+codesystem-keyWord	0	CodeSystem
+codesystem-label	0	CodeSystem.concept
+codesystem-map	0	CodeSystem
+codesystem-otherName	0	CodeSystem
+codesystem-replacedby	0	CodeSystem.concept
+codesystem-sourceReference	0	CodeSystem
+codesystem-trusted-expansion	0	CodeSystem
+codesystem-usage	0	CodeSystem
+codesystem-warning	0	CodeSystem
+codesystem-workflowStatus	0	CodeSystem
+coding-sctdescid	0	Coding
+communication-media	0	Communication
+communicationrequest-initiatingLocation	0	CommunicationRequest
+composition-clinicaldocument-otherConfidentiality	0	Composition
+composition-clinicaldocument-versionNumber	0	Composition
+composition-section-subject	0	Composition.section
+concept-bidirectional	0	ConceptMap
+condition-assertedDate	0	Condition
+condition-dueTo	0	Condition
+condition-occurredFollowing	0	Condition
+condition-outcome	0	Condition
+condition-related	0	Condition
+condition-ruledOut	0	Condition
+consent-NotificationEndpoint	0	Consent
+consent-Transcriber	0	Consent
+consent-Witness	0	Consent
+consent-location	0	Consent.provision
+contactpoint-area	0	ContactPoint
+contactpoint-country	0	ContactPoint
+contactpoint-extension	0	ContactPoint
+contactpoint-local	0	ContactPoint
+cqf-calculatedValue	0	Element
+cqf-cdsHooksEndpoint	0	PlanDefinition
+cqf-citation	0	Attachment
+cqf-encounterClass	0	Basic
+cqf-encounterType	0	Basic
+cqf-expression	0	Element
+cqf-initialValue	0	Element
+cqf-initiatingOrganization	0	Basic
+cqf-initiatingPerson	0	Basic
+cqf-library	0	Element
+cqf-measureInfo	0	Element
+cqf-qualityOfEvidence	0	Attachment
+cqf-receivingOrganization	0	Basic
+cqf-receivingPerson	0	Basic
+cqf-recipientLanguage	0	Basic
+cqf-recipientType	0	Basic
+cqf-relativeDateTime	0	Element
+cqf-strengthOfRecommendation	0	Attachment
+cqf-systemUserLanguage	0	Basic
+cqf-systemUserTaskContext	0	Basic
+cqf-systemUserType	0	Basic
+cqm-ValidityPeriod	0	Composition
+data-absent-reason	0	Element
+designNote	0	ElementDefinition	Questionnaire	Questionnaire.item	Questionnaire.item.item
+device-implantStatus	0	Device
+devicerequest-patientInstruction	0	DeviceRequest
+diagnosticReport-addendumOf	0	DiagnosticReport
+diagnosticReport-extends	0	DiagnosticReport
+diagnosticReport-locationPerformed	0	DiagnosticReport
+diagnosticReport-replaces	0	DiagnosticReport
+diagnosticReport-risk	0	DiagnosticReport	Observation
+diagnosticReport-summaryOf	0	DiagnosticReport
+display	0	canonical
+elementdefinition-allowedUnits	0	ElementDefinition
+elementdefinition-bestpractice	0	ElementDefinition.constraint
+elementdefinition-bestpractice-explanation	0	ElementDefinition.constraint
+elementdefinition-bindingName	0	ElementDefinition.binding
+elementdefinition-equivalence	0	ElementDefinition.mapping
+elementdefinition-identifier	0	ElementDefinition
+elementdefinition-inheritedExtensibleValueSet	0	ElementDefinition.binding
+elementdefinition-isCommonBinding	0	ElementDefinition.binding
+elementdefinition-maxValueSet	0	ElementDefinition.binding
+elementdefinition-minValueSet	0	ElementDefinition.binding
+elementdefinition-namespace	0	ElementDefinition	StructureDefinition
+elementdefinition-profile-element	0	ElementDefinition.type.profile
+elementdefinition-question	0	ElementDefinition
+elementdefinition-selector	0	ElementDefinition
+elementdefinition-translatable	0	ElementDefinition
+encounter-associatedEncounter	0	Encounter
+encounter-modeOfArrival	0	Encounter
+encounter-reasonCancelled	0	Encounter
+entryFormat	0	ElementDefinition	Questionnaire.item
+event-basedOn	0	Condition
+event-eventHistory	0	DeviceUseStatement	DiagnosticReport	Observation	SupplyDelivery	Task
+event-location	0	DiagnosticReport	Media	Observation	SupplyDelivery
+event-partOf	0	Condition	DiagnosticReport
+event-performerFunction	0	DiagnosticReport.performer	Media.operator	Observation.performer
+event-statusReason	0	DeviceUseStatement	DiagnosticReport	Media	Observation	SupplyDelivery
+family-member-history-genetics-observation	0	FamilyMemberHistory
+family-member-history-genetics-parent	0	FamilyMemberHistory
+family-member-history-genetics-sibling	0	FamilyMemberHistory
+familymemberhistory-abatement	0	FamilyMemberHistory.condition
+familymemberhistory-patient-record	0	FamilyMemberHistory
+familymemberhistory-severity	0	FamilyMemberHistory.condition
+familymemberhistory-type	0	FamilyMemberHistory
+flag-detail	0	Flag
+flag-priority	0	Flag
+geolocation	0	Address
+goal-acceptance	0	Goal
+goal-reasonRejected	0	Goal
+goal-relationship	0	Goal
+hla-genotyping-results-allele-database	0	DiagnosticReport
+hla-genotyping-results-glstring	0	DiagnosticReport
+hla-genotyping-results-haploid	0	DiagnosticReport
+hla-genotyping-results-method	0	DiagnosticReport
+http-response-header	0	Bundle.entry.response
+humanname-assembly-order	0	HumanName
+humanname-fathers-family	0	HumanName.family
+humanname-mothers-family	0	HumanName.family
+humanname-own-name	0	HumanName.family
+humanname-own-prefix	0	HumanName.family
+humanname-partner-name	0	HumanName.family
+humanname-partner-prefix	0	HumanName.family
+identifier-validDate	0	Identifier
+iso21090-AD-use	0	Address
+iso21090-ADXP-additionalLocator	0	Address.line
+iso21090-ADXP-buildingNumberSuffix	0	Address.line
+iso21090-ADXP-careOf	0	Address.line
+iso21090-ADXP-censusTract	0	Address.line
+iso21090-ADXP-delimiter	0	Address.line
+iso21090-ADXP-deliveryAddressLine	0	Address.line
+iso21090-ADXP-deliveryInstallationArea	0	Address.line
+iso21090-ADXP-deliveryInstallationQualifier	0	Address.line
+iso21090-ADXP-deliveryInstallationType	0	Address.line
+iso21090-ADXP-deliveryMode	0	Address.line
+iso21090-ADXP-deliveryModeIdentifier	0	Address.line
+iso21090-ADXP-direction	0	Address.line
+iso21090-ADXP-houseNumber	0	Address.line
+iso21090-ADXP-houseNumberNumeric	0	Address.line
+iso21090-ADXP-postBox	0	Address.line
+iso21090-ADXP-precinct	0	Address
+iso21090-ADXP-streetAddressLine	0	Address.line
+iso21090-ADXP-streetName	0	Address.line
+iso21090-ADXP-streetNameBase	0	Address.line
+iso21090-ADXP-streetNameType	0	Address.line
+iso21090-ADXP-unitID	0	Address.line
+iso21090-ADXP-unitType	0	Address.line
+iso21090-EN-qualifier	0	HumanName.family	HumanName.given	HumanName.prefix	HumanName.suffix
+iso21090-EN-representation	0	HumanName
+iso21090-EN-use	0	HumanName
+iso21090-PQ-translation	0	Quantity
+iso21090-SC-coding	0	string
+iso21090-TEL-address	0	ContactPoint
+iso21090-nullFlavor	0	Element
+iso21090-preferred	0	Element
+iso21090-uncertainty	0	Quantity
+iso21090-uncertaintyType	0	Quantity
+language	0	Address	Annotation	HumanName
+list-changeBase	0	List
+location-boundary-geojson	0	Location
+location-distance	0	Bundle.entry.search
+match-grade	0	Bundle.entry.search
+maxDecimalPlaces	0	ElementDefinition	Questionnaire.item
+maxSize	0	ElementDefinition	Questionnaire.item
+maxValue	0	Questionnaire.item
+messageheader-response-request	0	MessageHeader
+mimeType	0	ElementDefinition	Questionnaire.item
+minLength	0	ElementDefinition	Questionnaire.item
+minValue	0	Questionnaire.item
+narrativeLink	0	Element
+nutritionorder-adaptiveFeedingDevice	0	NutritionOrder.oralDiet
+observation-bodyPosition	0	Observation	Specimen.collection
+observation-delta	0	Observation
+observation-deviceCode	0	Observation
+observation-focusCode	0	Observation
+observation-gatewayDevice	0	Observation
+observation-geneticsAllele	0	Observation
+observation-geneticsAminoAcidChange	0	Observation
+observation-geneticsAncestry	0	Observation
+observation-geneticsCopyNumberEvent	0	Observation
+observation-geneticsDNARegionName	0	Observation
+observation-geneticsGene	0	Observation
+observation-geneticsGenomicSourceClass	0	Observation
+observation-geneticsInterpretation	0	Observation
+observation-geneticsPhaseSet	0	Observation
+observation-geneticsVariant	0	Observation
+observation-precondition	0	Observation
+observation-reagent	0	Observation
+observation-replaces	0	Observation
+observation-secondaryFinding	0	Observation
+observation-sequelTo	0	Observation
+observation-specimenCode	0	Observation
+observation-timeOffset	0	Observation.component
+openEHR-administration	0	AllergyIntolerance.reaction
+openEHR-careplan	0	AllergyIntolerance.reaction
+openEHR-exposureDate	0	AllergyIntolerance.reaction
+openEHR-exposureDescription	0	AllergyIntolerance.reaction
+openEHR-exposureDuration	0	AllergyIntolerance.reaction
+openEHR-location	0	AllergyIntolerance.reaction
+openEHR-management	0	AllergyIntolerance.reaction
+openEHR-test	0	AllergyIntolerance
+operationdefinition-allowed-type	0	OperationDefinition.parameter
+operationdefinition-profile	0	OperationDefinition.parameter
+operationoutcome-authority	0	OperationOutcome.issue
+operationoutcome-detectedIssue	0	OperationOutcome.issue
+operationoutcome-issue-source	0	OperationOutcome.issue
+ordinalValue	0	CodeSystem.concept	Coding	Questionnaire.item.answerOption	ValueSet.compose.include.concept
+organization-period	0	Organization
+organization-preferredContact	0	Organization.contact
+organizationaffiliation-primaryInd	0	OrganizationAffiliation.specialty
+originalText	0	Element
+parameters-fullUrl	0	Parameters.parameter
+patient-adoptionInfo	0	Patient
+patient-animal	0	Patient
+patient-birthPlace	0	Patient
+patient-birthTime	0	Patient.birthDate
+patient-cadavericDonor	0	Patient
+patient-citizenship	0	Patient
+patient-congregation	0	Patient
+patient-disability	0	Patient
+patient-genderIdentity	0	Patient
+patient-importance	0	Patient
+patient-interpreterRequired	0	Patient
+patient-mothersMaidenName	0	Patient
+patient-nationality	0	Patient
+patient-preferenceType	0	Patient.communication.preferred
+patient-proficiency	0	Patient.communication
+patient-relatedPerson	0	Patient.contact
+patient-religion	0	Patient
+practitioner-animalSpecies	0	Practitioner	RelatedPerson
+practitionerrole-primaryInd	0	PractitionerRole.specialty
+procedure-approachBodyStructure	0	DeviceRequest	DeviceUseStatement	Procedure	ServiceRequest
+procedure-causedBy	0	Procedure
+procedure-directedBy	0	Procedure	ServiceRequest
+procedure-incisionDateTime	0	Procedure
+procedure-method	0	Procedure
+procedure-progressStatus	0	Procedure
+procedure-schedule	0	Procedure
+procedure-targetBodyStructure	0	Procedure	ServiceRequest
+quantity-precision	0	decimal
+questionnaire-baseType	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-choiceOrientation	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-constraint	0	Questionnaire	Questionnaire.item	Questionnaire.item.item
+questionnaire-displayCategory	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-fhirType	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-hidden	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-itemControl	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-maxOccurs	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-minOccurs	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-optionExclusive	0	Questionnaire.item.answerOption
+questionnaire-optionPrefix	0	Questionnaire.item.answerOption
+questionnaire-referenceFilter	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-referenceProfile	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-referenceResource	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-signatureRequired	0	Questionnaire	Questionnaire.item	Questionnaire.item.item
+questionnaire-sliderStepValue	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-supportLink	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-unit	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-unitOption	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-unitValueSet	0	Questionnaire.item	Questionnaire.item.item
+questionnaire-usageMode	0	Questionnaire.item	Questionnaire.item.item
+questionnaireresponse-author	0	QuestionnaireResponse.item	QuestionnaireResponse.item.item
+questionnaireresponse-completionMode	0	QuestionnaireResponse
+questionnaireresponse-reason	0	QuestionnaireResponse
+questionnaireresponse-reviewer	0	QuestionnaireResponse
+questionnaireresponse-signature	0	QuestionnaireResponse	QuestionnaireResponse.item	QuestionnaireResponse.item.item
+regex	0	ElementDefinition	Questionnaire.item
+relative-date	0	date	dateTime
+rendered-value	0	Identifier.value	canonical	code	date	dateTime	decimal	instant	integer	string	time
+rendering-markdown	0	string
+rendering-style	0	Element
+rendering-styleSensitive	0	Element
+rendering-xhtml	0	string
+replaces	0	ActivityDefinition	CapabilityStatement	ChargeItemDefinition	CodeSystem	CompartmentDefinition	ConceptMap	EffectEvidenceSynthesis	EventDefinition	Evidence	EvidenceVariable	ExampleScenario	GraphDefinition	ImplementationGuide	Library	Measure	MessageDefinition	NamingSystem	OperationDefinition	PlanDefinition	Questionnaire	ResearchDefinition	ResearchElementDefinition	RiskEvidenceSynthesis	SearchParameter	StructureDefinition	StructureMap	TerminologyCapabilities	TestScript	ValueSet
+request-doNotPerform	1	NutritionOrder
+request-insurance	0	NutritionOrder
+request-performerOrder	0	ServiceRequest.performer
+request-relevantHistory	0	CommunicationRequest	NutritionOrder
+request-replaces	0	NutritionOrder
+request-statusReason	0	DeviceRequest	NutritionOrder	ServiceRequest	SupplyRequest
+resource-approvalDate	0	CapabilityStatement	CodeSystem	CompartmentDefinition	ConceptMap	ImplementationGuide	NamingSystem	OperationDefinition	SearchParameter	StructureDefinition	StructureMap	ValueSet
+resource-effectivePeriod	0	CapabilityStatement	CodeSystem	CompartmentDefinition	ConceptMap	ImplementationGuide	NamingSystem	OperationDefinition	SearchParameter	StructureDefinition	StructureMap	ValueSet
+resource-lastReviewDate	0	CapabilityStatement	CodeSystem	CompartmentDefinition	ConceptMap	ImplementationGuide	NamingSystem	OperationDefinition	SearchParameter	StructureDefinition	StructureMap	ValueSet
+resource-pertainsToGoal	0	Resource
+servicerequest-geneticsItem	0	DiagnosticReport
+servicerequest-precondition	0	ServiceRequest
+servicerequest-questionnaireRequest	0	ServiceRequest
+specimen-collectionPriority	0	Specimen.collection
+specimen-isDryWeight	0	Specimen.collection.quantity
+specimen-processingTime	0	Specimen.processing
+specimen-sequenceNumber	0	Specimen.container
+specimen-specialHandling	0	Specimen.collection
+structuredefinition-ancestor	0	StructureDefinition
+structuredefinition-applicable-version	0	StructureDefinition
+structuredefinition-category	0	StructureDefinition
+structuredefinition-codegen-super	0	StructureDefinition.baseDefinition
+structuredefinition-dependencies	0	StructureDefinition
+structuredefinition-display-hint	0	ElementDefinition
+structuredefinition-explicit-type-name	0	ElementDefinition
+structuredefinition-fhir-type	0	ElementDefinition.type.code
+structuredefinition-fmm	0	Element
+structuredefinition-fmm-no-warnings	0	StructureDefinition
+structuredefinition-hierarchy	0	ElementDefinition.type
+structuredefinition-json-type	0	ElementDefinition.type.code
+structuredefinition-normative-version	0	StructureDefinition
+structuredefinition-rdf-type	0	ElementDefinition.type.code
+structuredefinition-security-category	0	StructureDefinition
+structuredefinition-standards-status	0	Element
+structuredefinition-summary	0	StructureDefinition
+structuredefinition-table-name	0	StructureDefinition.mapping
+structuredefinition-template-status	0	StructureDefinition
+structuredefinition-wg	0	Element
+structuredefinition-xml-no-order	0	StructureDefinition
+structuredefinition-xml-type	0	ElementDefinition.type.code
+task-candidateList	0	Task
+task-replaces	0	Task
+timing-dayOfMonth	0	Timing.repeat
+timing-daysOfCycle	0	PlanDefinition.action	RequestGroup.action
+timing-exact	0	Timing.repeat
+translation	0	code	markdown	string
+tz-code	0	date	dateTime	instant
+tz-offset	0	date
+usagecontext-group	0	UsageContext
+valueset-activityStatusDate	0	ValueSet
+valueset-author	0	ValueSet
+valueset-authoritativeSource	0	ValueSet
+valueset-caseSensitive	0	ValueSet.expansion.contains
+valueset-concept-comments	0	ValueSet.compose.include.concept
+valueset-concept-definition	0	ValueSet.compose.include.concept	ValueSet.expansion.contains
+valueset-conceptOrder	0	ValueSet.compose.include.concept	ValueSet.expansion.contains
+valueset-deprecated	0	ValueSet.compose.include.concept
+valueset-effectiveDate	0	ValueSet
+valueset-expand-group	0	ValueSet.compose.include
+valueset-expand-rules	0	ValueSet.compose.include
+valueset-expansionSource	0	ValueSet.expansion
+valueset-expirationDate	0	ValueSet
+valueset-expression	0	ValueSet
+valueset-extensible	0	ValueSet
+valueset-keyWord	0	ValueSet
+valueset-label	0	ValueSet.compose.include.concept	ValueSet.expansion.contains
+valueset-map	0	ValueSet
+valueset-otherName	0	ValueSet
+valueset-parameterSource	0	ValueSet.expansion.parameter
+valueset-reference	0	Coding
+valueset-rules-text	0	ValueSet
+valueset-sourceReference	0	ValueSet
+valueset-special-status	0	CodeSystem	ValueSet
+valueset-steward	0	ValueSet
+valueset-supplement	0	ValueSet
+valueset-system	0	ValueSet.compose.include.system
+valueset-systemName	0	ValueSet.compose.include
+valueset-systemRef	0	ValueSet.compose.include
+valueset-toocostly	0	ValueSet.expansion
+valueset-trusted-expansion	0	ValueSet
+valueset-unclosed	0	ValueSet.expansion
+valueset-usage	0	ValueSet
+valueset-warning	0	ValueSet
+valueset-workflowStatus	0	ValueSet
+variable	0	Questionnaire	Questionnaire.item	Questionnaire.item.item
+workflow-episodeOfCare	0	AdverseEvent	CarePlan	CareTeam	ClinicalImpression	Communication	CommunicationRequest	Condition	DeviceRequest	DeviceUseStatement	DiagnosticReport	Media	NutritionOrder	Observation	Procedure	QuestionnaireResponse	ServiceRequest
+workflow-instantiatesCanonical	0	CommunicationRequest	Condition	DiagnosticReport	Media	Observation	SupplyDelivery	SupplyRequest
+workflow-instantiatesUri	0	CommunicationRequest	Condition	DiagnosticReport	Media	Observation	SupplyDelivery	SupplyRequest
+workflow-reasonCode	0	DiagnosticReport	Media	NutritionOrder	Observation
+workflow-reasonReference	0	DiagnosticReport	Media	NutritionOrder	Observation
+workflow-relatedArtifact	0	DiagnosticReport	Observation
+workflow-researchStudy	0	Composition	Consent	DeviceUseStatement	DiagnosticReport	Encounter	FamilyMemberHistory	Immunization	Media	MedicationAdministration	MedicationDispense	MedicationStatement	Observation	Procedure	QuestionnaireResponse	RiskAssessment	SupplyDelivery	Task
+workflow-supportingInfo	0	CommunicationRequest	DiagnosticReport	Observation

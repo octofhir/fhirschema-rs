@@ -52,3 +52,84 @@ async fn indexed_primitives_match_element_paths_but_not_sibling_fields() {
     assert_eq!(result.errors.len(), 1, "{result:?}");
     assert_eq!(result.errors[0].path[2], json!("_family"));
 }
+
+#[tokio::test]
+async fn core_datatype_context_distinguishes_a_name_from_its_family_primitive() {
+    let ext = json!({"url":"http://hl7.org/fhir/StructureDefinition/humanname-mothers-family","valueString":"Smith"});
+    let patient = json!({"resourceType":"Patient","name":[
+        {"family":"Smith","_family":{"extension":[ext]}},
+        {"family":"Smith","extension":[ext]},
+        {"given":["Jane"],"_given":[{"extension":[ext]}]}
+    ]});
+    for release in [FhirVersion::R4, FhirVersion::R4B] {
+        let result = FhirValidator::from_embedded(release, None)
+            .validate(&patient, vec!["Patient".into()])
+            .await;
+        assert_eq!(result.errors.len(), 2, "{result:?}");
+        for i in [1, 2] {
+            assert!(
+                result
+                    .errors
+                    .iter()
+                    .any(|e| e.path[1] == json!(format!("name[{i}]"))),
+                "{result:?}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn modifier_status_uses_the_registered_root_and_cross_version_field() {
+    let mut interfaces = StructureInterfaces::default();
+    interfaces.register(&json!({"resourceType":"StructureDefinition","type":"Extension","derivation":"constraint","url":URL,
+        "snapshot":{"element":[{"path":"Extension","isModifier":false},{"path":"Extension.url","isModifier":true}]}}));
+    let validator =
+        FhirValidator::from_embedded(FhirVersion::R4, None).with_structure_interfaces(interfaces);
+    let modifier = json!({"url":"http://hl7.org/fhir/5.0/StructureDefinition/extension-DeviceRequest.doNotPerform","valueBoolean":true});
+    for (regular, special, count) in [
+        (extension(), modifier.clone(), 0),
+        (modifier, extension(), 2),
+    ] {
+        let request = json!({"resourceType":"DeviceRequest","extension":[regular],"modifierExtension":[special],
+            "status":"completed","intent":"original-order","codeCodeableConcept":{"text":"test"},"subject":{"reference":"Patient/example"}});
+        let result = validator
+            .validate(&request, vec!["DeviceRequest".into()])
+            .await;
+        assert_eq!(result.errors.len(), count, "{result:?}");
+    }
+}
+
+#[tokio::test]
+async fn explicit_local_rules_override_core_even_when_context_is_undecidable() {
+    let url = "http://hl7.org/fhir/StructureDefinition/humanname-mothers-family";
+    let mut interfaces = StructureInterfaces::default();
+    interfaces.register(&json!({"resourceType":"StructureDefinition","type":"Extension","derivation":"constraint","url":url,
+        "differential":{"element":[{"path":"Extension","isModifier":true}]},
+        "context":[{"type":"fhirpath","expression":"Patient"}]}));
+    let validator =
+        FhirValidator::from_embedded(FhirVersion::R4, None).with_structure_interfaces(interfaces);
+    let patient =
+        json!({"resourceType":"Patient","modifierExtension":[{"url":url,"valueString":"Smith"}]});
+    let result = validator.validate(&patient, vec!["Patient".into()]).await;
+    assert!(result.valid, "{result:?}");
+}
+
+#[tokio::test]
+async fn recursive_parts_reuse_parameter_extension_context_without_leaking_to_root() {
+    let ext = json!({"url":"http://hl7.org/fhir/StructureDefinition/operationdefinition-allowed-type","valueUri":"Reference"});
+    let mut param =
+        json!({"name":"leaf","use":"in","min":0,"max":"1","type":"Element","extension":[ext]});
+    for _ in 0..2 {
+        param = json!({"name":"parent","use":"in","min":0,"max":"1","part":[param]});
+    }
+    let op = json!({"resourceType":"OperationDefinition","name":"Test","status":"active","kind":"operation",
+        "code":"test","system":true,"type":false,"instance":false,"extension":[ext],"parameter":[param]});
+    let result = FhirValidator::from_embedded(FhirVersion::R4, None)
+        .validate(&op, vec!["OperationDefinition".into()])
+        .await;
+    assert_eq!(result.errors.len(), 1, "{result:?}");
+    assert_eq!(
+        result.errors[0].path,
+        vec![json!("OperationDefinition"), json!("extension[0]")]
+    );
+}

@@ -17,6 +17,7 @@ pub struct StructureInterfaces {
     declarations: HashMap<String, Declaration>,
     pub(super) bindings: HashMap<String, super::contained_bindings::Bindings>,
     pub(in crate::validation) extension_contexts: HashMap<String, Vec<String>>,
+    pub(in crate::validation) extension_modifiers: HashMap<String, Option<bool>>,
 }
 
 struct Declaration {
@@ -42,6 +43,23 @@ impl StructureInterfaces {
             && definition["derivation"] == "constraint"
             && let Some(url) = definition["url"].as_str()
         {
+            // A derived profile can inherit an unknown modifier status.
+            // Keep even an undecidable local definition ahead of core metadata.
+            let modifier = ["differential", "snapshot"]
+                .into_iter()
+                .find_map(|part| {
+                    definition[part]["element"]
+                        .as_array()?
+                        .iter()
+                        .find(|e| e["path"] == "Extension")?["isModifier"]
+                        .as_bool()
+                })
+                .or_else(|| {
+                    (definition["baseDefinition"]
+                        == "http://hl7.org/fhir/StructureDefinition/Extension")
+                        .then_some(false)
+                });
+            self.extension_modifiers.insert(url.to_owned(), modifier);
             self.extension_contexts.remove(url);
             // Contexts are alternatives. An unsupported alternative means we
             // cannot safely reject an instance based on the remaining ones.

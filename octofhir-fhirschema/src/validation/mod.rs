@@ -3102,9 +3102,12 @@ impl FhirValidator {
                     if let Some(JsonValue::Array(exts)) = obj.get(field) {
                         for (i, ext) in exts.iter().enumerate() {
                             write!(path, ".{field}[{i}]").unwrap();
-                            if !self.structure_interfaces.extension_contexts.is_empty() {
+                            if self.core_release.is_some()
+                                || !self.structure_interfaces.extension_modifiers.is_empty()
+                            {
                                 self.check_extension_context(
                                     ext,
+                                    field == "modifierExtension",
                                     owner,
                                     &path[..parent_len],
                                     errors,

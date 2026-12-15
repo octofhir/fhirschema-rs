@@ -116,6 +116,26 @@ impl FhirValidator {
                 let min = e["min"].as_u64().unwrap_or(0);
                 let parent = id.rsplit_once('.').map_or(id, |(_, tail)| tail);
                 let slice = parent.contains(':');
+                // Older snapshots copy the parent choice binding into every
+                // slice. Only a binding explicitly stated on a concrete
+                // non-bindable primitive slice is contradictory.
+                if part == "differential"
+                    && slice
+                    && e["binding"].is_object()
+                    && e["path"].as_str().is_some_and(|p| p.ends_with("[x]"))
+                    && let Some([ty]) = e["type"].as_array().map(Vec::as_slice)
+                    && let Some(
+                        code @ ("boolean" | "integer" | "integer64" | "positiveInt" | "unsignedInt"
+                        | "decimal" | "date" | "dateTime" | "instant" | "time"
+                        | "base64Binary"),
+                    ) = ty["code"].as_str()
+                {
+                    errors.push(self.structural_issue(
+                        Code::InvalidValue,
+                        &format!("{}.binding", path()),
+                        format!("A {code} choice slice cannot declare a terminology binding"),
+                    ));
+                }
                 if slice
                     && min > 0
                     && let Some((base, _)) = id.rsplit_once([':', '/'])
