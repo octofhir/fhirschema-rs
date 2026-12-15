@@ -71,8 +71,9 @@ have `actual_valid: null` and do not enter the denominator.
 
 The runner uses the embedded model for each FHIR version, FHIRPath, the resource
 type and profiles in `meta.profile`. Profile steps additionally apply the
-manifest profile. Local StructureDefinitions, Questionnaires, CodeSystems and
-ValueSets are scoped to one check. Unrelated supporting resource types are ignored. The default run
+manifest profile. Local StructureDefinitions, Questionnaires, CodeSystems,
+ValueSets and ImplementationGuide global profiles are scoped to one check.
+Unrelated supporting resource types are ignored. The default run
 does not install external IGs or call a terminology service. Java expectations
 come from the manifest or stored OperationOutcomes, counting error and fatal
 issues. No Java process is started. Evaluation failures reported as validation
@@ -80,23 +81,35 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **809 of 920**
-checks (87.93%). Error counts matched on 706 checks.
+The default run agreed with the pinned HL7 expectations on **812 of 920**
+checks (88.26%). Error counts matched on 709 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 534 | 59 | 15 | 118 |
+| R4 | 608 | 537 | 56 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 268 | 35 | 1 | 32 |
-| Total | 920 | 809 | 95 | 16 | 151 |
+| Total | 920 | 812 | 92 | 16 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 755 | 92 | 16 | 113 |
+| Base | 863 | 758 | 89 | 16 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## String and Markdown policies
+
+The runner maps `security-checks` to the string tag check and
+`noHtmlInMarkdown` to the optional CommonMark check. Each policy applies
+only to its declared primitive type and defaults to off. The string check
+covers only the tag-like text portion of the security option.
+
+Three R4 verdicts gained agreement without regressions or new skips. The
+strict CommonMark example produces six errors, matching the pinned HL7
+count. The saved contextual Java run reports seven. The isolated comparison
+does not supply the manifest policy flags and remains at 591 of 773.
 
 ## Active-only ValueSets
 
@@ -452,9 +465,10 @@ FHIRPath engine, to 695 with local filters and required bindings, to
 699 after checking inherited constraints and choice paths, to 701 after
 checking version-specific targets and to 706 with search parameter
 and reference answer checks, to 707 after checking extension slicing, to 709
-after checking the JSON source to 713 after the guide, snapshot and search
-declaration checks, and to **715** with active-only bindings.
-No verdict lost agreement. Error counts matched on 639. These results are
+after checking the JSON source, to 713 after the guide, snapshot and search
+declaration checks, to 715 with active-only bindings and to **718** with the
+markup policies.
+No verdict lost agreement. Error counts matched on 641. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

@@ -17,7 +17,10 @@ http-client = ["octofhir-fhir-model/http-client"]
 # Convert coded bounds in Questionnaire quantity answers without pulling in unit search.
 ucum = ["dep:octofhir-ucum"]
 
+markdown = ["dep:pulldown-cmark"]
+
 [dependencies]
+pulldown-cmark = { version = "0.13", optional = true, default-features = false }
 base64 = "0.22"
 sha1 = "0.11"
 serde = { workspace = true }

@@ -127,6 +127,10 @@ pub struct TestCase {
     pub profile: Option<Profile>,
     #[serde(rename = "allow-comments", default)]
     pub allow_comments: bool,
+    #[serde(rename = "security-checks", default)]
+    pub security_checks: bool,
+    #[serde(rename = "noHtmlInMarkdown", default)]
+    pub no_html_in_markdown: bool,
     #[serde(rename = "use-test", default = "enabled")]
     pub use_test: bool,
     pub java: Option<Outcome>,

@@ -27,6 +27,25 @@ run `just validation-lab` and see the [benchmark method](docs/VALIDATION_LAB.md)
 The [report comparison command](docs/OFFICIAL_VALIDATION.md#detect-regressions)
 identifies lost agreements and newly skipped checks.
 
+### Optional markup checks
+
+In the current checkout, opt in to the policies independently. For example,
+to reject tag-like text in FHIR strings and raw HTML in Markdown, enable the
+`markdown` feature and configure the validator as follows.
+
+```rust
+use octofhir_fhirschema::{FhirValidator, FhirVersion};
+
+let validator = FhirValidator::from_embedded(FhirVersion::R4, None)
+    .with_no_html_in_strings(true)
+    .with_no_html_in_markdown(true);
+```
+
+The string check alone needs no additional feature. The Markdown check uses
+CommonMark parsing to distinguish raw HTML from literal code and autolinks.
+Narrative XHTML has its own rules. Always escape or sanitize content for
+the target renderer. These checks only report validation issues.
+
 ### Questionnaire answers
 
 With a contained Questionnaire or a configured `QuestionnaireProvider`, the

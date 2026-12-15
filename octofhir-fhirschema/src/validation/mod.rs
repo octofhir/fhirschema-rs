@@ -428,6 +428,9 @@ pub struct FhirValidator {
     questionnaire_strictness: questionnaire::QrStrictness,
     questionnaire_terminology: Option<Arc<dyn TerminologyService>>,
     global_profiles: HashMap<String, Vec<String>>,
+    reject_string_tags: bool,
+    #[cfg(feature = "markdown")]
+    reject_markdown_html: bool,
     core_release: Option<crate::FhirVersion>,
     /// When true, references carrying a `targetProfile` are dereferenced (via
     /// the reference resolver) and the referenced resource is validated for
@@ -460,6 +463,9 @@ impl FhirValidator {
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
+            reject_string_tags: false,
+            #[cfg(feature = "markdown")]
+            reject_markdown_html: false,
             core_release: None,
             check_target_profile: false,
             max_reference_depth: DEFAULT_MAX_REFERENCE_DEPTH,
@@ -483,6 +489,9 @@ impl FhirValidator {
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
+            reject_string_tags: false,
+            #[cfg(feature = "markdown")]
+            reject_markdown_html: false,
             core_release: None,
             check_target_profile: false,
             max_reference_depth: DEFAULT_MAX_REFERENCE_DEPTH,
@@ -512,6 +521,21 @@ impl FhirValidator {
             None => Self::new(provider),
         }
         .with_core_release(version)
+    }
+
+    /// Reject tag-like markup in FHIR string values. This optional content
+    /// policy does not sanitize input or replace output escaping.
+    pub fn with_no_html_in_strings(mut self, enabled: bool) -> Self {
+        self.reject_string_tags = enabled;
+        self
+    }
+
+    /// Reject raw CommonMark HTML in FHIR markdown values. Literal code,
+    /// autolinks and backslash escapes remain valid.
+    #[cfg(feature = "markdown")]
+    pub fn with_no_html_in_markdown(mut self, enabled: bool) -> Self {
+        self.reject_markdown_html = enabled;
+        self
     }
 
     /// Check SearchParameter declarations and Questionnaire reference answers
@@ -1945,6 +1969,35 @@ impl FhirValidator {
                 format!("{} exceeds {MAX_STRING_CHARS} characters", ptype.as_str()),
             ));
             return;
+        }
+
+        if let Some(text) = value.as_str() {
+            let markup = match ptype {
+                String if self.reject_string_tags => {
+                    static TAG: LazyLock<Regex> = LazyLock::new(|| {
+                        Regex::new(r"</?[A-Za-z][A-Za-z0-9-]*(?:[[:space:]][^<>]*)?/?>|<!--")
+                            .unwrap()
+                    });
+                    TAG.is_match(text)
+                }
+                #[cfg(feature = "markdown")]
+                Markdown if self.reject_markdown_html && text.contains('<') => {
+                    use pulldown_cmark::{Event, Parser};
+                    Parser::new(text).any(|e| matches!(e, Event::Html(_) | Event::InlineHtml(_)))
+                }
+                _ => false,
+            };
+            if markup {
+                errors.push(self.structural_issue(
+                    FhirSchemaErrorCode::InvalidValue,
+                    path,
+                    format!(
+                        "Embedded HTML is not allowed in {} by the configured policy",
+                        ptype.as_str()
+                    ),
+                ));
+                return;
+            }
         }
 
         // 2. FHIR-specific format / range validation
