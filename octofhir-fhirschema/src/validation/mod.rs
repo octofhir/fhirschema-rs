@@ -428,6 +428,7 @@ pub struct FhirValidator {
     questionnaire_strictness: questionnaire::QrStrictness,
     questionnaire_terminology: Option<Arc<dyn TerminologyService>>,
     global_profiles: HashMap<String, Vec<String>>,
+    allow_example_urls: bool,
     reject_string_tags: bool,
     #[cfg(feature = "markdown")]
     reject_markdown_html: bool,
@@ -463,6 +464,7 @@ impl FhirValidator {
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
+            allow_example_urls: true,
             reject_string_tags: false,
             #[cfg(feature = "markdown")]
             reject_markdown_html: false,
@@ -489,6 +491,7 @@ impl FhirValidator {
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
+            allow_example_urls: true,
             reject_string_tags: false,
             #[cfg(feature = "markdown")]
             reject_markdown_html: false,
@@ -521,6 +524,51 @@ impl FhirValidator {
             None => Self::new(provider),
         }
         .with_core_release(version)
+    }
+
+    /// Allow documentation URLs by default. Disable for production data to flag
+    /// example.org, example.com, example.net and acme.com (including subdomains).
+    /// This is a data quality check, not a network access policy.
+    pub fn with_example_urls_allowed(mut self, allowed: bool) -> Self {
+        self.allow_example_urls = allowed;
+        self
+    }
+
+    fn check_example_url(&self, url: &str, errors: &mut Vec<ValidationError>, path: &str) {
+        if self.allow_example_urls {
+            return;
+        }
+        let Some((scheme, rest)) = url.split_once("://") else {
+            return;
+        };
+        if !scheme.eq_ignore_ascii_case("http") && !scheme.eq_ignore_ascii_case("https") {
+            return;
+        }
+        // Compare host labels only. Credentials, paths and queries can contain
+        // unrelated domains and must also stay out of diagnostics.
+        let authority = rest.split(['/', '?', '#', '|']).next().unwrap_or_default();
+        let host = authority
+            .rsplit('@')
+            .next()
+            .unwrap_or_default()
+            .split(':')
+            .next()
+            .unwrap_or_default()
+            .trim_end_matches('.');
+        let mut labels = host.rsplit('.');
+        if let (Some(tld), Some(domain)) = (labels.next(), labels.next())
+            && ((domain.eq_ignore_ascii_case("example")
+                && ["com", "org", "net"]
+                    .iter()
+                    .any(|suffix| tld.eq_ignore_ascii_case(suffix)))
+                || (domain.eq_ignore_ascii_case("acme") && tld.eq_ignore_ascii_case("com")))
+        {
+            errors.push(self.structural_issue(
+                FhirSchemaErrorCode::InvalidValue,
+                path,
+                "Example URLs are not allowed by the configured policy",
+            ));
+        }
     }
 
     /// Reject tag-like markup in FHIR string values. This optional content
@@ -2062,6 +2110,7 @@ impl FhirValidator {
             }
             Uri | Url | Canonical => {
                 let s = value.as_str().unwrap_or("");
+                self.check_example_url(s, errors, path);
                 if s.is_empty() {
                     Some(format!("{} must not be empty", ptype.as_str()))
                 } else {
@@ -2349,6 +2398,11 @@ impl FhirValidator {
         // Basic structure check - must have reference, identifier, or display, unless an
         // extension stands in for them, as data-absent-reason does.
         let reference = obj.get("reference").and_then(JsonValue::as_str);
+        if !self.allow_example_urls
+            && let Some(url) = reference
+        {
+            self.check_example_url(url, errors, &format!("{path}.reference"));
+        }
         if reference.is_some_and(malformed_conditional_reference) {
             errors.push(self.structural_issue(
                 FhirSchemaErrorCode::InvalidValue,
@@ -3029,6 +3083,9 @@ impl FhirValidator {
         let Some(url) = obj.get("url").and_then(JsonValue::as_str) else {
             return;
         };
+        if !self.allow_example_urls {
+            self.check_example_url(url, errors, &format!("{path}.url"));
+        }
         let value_fields = obj
             .keys()
             .filter(|key| key.strip_prefix('_').unwrap_or(key).starts_with("value"))

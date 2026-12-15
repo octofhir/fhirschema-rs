@@ -49,3 +49,34 @@ async fn markdown_policy_distinguishes_literal_code_and_raw_html() {
         assert_eq!(e.error_type, "FS1014");
     }
 }
+
+#[tokio::test]
+async fn example_url_policy_checks_hosts_in_resource_fields_and_primitive_extensions() {
+    let v = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let patient = json!({"resourceType":"Patient",
+        "meta":{"profile":["https://EXAMPLE.NET/fhir/Patient|2"]},
+        "identifier":[{"system":"https://id.example.org.:8080/test","value":"abc"}],
+        "name":[{"text":"Example https://example.org/"}],
+        "_birthDate":{"extension":[{"url":"http://example.com/age","valueString":"text"}]},
+        "generalPractitioner":[{"reference":"https://user:secret@clinic.acme.com/Practitioner/1"}]});
+    assert!(v.validate(&patient, vec!["Patient".into()]).await.valid);
+    let strict = v.with_example_urls_allowed(false);
+    let result = strict.validate(&patient, vec!["Patient".into()]).await;
+    assert_eq!(result.errors.len(), 4, "{result:?}");
+    for field in ["profile[0]", "system", "url", "reference"] {
+        assert!(
+            result
+                .errors
+                .iter()
+                .any(|issue| issue.path.last() == Some(&json!(field))),
+            "{result:?}"
+        );
+    }
+    assert!(!format!("{result:?}").contains("secret"));
+
+    let good = json!({"resourceType":"Patient",
+        "identifier":[{"system":"https://notexample.org/","value":"https://example.com"}],
+        "generalPractitioner":[{"reference":"Practitioner/1"},{"reference":"https://example.org.clinic.test/path?link=https://example.org"}]});
+    let r = strict.validate(&good, vec!["Patient".into()]).await;
+    assert!(r.valid, "{r:?}");
+}

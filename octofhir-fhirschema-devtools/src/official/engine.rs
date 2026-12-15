@@ -94,6 +94,7 @@ impl Engine {
             .chain(run.profile.into_iter().flat_map(|p| &p.supporting));
         if run.profile.is_none()
             && files.clone().next().is_none()
+            && run.case.examples
             && !run.case.security_checks
             && !run.case.no_html_in_markdown
         {
@@ -137,6 +138,7 @@ impl Engine {
         }
         let mut local = validator(schemas, &self.fhirpath, forms, self.tx.as_ref())
             .with_core_release(self.version)
+            .with_example_urls_allowed(run.case.examples)
             .with_no_html_in_strings(run.case.security_checks)
             .with_no_html_in_markdown(run.case.no_html_in_markdown)
             .with_structure_interfaces(interfaces)

@@ -81,23 +81,37 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **813 of 920**
-checks (88.37%). Error counts matched on 710 checks.
+The default run agreed with the pinned HL7 expectations on **815 of 920**
+checks (88.59%). Error counts matched on 711 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 538 | 56 | 14 | 118 |
+| R4 | 608 | 540 | 54 | 14 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 268 | 35 | 1 | 32 |
-| Total | 920 | 813 | 92 | 15 | 151 |
+| Total | 920 | 815 | 90 | 15 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 759 | 89 | 15 | 113 |
+| Base | 863 | 761 | 87 | 15 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## Example URLs
+
+The runner respects the manifest's `examples: false` option. Applications can
+enable the same check with `validator.with_example_urls_allowed(false)`.
+It flags HTTP(S) hosts under example.org, example.net, example.com and acme.com
+in URI, URL and canonical primitives, Reference.reference and extension URLs.
+It ignores ordinary text and domain names appearing only in a query or path.
+The default remains permissive.
+
+Two R4 verdicts gained agreement with no regressions or new skips. The
+DocumentReference attachment now produces one error. The primitive extension
+case produces one example URL error. Java also reports an unresolved extension.
+The isolated run without case options remains at 591 of 773.
 
 ## Typed embedded resources
 
@@ -479,8 +493,9 @@ checking version-specific targets and to 706 with search parameter
 and reference answer checks, to 707 after checking extension slicing, to 709
 after checking the JSON source, to 713 after the guide, snapshot and search
 declaration checks, to 715 with active-only bindings, to 718 with the markup
-policies and to **719** with typed embedded resource overlays.
-No verdict lost agreement. Error counts matched on 642. These results are
+policies, to 719 with typed embedded resource overlays and to **721** with
+the example URL policy.
+No verdict lost agreement. Error counts matched on 643. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

@@ -129,6 +129,8 @@ pub struct TestCase {
     pub allow_comments: bool,
     #[serde(rename = "security-checks", default)]
     pub security_checks: bool,
+    #[serde(default = "enabled")]
+    pub examples: bool,
     #[serde(rename = "noHtmlInMarkdown", default)]
     pub no_html_in_markdown: bool,
     #[serde(rename = "use-test", default = "enabled")]
