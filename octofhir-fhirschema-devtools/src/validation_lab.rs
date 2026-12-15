@@ -966,10 +966,10 @@ fn load_package_schemas(
                 continue;
             }
 
-            let structure_definition: StructureDefinition = serde_json::from_value(value)
-                .with_context(|| {
-                    format!("failed to decode StructureDefinition {}", path.display())
-                })?;
+            let structure_definition =
+                StructureDefinition::from_json_for_version(value, FhirVersion::R4).with_context(
+                    || format!("failed to decode StructureDefinition {}", path.display()),
+                )?;
             let schema = translate(structure_definition, None)
                 .with_context(|| format!("failed to translate {}", path.display()))?;
             insert_schema_aliases(schemas, schema.name.clone(), schema);

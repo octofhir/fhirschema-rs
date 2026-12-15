@@ -1,6 +1,6 @@
 use clap::Parser;
 use octofhir_canonical_manager::{CanonicalManager, FcmConfig, PackageSpec};
-use octofhir_fhirschema::{FhirSchema, StructureDefinition, translate};
+use octofhir_fhirschema::{FhirSchema, FhirVersion, StructureDefinition, translate};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -167,8 +167,13 @@ async fn generate_schemas_with_manager(
 
     // Collect all StructureDefinitions from the package
     println!("📦 Loading schemas from: {}", package_name);
-    let package_schemas =
-        collect_schemas_from_package(canonical_manager, &package_name, args.verbose).await?;
+    let package_schemas = collect_schemas_from_package(
+        canonical_manager,
+        &package_name,
+        args.version.parse()?,
+        args.verbose,
+    )
+    .await?;
 
     schemas.extend(package_schemas);
 
@@ -187,6 +192,7 @@ async fn generate_schemas_with_manager(
 async fn collect_schemas_from_package(
     canonical_manager: &CanonicalManager,
     package_name: &str,
+    release: FhirVersion,
     verbose: bool,
 ) -> Result<HashMap<String, FhirSchema>, Box<dyn std::error::Error>> {
     let mut schemas = HashMap::new();
@@ -260,7 +266,7 @@ async fn collect_schemas_from_package(
             println!("   Processing: {} (id: {})", display_name, schema_id);
         }
 
-        match serde_json::from_value::<StructureDefinition>(structure_def_json.clone()) {
+        match StructureDefinition::from_json_for_version(structure_def_json.clone(), release) {
             Ok(structure_def) => {
                 if verbose && structure_def.type_name == "Extension" {
                     println!("   📋 Including Extension type: {}", display_name);

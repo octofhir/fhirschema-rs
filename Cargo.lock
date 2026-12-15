@@ -1837,7 +1837,7 @@ dependencies = [
 [[package]]
 name = "octofhir-fhirpath"
 version = "0.5.12"
-source = "git+https://github.com/octofhir/fhirpath-rs?rev=613f25ddfccc862794c7590d2e560f8c10e81a3a#613f25ddfccc862794c7590d2e560f8c10e81a3a"
+source = "git+https://github.com/octofhir/fhirpath-rs?rev=a932e2544dc24546898f89a3836355f0bc67d706#a932e2544dc24546898f89a3836355f0bc67d706"
 dependencies = [
  "anyhow",
  "ariadne",

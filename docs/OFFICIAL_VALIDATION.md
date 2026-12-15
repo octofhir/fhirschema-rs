@@ -80,23 +80,45 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **793 of 920**
-checks (86.20%). Error counts matched on 695 checks.
+The default run agreed with the pinned HL7 expectations on **795 of 920**
+checks (86.41%). Error counts matched on 697 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 526 | 67 | 15 | 118 |
+| R4 | 608 | 527 | 66 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 260 | 42 | 2 | 32 |
-| Total | 920 | 793 | 110 | 17 | 151 |
+| R5 | 304 | 261 | 41 | 2 | 32 |
+| Total | 920 | 795 | 108 | 17 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 742 | 104 | 17 | 113 |
+| Base | 863 | 744 | 102 | 17 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## Version-specific extension targets
+
+Compared with [200ea69](https://github.com/octofhir/fhirschema-rs/commit/200ea6978e97ecf4a5a3684957f75686d5d60cd5),
+the R4 and R5 DocumentReference examples under `version-specific-target/`
+now agree with both recorded and contextual Java outcomes. All seven checks
+in that group agree. Isolated agreement stayed at 583 of 773. No verdict regressed or changed skip status.
+
+Use `StructureDefinition::from_json_for_version(value, release)` before
+`translate` to apply [version-specific-use](https://hl7.org/fhir/extensions/StructureDefinition-version-specific-use.html)
+to `targetProfile`. This preserves array positions while reading the parallel
+primitive metadata. Plain Serde decoding discards that metadata. Both snapshot
+and differential use the consuming model's major and minor release.
+
+An extension's `valueReference.reference` can establish a type mismatch
+without fetching the resource. The check requires a known resource type and
+resolvable target profiles. Unknown targets and references without an
+identifiable type remain inconclusive. This check alone cannot establish
+conformance to the target profile's contents.
+
+Development tools pin [FHIRPath a932e25](https://github.com/octofhir/fhirpath-rs/commit/a932e2544dc24546898f89a3836355f0bc67d706)
+for Bundle history and relative references scoped to the source REST base.
 
 ## Inherited constraints and slice identity
 
@@ -144,7 +166,7 @@ No network requests or FHIRPath evaluator are required for these checks.
 
 ## FHIRPath resource scope in Bundles
 
-The development tools now pin [FHIRPath 613f25d](https://github.com/octofhir/fhirpath-rs/commit/613f25ddfccc862794c7590d2e560f8c10e81a3a).
+This comparison used [FHIRPath 613f25d](https://github.com/octofhir/fhirpath-rs/commit/613f25ddfccc862794c7590d2e560f8c10e81a3a).
 The library continues to accept an evaluator from the host. Compared with
 [63486f4](https://github.com/octofhir/fhirschema-rs/commit/63486f451910ec65d00219d65a90b48869807efc),
 two more R4 inputs agree on both the pinned and contextual comparisons.
@@ -326,9 +348,10 @@ remaining 794, agreement rose from 658 to 669 after the profile checks, to 673
 after the terminology checks, to 678 after the XHTML checks, to 681 after the
 Questionnaire and Timing changes, to 684 after checking canonical targets,
 to 690 after resolving local codes and scopes, to 692 with the updated
-FHIRPath engine, to 695 with local filters and required bindings and to
-**699** after checking inherited constraints and choice paths.
-No verdict lost agreement. Error counts matched on 628. These results are
+FHIRPath engine, to 695 with local filters and required bindings, to
+699 after checking inherited constraints and choice paths, and to **701**
+after checking version-specific targets.
+No verdict lost agreement. Error counts matched on 630. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

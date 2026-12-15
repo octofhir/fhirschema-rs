@@ -25,6 +25,7 @@ use std::sync::Arc;
 type Schemas = HashMap<String, Arc<FhirSchema>>;
 
 pub struct Engine {
+    version: FhirVersion,
     core: Schemas,
     fhirpath: Arc<FhirPathEngine>,
     validator: FhirValidator,
@@ -60,6 +61,7 @@ impl Engine {
             args,
         )?;
         Ok(Self {
+            version,
             core,
             fhirpath,
             validator,
@@ -91,7 +93,7 @@ impl Engine {
             let doc = read_json(root, file)?;
             match doc["resourceType"].as_str() {
                 Some("StructureDefinition") => {
-                    insert_profile(&mut schemas, &mut interfaces, doc)
+                    insert_profile(self.version, &mut schemas, &mut interfaces, doc)
                         .with_context(|| format!("supporting profile {file}"))?;
                 }
                 Some("Questionnaire") => forms.add(doc),
@@ -105,8 +107,13 @@ impl Engine {
                 ensure!(schemas.contains_key(source), "unresolved profile {source}");
                 source.clone()
             } else {
-                insert_profile(&mut schemas, &mut interfaces, read_json(root, source)?)
-                    .with_context(|| format!("invalid profile {source}"))?
+                insert_profile(
+                    self.version,
+                    &mut schemas,
+                    &mut interfaces,
+                    read_json(root, source)?,
+                )
+                .with_context(|| format!("invalid profile {source}"))?
             };
             if !names.contains(&url) {
                 names.push(url);
@@ -127,6 +134,7 @@ fn read_json(root: &Path, file: &str) -> Result<Value> {
 }
 
 fn insert_profile(
+    version: FhirVersion,
     schemas: &mut Schemas,
     interfaces: &mut StructureInterfaces,
     doc: Value,
@@ -136,7 +144,7 @@ fn insert_profile(
         "expected a StructureDefinition"
     );
     interfaces.register(&doc);
-    let sd = serde_json::from_value::<StructureDefinition>(doc)?;
+    let sd = StructureDefinition::from_json_for_version(doc, version)?;
     let schema = Arc::new(translate(sd, None)?);
     ensure!(!schema.url.is_empty(), "missing profile canonical");
     if !schema.name.is_empty() {

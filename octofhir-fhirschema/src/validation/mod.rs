@@ -2988,6 +2988,22 @@ impl FhirValidator {
                 && !is_complex_sibling
                 && allowed.iter().any(|allowed| allowed == field)
             {
+                if key == "valueReference"
+                    && let Some(targets) = compiled
+                        .elements
+                        .get(field)
+                        .and_then(|e| e.reference_targets.as_deref())
+                    && !targets.is_empty()
+                    && let Some(reference) = obj[key]["reference"].as_str()
+                    && let Some(actual) = reference_resource_type(reference)
+                    && self.extension_target_mismatch(&actual, targets).await
+                {
+                    errors.push(self.structural_issue(
+                        FhirSchemaErrorCode::WrongType,
+                        &format!("{path}.{key}.reference"),
+                        format!("Reference to {actual} is outside the allowed targets for extension {url}: {}", targets.join(", ")),
+                    ));
+                }
                 continue;
             }
             let allowed_list = allowed.join(", ");
@@ -3006,6 +3022,35 @@ impl FhirValidator {
                 constraint_severity: Some("error".to_string()),
             });
         }
+    }
+
+    // Infer only from types known in the consuming release. An unknown
+    // target profile could still allow this type, so it cannot prove a mismatch.
+    async fn extension_target_mismatch(&self, actual: &str, targets: &[String]) -> bool {
+        let provider = self.compiler.schema_provider();
+        let Some(resource) = provider.get_schema(actual).await else {
+            return false;
+        };
+        if resource.kind != "resource" || resource.type_name != actual {
+            return false;
+        }
+        for target in targets {
+            let (url, version) = target
+                .split_once('|')
+                .map_or((target.as_str(), None), |(url, v)| (url, Some(v)));
+            let Some(schema) = provider.get_schema_by_url(url).await else {
+                return false;
+            };
+            if schema.kind != "resource"
+                || schema.url != url
+                || schema.type_name.is_empty()
+                || version.is_some_and(|v| schema.version.as_deref() != Some(v))
+                || base_type_covers(&schema.type_name, actual)
+            {
+                return false;
+            }
+        }
+        true
     }
 
     fn check_bindings(&self) -> bool {
