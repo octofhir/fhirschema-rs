@@ -12,7 +12,7 @@ use std::{
 #[derive(Default)]
 pub struct LocalTerminology {
     systems: Versions<System>,
-    coding_properties: Versions<HashSet<String>>,
+    filter_properties: Versions<HashMap<String, FilterType>>,
     scopes: Versions<Option<Vec<Clause>>>,
 }
 
@@ -32,6 +32,13 @@ fn resolve<'a, T>(index: &'a Versions<T>, url: &str, version: Option<&str>) -> O
     } else {
         None
     }
+}
+
+#[derive(Clone, Copy)]
+enum FilterType {
+    Coding,
+    Boolean,
+    Other,
 }
 
 enum System {
@@ -152,11 +159,17 @@ impl LocalTerminology {
                     .as_array()
                     .into_iter()
                     .flatten()
-                    .filter(|property| property["type"] == "Coding")
-                    .filter_map(|property| property["code"].as_str().map(str::to_owned))
+                    .filter_map(|property| {
+                        let kind = match property["type"].as_str()? {
+                            "boolean" => FilterType::Boolean,
+                            "Coding" => FilterType::Coding,
+                            _ => FilterType::Other,
+                        };
+                        Some((property["code"].as_str()?.to_owned(), kind))
+                    })
                     .collect();
                 // Keep empty declarations so two releases cannot share a property by accident.
-                self.coding_properties
+                self.filter_properties
                     .entry(url.into())
                     .or_default()
                     .insert(version.clone(), properties);
@@ -190,8 +203,8 @@ impl LocalTerminology {
         })
     }
 
-    pub(super) fn check_coding_filters(
-        &self,
+    pub(super) fn check_literal_filters(
+        index: Option<&Self>,
         set: &Value,
         filters: &[Value],
         errors: &mut Vec<ValidationError>,
@@ -201,30 +214,45 @@ impl LocalTerminology {
         let Some(system) = set["system"].as_str() else {
             return;
         };
-        let Some(properties) = resolve(&self.coding_properties, system, set["version"].as_str())
-        else {
-            return;
-        };
+        let properties = index
+            .and_then(|local| resolve(&local.filter_properties, system, set["version"].as_str()));
         for (i, filter) in filters.iter().enumerate() {
-            if filter["op"] != "="
-                || !filter["property"]
-                    .as_str()
-                    .is_some_and(|p| properties.contains(p))
-            {
-                continue;
-            }
-            let Some(value) = filter["value"].as_str() else {
+            let (Some(property), Some(value)) =
+                (filter["property"].as_str(), filter["value"].as_str())
+            else {
                 continue;
             };
-            let message = match parse_filter(value) {
-                None => "Expected a Coding filter value of system#code or system|version#code"
-                    .to_string(),
-                Some((url, version, code)) => match resolve(&self.systems, url, version) {
-                    Some(System::Supplement) => format!("CodeSystem {url} is a supplement"),
-                    Some(system) if system.missing(code) => {
-                        format!("Unknown code '{code}' in CodeSystem {url}")
+            // A local declaration takes precedence over the standard concept
+            // properties. The exists operator always tests presence.
+            let kind = match filter["op"].as_str() {
+                Some("exists") => FilterType::Boolean,
+                Some("=") => properties
+                    .and_then(|props| props.get(property))
+                    .copied()
+                    .unwrap_or(match property {
+                        "inactive" | "notSelectable" => FilterType::Boolean,
+                        _ => FilterType::Other,
+                    }),
+                _ => continue,
+            };
+            let message = match kind {
+                FilterType::Other => continue,
+                FilterType::Boolean if matches!(value, "true" | "false") => continue,
+                FilterType::Boolean => {
+                    format!("Expected 'true' or 'false' for filter on '{property}'")
+                }
+                FilterType::Coding => match parse_filter(value) {
+                    None => "Expected a Coding filter value of system#code or system|version#code"
+                        .to_string(),
+                    Some((url, version, code)) => {
+                        match index.and_then(|local| resolve(&local.systems, url, version)) {
+                            Some(System::Supplement) => format!("CodeSystem {url} is a supplement"),
+                            Some(system) if system.missing(code) => {
+                                format!("Unknown code '{code}' in CodeSystem {url}")
+                            }
+                            _ => continue,
+                        }
                     }
-                    _ => continue,
                 },
             };
             errors.push(validator.structural_issue(

@@ -56,15 +56,14 @@ impl FhirValidator {
             };
             for (i, set) in sets.iter().enumerate() {
                 if let Some(filters) = set["filter"].as_array() {
-                    if let Some(index) = &self.local_terminology {
-                        index.check_coding_filters(
-                            set,
-                            filters,
-                            errors,
-                            &format!("{path}.compose.{field}[{i}]"),
-                            self,
-                        );
-                    }
+                    super::local_terminology::LocalTerminology::check_literal_filters(
+                        self.local_terminology.as_deref(),
+                        set,
+                        filters,
+                        errors,
+                        &format!("{path}.compose.{field}[{i}]"),
+                        self,
+                    );
                     let names = parameters
                         .get_or_insert_with(|| filter_expressions::parameter_names(resource));
                     self.check_filter_expressions(

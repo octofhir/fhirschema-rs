@@ -81,23 +81,38 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **831 of 920**
-checks (90.33%). Error counts matched on 728 checks.
+The default run agreed with the pinned HL7 expectations on **832 of 920**
+checks (90.43%). Error counts matched on 728 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 551 | 48 | 9 | 118 |
+| R4 | 608 | 552 | 47 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 273 | 30 | 1 | 32 |
-| Total | 920 | 831 | 79 | 10 | 151 |
+| Total | 920 | 832 | 78 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 777 | 76 | 10 | 113 |
+| Base | 863 | 778 | 75 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## Boolean ValueSet filters
+
+In both `compose.include` and `compose.exclude`, the `exists` operator and
+equality on boolean properties require a literal `true` or `false`.
+The validator recognizes the standard `inactive` and `notSelectable`
+properties without a terminology service. A local CodeSystem property
+declaration takes precedence when its version resolves unambiguously.
+
+The R4 case `vs-bad-props.json` now fails for the invalid boolean literal
+`1` on `notSelectable`. This matches the rejection in all three comparisons.
+OctoFHIR reports one error, the pinned outcome reports three and the saved
+Java run reports four. The remaining diagnostics involve SNOMED CT filters.
+Contextual agreement rose to **727 of 794** and isolated agreement to
+**590 of 773**, with no regressions or new skips.
 
 ## HL7 guide metadata
 
@@ -569,9 +584,10 @@ after checking the JSON source, to 713 after the guide, snapshot and search
 declaration checks, to 715 with active-only bindings, to 718 with the markup
 policies, to 719 with typed embedded resource overlays, to 721 with the
 example URL policy, to 723 after checking cohort summaries and to 725
-after the context, binding and supplement checks and to **726** after the
-HL7 guide metadata checks. Error counts matched on 646. These results are
-separate from the pinned HL7 expectations used by `just official-fhir-runner`.
+after the context, binding and supplement checks and to 726 after the
+HL7 guide metadata checks. Boolean filters brought agreement to **727**.
+Error counts matched on 646. These results are separate from the pinned HL7
+expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus
 

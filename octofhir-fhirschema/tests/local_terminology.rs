@@ -358,3 +358,56 @@ async fn concept_map_activity_checks_require_a_resolved_release() {
         assert!(issues(&v, map).await.is_empty());
     }
 }
+
+#[tokio::test]
+async fn standard_boolean_filters_work_without_a_terminology_index() {
+    for version in [
+        FhirVersion::R4,
+        FhirVersion::R4B,
+        FhirVersion::R5,
+        FhirVersion::R6,
+    ] {
+        let v = FhirValidator::from_embedded(version, None);
+        for value in ["1", "False", "0", "true", "false"] {
+            let mut vs = filters(value);
+            vs["compose"]["include"][0]["filter"][0]["property"] = json!("notSelectable");
+            vs["compose"]["exclude"][0]["filter"][0]["op"] = json!("exists");
+            let errors = issues(&v, vs).await;
+            if matches!(value, "true" | "false") {
+                assert!(errors.is_empty(), "{errors:?}");
+            } else {
+                assert_eq!(
+                    errors,
+                    [
+                        "ValueSet.compose.include[0].filter[0].value",
+                        "ValueSet.compose.exclude[0].filter[0].value"
+                    ]
+                );
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn local_boolean_filters_respect_versions_and_other_operators() {
+    let mut first = parent();
+    first["version"] = json!("1");
+    first["property"] =
+        json!([{"code":"kind","type":"boolean"},{"code":"inactive","type":"string"}]);
+    let mut second = first.clone();
+    second["version"] = json!("2");
+    second["property"][0]["type"] = json!("string");
+    let v = validator(FhirVersion::R4, &[first, second]);
+    let mut vs = filters("1");
+    assert!(issues(&v, vs.clone()).await.is_empty());
+    vs["compose"]["include"][0]["version"] = json!("1");
+    vs["compose"]["exclude"][0]["version"] = json!("2");
+    assert_eq!(
+        issues(&v, vs.clone()).await,
+        ["ValueSet.compose.include[0].filter[0].value"]
+    );
+    vs["compose"]["include"][0]["filter"][0]["op"] = json!("regex");
+    assert!(issues(&v, vs.clone()).await.is_empty());
+    vs["compose"]["include"][0]["filter"][0] = json!({"property":"inactive","op":"=","value":"1"});
+    assert!(issues(&v, vs).await.is_empty());
+}
