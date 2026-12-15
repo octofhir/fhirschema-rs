@@ -81,22 +81,22 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **844 of 927**
-checks (91.05%). Error counts matched on 737 checks.
+The default run agreed with the pinned HL7 expectations on **845 of 927**
+checks (91.15%). Error counts matched on 737 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 559 | 40 | 9 | 118 |
+| R4 | 608 | 560 | 39 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 311 | 278 | 32 | 1 | 32 |
-| Total | 927 | 844 | 73 | 10 | 151 |
+| Total | 927 | 845 | 72 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 870 | 790 | 70 | 10 | 113 |
+| Base | 870 | 791 | 69 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
 
 ## Fresh Java comparison on 15 December
@@ -110,18 +110,27 @@ on all 794 previously compared checks. Seven new checks were comparable.
 
 | Release | Compared | Same verdict | Same error count | Java alone rejected | OctoFHIR alone rejected |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 517 | 484 | 436 | 29 | 4 |
+| R4 | 517 | 485 | 436 | 28 | 4 |
 | R4B | 6 | 5 | 5 | 0 | 1 |
 | R5 | 278 | 248 | 212 | 25 | 5 |
-| Total | 801 | 737 | 653 | 54 | 10 |
+| Total | 801 | 738 | 653 | 53 | 10 |
 
 Agreement rose from 730 to 731 after the workgroup check, to 734 after
-the core Coding checks and to **737 of 801 (92.01%)** after extension and
-type slice checks. The isolated run rose from 593 to 596 and then to **599 of 780**
+the core Coding checks, to 737 after extension and type slice checks and
+to **738 of 801 (92.13%)** after primitive binding checks.
+The isolated run rose from 593 to 596, then 599 and finally **600 of 780**
 unique inputs. Neither comparison lost agreement. Offline Java rejected
 all four new signed patient notes inputs, including two accepted by the
 pinned outcomes. Its errors include unresolved references and terminology
 issues. These verdicts alone cannot measure signature verification.
+
+### Required primitive codes
+
+The R4 Bundle in `shc-bad-1` contains two incorrectly capitalized
+`Immunization.status` codes. The validator now flags both. The pinned
+outcome and offline Java each report four errors, so only the verdict
+matches. The offline check uses explicit lists from a single core system
+and defers to local definitions and configured terminology services.
 
 ### Extension placement and type slices
 
@@ -158,7 +167,7 @@ All four invalid codes in the R4 Contract now have separate diagnostics.
 
 The [case-by-case audit](JAVA_GAPS_2026_12_15.md) pairs results with the
 same 801 Java outcomes. No checks regressed or became unavailable.
-Of the 64 remaining mismatches, 20 also disagree with the pinned HL7
+Of the 63 remaining mismatches, 19 also disagree with the pinned HL7
 verdict. The other 44 need investigation of the differing expectations
 before changing the validator.
 

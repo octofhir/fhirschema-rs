@@ -1,0 +1,3 @@
+http://hl7.org/fhir/ValueSet/care-plan-activity-kind	4.3.0	http://hl7.org/fhir/resource-types	Appointment	CommunicationRequest	DeviceRequest	MedicationRequest	NutritionOrder	ServiceRequest	Task	VisionPrescription
+http://hl7.org/fhir/ValueSet/system-restful-interaction	4.3.0	http://hl7.org/fhir/restful-interaction	batch	history-system	search-system	transaction
+http://hl7.org/fhir/ValueSet/type-restful-interaction	4.3.0	http://hl7.org/fhir/restful-interaction	create	delete	history-instance	history-type	patch	read	search-type	update	vread

@@ -33,7 +33,10 @@ Call `validator.with_core_codings(FhirVersion::R4, false)` to check
 `Coding.code` against the matching core package. Use `true` for the
 second argument to also check display labels and designations, with
 whitespace normalized. Leave it false for local translations and synonyms.
-These checks are opt-in. They do not expand ValueSets or contact a server.
+This option also checks primitive `code` fields with required bindings to
+core ValueSets that explicitly list codes from one supported system.
+Local definitions and configured terminology services take precedence
+for these bindings. These checks are opt-in. They do not expand ValueSets or contact a server.
 
 The tables cover nonexperimental, complete, case-sensitive systems with
 published concepts under `http://hl7.org/fhir/`. Unknown versions are

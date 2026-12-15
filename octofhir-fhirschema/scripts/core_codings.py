@@ -46,6 +46,25 @@ def table(package):
             yield ["", code, *sorted(labels)]
 
 
+def enumerations(package, systems):
+    """Only one explicit inclusion from an indexed case-sensitive system."""
+    for path in sorted(package.glob("ValueSet-*.json")):
+        vs = json.loads(path.read_bytes())
+        compose = vs.get("compose", {})
+        includes = compose.get("include", [])
+        if (not vs.get("url", "").startswith(PREFIX + "ValueSet/")
+                or vs.get("experimental") or "exclude" in compose or len(includes) != 1
+                or compose.get("inactive") is False or "expansion" in vs):
+            continue
+        clause = includes[0]
+        system = clause.get("system")
+        if (system not in systems or not clause.get("concept") or "filter" in clause
+                or "valueSet" in clause or clause.get("version", systems[system]) != systems[system]):
+            continue
+        codes = sorted({item["code"] for item in clause["concept"]})
+        yield [vs["url"], vs["version"], system, *codes]
+
+
 if __name__ == "__main__":
     roots = list(map(Path, sys.argv[1:])) or [Path.home() / ".fhir/packages"]
     for release, version in RELEASES.items():
@@ -58,6 +77,12 @@ if __name__ == "__main__":
         rows = list(table(package))
         if any(set(field) & set("\t\r\n") for row in rows for field in row):
             raise ValueError(f"Invalid field in {package}")
+        systems = {row[0]: row[1] for row in rows if row[0]}
+        bindings = list(enumerations(package, systems))
+        if not bindings or any(set(field) & set("\t\r\n") for row in bindings for field in row):
+            raise ValueError(f"Invalid enumerations in {package}")
+        text = "".join("\t".join(row) + "\n" for row in bindings)
+        (OUTPUT / f"{release}_enumerations.tsv").write_bytes(text.encode())
         data = "".join("\t".join(row) + "\n" for row in rows)
         (OUTPUT / f"{release}_codings.tsv").write_bytes(data.encode())
         print(release, sum(bool(row[0]) for row in rows), "systems", sum(not row[0] for row in rows), "codes")

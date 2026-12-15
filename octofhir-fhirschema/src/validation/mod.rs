@@ -1971,6 +1971,12 @@ impl FhirValidator {
         match &element.type_info {
             CompiledTypeInfo::Primitive(ptype) => {
                 self.validate_primitive(value, *ptype, errors, path);
+                if self.core_codings.is_some()
+                    && self.terminology_service.is_none()
+                    && matches!(ptype, compiled::PrimitiveType::Code)
+                {
+                    self.check_core_code_binding(element, value, errors, path);
+                }
             }
             // Nothing is declared about the value's shape here; whichever schema
             // does declare it validates it.

@@ -9,10 +9,21 @@ struct System {
     version: &'static str,
     labels: HashMap<&'static str, &'static str>,
 }
-type Index = HashMap<&'static str, System>;
+type Systems = HashMap<&'static str, System>;
 
-fn parse(table: &'static str) -> Index {
-    let mut systems = Index::new();
+struct Enumeration {
+    version: &'static str,
+    system: &'static str,
+    codes: &'static str,
+}
+
+struct Index {
+    systems: Systems,
+    enumerations: HashMap<&'static str, Enumeration>,
+}
+
+fn parse(table: &'static str, sets: &'static str) -> Index {
+    let mut systems = Systems::new();
     let mut current = None;
     for line in table.lines() {
         if let Some(row) = line.strip_prefix('\t') {
@@ -27,7 +38,28 @@ fn parse(table: &'static str) -> Index {
             }));
         }
     }
-    systems
+    let enumerations = sets
+        .lines()
+        .map(|row| {
+            let mut fields = row.splitn(4, '\t');
+            let url = fields.next().unwrap();
+            let version = fields.next().unwrap();
+            let system = fields.next().unwrap();
+            let codes = fields.next().unwrap();
+            (
+                url,
+                Enumeration {
+                    version,
+                    system,
+                    codes,
+                },
+            )
+        })
+        .collect();
+    Index {
+        systems,
+        enumerations,
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -38,6 +70,7 @@ pub(super) struct CoreCodings {
 
 impl FhirValidator {
     /// Check Coding.code against complete case-sensitive HL7 core systems.
+    /// Also check required primitive codes in explicitly enumerated core ValueSets.
     /// Set check_displays to require published labels or designations. Leave
     /// it false when accepting translations or local synonyms. Explicit local
     /// systems take precedence and unknown versions are left unchecked.
@@ -45,11 +78,14 @@ impl FhirValidator {
         macro_rules! table {
             ($name:literal) => {{
                 static DATA: LazyLock<Index> = LazyLock::new(|| {
-                    parse(include_str!(concat!(
-                        "../../precompiled_schemas/",
-                        $name,
-                        "_codings.tsv"
-                    )))
+                    parse(
+                        include_str!(concat!("../../precompiled_schemas/", $name, "_codings.tsv")),
+                        include_str!(concat!(
+                            "../../precompiled_schemas/",
+                            $name,
+                            "_enumerations.tsv"
+                        )),
+                    )
                 });
                 Some(&*DATA)
             }};
@@ -73,6 +109,51 @@ impl FhirValidator {
         self
     }
 
+    // This runs during the structural walk, including resources within Bundles.
+    // Local ValueSets and external terminology retain their existing authority.
+    pub(super) fn check_core_code_binding(
+        &self,
+        element: &super::CompiledElement,
+        value: &Value,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        let Some(data) = self.core_codings else {
+            return;
+        };
+        let Some(binding) = element
+            .binding
+            .as_ref()
+            .filter(|b| b.strength == super::BindingStrength::Required)
+        else {
+            return;
+        };
+        let Some(code) = value.as_str().filter(|v| !v.is_empty()) else {
+            return;
+        };
+        let canonical = binding.value_set.as_str();
+        let (url, version) = canonical
+            .split_once('|')
+            .map_or((canonical, None), |(u, v)| (u, Some(v)));
+        let Some(set) = data.index.enumerations.get(url) else {
+            return;
+        };
+        if version.is_some_and(|v| v != set.version)
+            || self
+                .local_terminology
+                .as_ref()
+                .is_some_and(|index| index.overrides_core_binding(url, set.system))
+            || set.codes.split('\t').any(|allowed| allowed == code)
+        {
+            return;
+        }
+        errors.push(self.structural_issue(
+            Code::InvalidValue,
+            path,
+            format!("Code '{code}' is outside the required ValueSet {canonical}"),
+        ));
+    }
+
     pub(super) fn check_core_coding(
         &self,
         url: &str,
@@ -83,7 +164,7 @@ impl FhirValidator {
         let Some(data) = self.core_codings else {
             return;
         };
-        let Some(system) = data.index.get(url) else {
+        let Some(system) = data.index.systems.get(url) else {
             return;
         };
         if coding.get("version").is_some_and(|v| v != system.version) {

@@ -188,6 +188,10 @@ impl LocalTerminology {
         }
     }
 
+    pub(super) fn overrides_core_binding(&self, url: &str, system: &str) -> bool {
+        self.scopes.contains_key(url) || self.systems.contains_key(system)
+    }
+
     pub(super) fn has_scopes(&self) -> bool {
         !self.scopes.is_empty()
     }

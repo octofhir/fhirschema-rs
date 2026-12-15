@@ -465,3 +465,42 @@ async fn strict_core_displays_match_designations_and_preserve_issue_paths() {
         assert!(issues(&v, observation(coding)).await.is_empty());
     }
 }
+
+fn immunization(status: &str) -> Value {
+    json!({"resourceType":"Immunization","status":status,"patient":{"reference":"Patient/1"},
+        "vaccineCode":{"text":"Vaccine"},"occurrenceDateTime":"2025-05-01"})
+}
+
+#[tokio::test]
+async fn core_primitive_bindings_apply_in_bundles_and_restrict_system_membership() {
+    let v = FhirValidator::from_embedded(FhirVersion::R4, None)
+        .with_core_codings(FhirVersion::R4, false);
+    let bundle = json!({"resourceType":"Bundle","type":"collection","entry":[
+        {"resource":immunization("completed")},{"resource":immunization("Completed")},
+        {"resource":immunization("in-progress")},{"resource":immunization("not-done")}]});
+    // in-progress belongs to event-status but is not an immunization status.
+    assert_eq!(
+        issues(&v, bundle).await,
+        [
+            "Bundle.entry[1].resource.status",
+            "Bundle.entry[2].resource.status"
+        ]
+    );
+}
+
+#[tokio::test]
+async fn local_valueset_takes_priority_over_core_enumeration() {
+    let set = json!({"resourceType":"ValueSet","url":"http://hl7.org/fhir/ValueSet/immunization-status",
+        "version":"4.0.1","compose":{"include":[{"system":"http://hl7.org/fhir/event-status","concept":[{"code":"in-progress"}]}]}});
+    let v = validator(FhirVersion::R4, &[set]).with_core_codings(FhirVersion::R4, true);
+    assert!(issues(&v, immunization("in-progress")).await.is_empty());
+    let report = v
+        .validate(&immunization("completed"), vec!["Immunization".into()])
+        .await;
+    assert_eq!(report.errors.len(), 1);
+    assert_eq!(report.errors[0].error_type, "FS1012");
+    assert_eq!(
+        report.errors[0].path,
+        [json!("Immunization"), json!("status")]
+    );
+}

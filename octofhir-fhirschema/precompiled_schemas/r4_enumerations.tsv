@@ -1,0 +1,9 @@
+http://hl7.org/fhir/ValueSet/care-plan-activity-kind	4.0.1	http://hl7.org/fhir/resource-types	Appointment	CommunicationRequest	DeviceRequest	MedicationRequest	NutritionOrder	ServiceRequest	Task	VisionPrescription
+http://hl7.org/fhir/ValueSet/care-plan-intent	4.0.1	http://hl7.org/fhir/request-intent	option	order	plan	proposal
+http://hl7.org/fhir/ValueSet/clinicalimpression-status	4.0.1	http://hl7.org/fhir/event-status	completed	entered-in-error	in-progress
+http://hl7.org/fhir/ValueSet/gender-identity	4.0.1	http://hl7.org/fhir/gender-identity	female	male	non-binary	non-disclose	other	transgender-female	transgender-male
+http://hl7.org/fhir/ValueSet/immunization-status	4.0.1	http://hl7.org/fhir/event-status	completed	entered-in-error	not-done
+http://hl7.org/fhir/ValueSet/language-preference-type	4.0.1	http://hl7.org/fhir/language-preference-type	verbal	written
+http://hl7.org/fhir/ValueSet/subject-type	4.0.1	http://hl7.org/fhir/resource-types	Device	Location	Organization	Patient	Practitioner
+http://hl7.org/fhir/ValueSet/system-restful-interaction	4.0.1	http://hl7.org/fhir/restful-interaction	batch	history-system	search-system	transaction
+http://hl7.org/fhir/ValueSet/type-restful-interaction	4.0.1	http://hl7.org/fhir/restful-interaction	create	delete	history-instance	history-type	patch	read	search-type	update	vread
