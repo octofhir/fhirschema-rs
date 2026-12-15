@@ -262,3 +262,44 @@ async fn supplement_identity_is_independent_of_base_version() {
     cs["url"] = json!("https://test.org/base-supplement");
     assert!(paths(&v, &cs).await.is_empty());
 }
+
+#[tokio::test]
+async fn local_value_set_imports_resolve_siblings_and_preserve_indexes() {
+    let v = FhirValidator::from_embedded(FhirVersion::R5, None);
+    let mut vs = json!({"resourceType":"ValueSet","status":"active",
+    "compose":{"include":[{"valueSet":["#first"]}]},
+    "contained":[
+        {"resourceType":"ValueSet","id":"first","status":"active",
+         "compose":{"include":[{"system":"https://example.org/cs"}],
+                    "exclude":[{"valueSet":["https://example.org/other#remote","#second"]}]}},
+        {"resourceType":"ValueSet","id":"second","status":"active"}
+    ]});
+    assert!(paths(&v, &vs).await.is_empty());
+    vs["contained"][0]["compose"]["exclude"][0]["valueSet"][1] = json!("#missing");
+    assert_eq!(
+        paths(&v, &vs).await,
+        ["ValueSet.contained[0].compose.exclude[0].valueSet[1]"]
+    );
+}
+
+#[tokio::test]
+async fn local_value_set_imports_are_scoped_to_each_bundle_entry() {
+    let v = FhirValidator::from_embedded(FhirVersion::R5, None);
+    let vs = json!({"resourceType":"ValueSet","status":"active",
+        "compose":{"include":[{"valueSet":["#local"]}]}});
+    assert_eq!(
+        paths(&v, &vs).await,
+        ["ValueSet.compose.include[0].valueSet[0]"]
+    );
+    let mut bundle = json!({"resourceType":"Bundle","type":"collection","entry":[
+        {"fullUrl":"https://example.org/ValueSet/a","resource":vs},
+        {"fullUrl":"https://example.org/ValueSet/b","resource":vs}
+    ]});
+    bundle["entry"][0]["resource"]["contained"] = json!([
+        {"resourceType":"ValueSet","status":"active","id":"local"}
+    ]);
+    assert_eq!(
+        paths(&v, &bundle).await,
+        ["Bundle.entry[1].resource.compose.include[0].valueSet[0]"]
+    );
+}

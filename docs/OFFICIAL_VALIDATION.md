@@ -18,7 +18,7 @@ jq -r '.cases[] | select(.actual_valid != null and .actual_valid != .expected_va
 
 The first command selects up to 25 runs. Both commands write the same report
 path, so run the full suite last. The runner downloads the pinned
-[HL7 corpus](https://github.com/FHIR/fhir-test-cases/tree/7872e11b347d9662703c3c2944ea2d53d9b387e4/validator)
+[HL7 corpus](https://github.com/FHIR/fhir-test-cases/tree/c5875b72e3fdd4c9a80d6faebf8506849e33bce0/validator)
 once and caches the JSON files under `target/official-fhir-runner/fhir-test-cases`.
 For an offline run, use a populated cache or pass `--archive` with a ZIP of that
 revision. Use `--force-download` to refresh the cache.
@@ -60,11 +60,11 @@ The report records whether terminology was enabled, without its URL.
 
 ## What gets counted
 
-The manifest contains 1,374 cases. A test with a profile can have two separate
-Java outcomes, producing 1,582 possible checks. The default library run excludes
+The manifest contains 1,381 cases. A test with a profile can have two separate
+Java outcomes, producing 1,589 possible checks. The default library run excludes
 20 disabled checks, 449 non-JSON inputs, 40 unsupported release checks and
 two checks with no recorded Java outcome.
-Of the remaining 1,071, 151 could not run. The JSON records their reasons in
+Of the remaining 1,078, 151 could not run. The JSON records their reasons in
 `skip_reason`, for example an unavailable schema, missing resource type,
 unreadable supporting profile or an input that fails JSON parsing. These checks
 have `actual_valid: null` and do not enter the denominator.
@@ -81,23 +81,46 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **832 of 920**
-checks (90.43%). Error counts matched on 728 checks.
+The default run agreed with the pinned HL7 expectations on **837 of 927**
+checks (90.29%). Error counts matched on 733 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | R4 | 608 | 552 | 47 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 273 | 30 | 1 | 32 |
-| Total | 920 | 832 | 78 | 10 | 151 |
+| R5 | 311 | 278 | 32 | 1 | 32 |
+| Total | 927 | 837 | 80 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 778 | 75 | 10 | 113 |
+| Base | 870 | 783 | 77 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## Moving to the 15 December corpus
+
+The [13 December baseline](https://github.com/octofhir/fhirschema-rs/commit/8056a9133ae196d02e6a548db8da76617019019f)
+agreed on 832 of 920 checks (90.43%). We paired checks across the two
+revisions by release, suite, step, name and file. All 920 OctoFHIR verdicts
+and error counts stayed unchanged. All 151 skips remained. HL7 reduced the
+expected error count for R4 `contract-binding-test` from five to four without
+changing its rejection. No common expected verdict changed.
+
+Five of seven new R5 verdicts agree. All three contained ValueSet imports
+match on verdict and error count. An unknown local import now reports the
+missing target at the import path in addition to the independent `dom-3`
+failure. A contained ValueSet can reference a sibling in the same resource.
+The check verifies existence only. Java also warns on a CodeSystem target.
+
+Two of four new signature scenarios agree. OctoFHIR accepts both the
+changed-title and nested patient notes examples that Java rejects. The
+structural validator does not verify signatures.
+
+The [saved Java comparisons](#separate-offline-java-comparison) below use
+the 13 December inputs. Their 727 of 794 contextual and 590 of 773 isolated
+results exclude the seven new checks. No fresh JVM run was used for this update.
 
 ## Boolean ValueSet filters
 
@@ -560,7 +583,7 @@ checks closed slicing and matches simple string discriminators by value,
 so equivalent slices can have different names. Unresolved bases and ambiguous
 discriminators do not establish a conflict.
 
-Agreement on the [26 profile claims](https://github.com/FHIR/fhir-test-cases/tree/7872e11b347d9662703c3c2944ea2d53d9b387e4/validator/compliesWith)
+Agreement on the [26 profile claims](https://github.com/FHIR/fhir-test-cases/tree/c5875b72e3fdd4c9a80d6faebf8506849e33bce0/validator/compliesWith)
 rose from 13 to 24 and then to 25 with explicit contained ValueSets.
 One difference remains. The validator permits a closed set of slices to
 omit an optional slice where the recorded Java outcome rejects the claim.
@@ -570,7 +593,7 @@ omit an optional slice where the recorded Java outcome rejects the claim.
 These changes were checked against saved OperationOutcomes from a local
 Java validator 7.0.4 run (`26ac5363b325`, `-no-http-access -tx n/a
 -allow-example-urls=true`). The local run used available supporting resources,
-profiles and supported case options. Of the 920 checks above, 116 required
+profiles and supported case options. Of the 920 checks on 13 December, 116 required
 unsupported configurations and 10 produced no usable Java outcome. For the
 remaining 794, agreement rose from 658 to 669 after the profile checks, to 673
 after the terminology checks, to 678 after the XHTML checks, to 681 after the

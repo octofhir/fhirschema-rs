@@ -950,6 +950,7 @@ impl FhirValidator {
                 self.check_definition(resource, &mut errors).await;
             }
             if schema.is_resource {
+                self.check_contained_imports(resource, &mut errors, &root_path);
                 self.check_resource_fields(&root_path, resource, &mut errors, &root_path, 0)
                     .await;
             }
@@ -3079,6 +3080,9 @@ impl FhirValidator {
                 } else {
                     None
                 };
+                if embedded.is_some() && matches!(scope, Scope::Resource { contained: false }) {
+                    self.check_contained_imports(value, errors, path);
+                }
                 let owner = if matches!(scope, Scope::Resource { .. }) {
                     embedded
                         .as_deref()

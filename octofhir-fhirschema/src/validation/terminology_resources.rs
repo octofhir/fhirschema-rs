@@ -139,3 +139,68 @@ impl FhirValidator {
         }
     }
 }
+
+impl FhirValidator {
+    /// A contained ValueSet can import a sibling. Each independent resource
+    /// (including a Bundle entry) owns a separate set of local identifiers.
+    pub(super) fn check_contained_imports(
+        &self,
+        owner: &Value,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        let children = owner["contained"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        let mut ids = None;
+        let mut check = |vs: &Value, location: &str| {
+            for side in ["include", "exclude"] {
+                for (i, clause) in vs["compose"][side]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .enumerate()
+                {
+                    for (j, import) in clause["valueSet"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .enumerate()
+                    {
+                        let Some(id) = import
+                            .as_str()
+                            .and_then(|s| s.strip_prefix('#'))
+                            .filter(|id| !id.is_empty())
+                        else {
+                            continue;
+                        };
+                        let targets = ids.get_or_insert_with(|| {
+                            children
+                                .iter()
+                                .filter_map(|r| r["id"].as_str())
+                                .collect::<std::collections::HashSet<_>>()
+                        });
+                        if !targets.contains(id) {
+                            errors.push(self.structural_issue(
+                                Code::InvalidValue,
+                                &format!("{location}.compose.{side}[{i}].valueSet[{j}]"),
+                                format!(
+                                    "ValueSet import '#{id}' has no matching contained resource"
+                                ),
+                            ));
+                        }
+                    }
+                }
+            }
+        };
+        if owner["resourceType"] == "ValueSet" {
+            check(owner, path);
+        }
+        for (i, child) in children.iter().enumerate() {
+            if child["resourceType"] == "ValueSet" {
+                check(child, &format!("{path}.contained[{i}]"));
+            }
+        }
+    }
+}
