@@ -81,23 +81,36 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **826 of 920**
-checks (89.78%). Error counts matched on 722 checks.
+The default run agreed with the pinned HL7 expectations on **830 of 920**
+checks (90.22%). Error counts matched on 726 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 546 | 53 | 9 | 118 |
+| R4 | 608 | 550 | 49 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
 | R5 | 304 | 273 | 30 | 1 | 32 |
-| Total | 920 | 826 | 84 | 10 | 151 |
+| Total | 920 | 830 | 80 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 772 | 81 | 10 | 113 |
+| Base | 863 | 776 | 77 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## SDC launch context
+
+The four newly matching checks use the same R4 QuestionnaireResponse with
+different launch inputs. A supplied Patient can disable an answered item.
+A missing named file, a non-resource and a resource of the wrong type each
+produce a context issue. All seven launch scenarios now match the pinned
+verdicts and error counts. No check lost agreement or coverage.
+
+The separate contextual Java run excludes these cases because of unsupported
+package and launch settings. It remains at 725 of 794. The isolated run
+without launch resources remains at 588 of 773. Neither comparison starts
+a new JVM.
 
 ## Extension contexts, contained bindings and supplements
 
@@ -654,6 +667,18 @@ Without the feature, only like codes are compared numerically. Display labels
 alone do not establish a unit. A bound lacking comparable coded units raises an
 issue. A quantity carrying a comparator does not represent a single point
 and is left out of numeric range checks.
+
+For a trusted form, use `validate_with_launch_context` to supply resources by
+the names declared in SDC launchContext. The caller resolves the inputs.
+Omit names that are unavailable, or pass JSON null to indicate an explicit
+load failure. Undeclared names are ignored. The validator passes named
+resources only to this response's enableWhenExpression checks.
+
+With a configured evaluator, the FHIRPath focus is the response. Only an
+explicit false disables an item. Enable `QrStrictness::disabled_answered`
+to report answers on disabled items. Expressions run once per question
+definition, so this covers launch-based conditions shared across repetitions.
+It does not supply a separate expression focus per repeated answer.
 
 Each repeated group and each answer provides a separate scope for child questions.
 The nearest enclosing answer scope takes precedence for `enableWhen`.

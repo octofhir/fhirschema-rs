@@ -458,6 +458,13 @@ async fn validate_library(
     schema_names: &[String],
 ) -> Result<OctofhirCliOutput> {
     let result = validator.validate(resource, schema_names.to_vec()).await;
+    library_output(result, schema_names)
+}
+
+fn library_output(
+    result: octofhir_fhirschema::ValidationResult,
+    schema_names: &[String],
+) -> Result<OctofhirCliOutput> {
     let unknown = FhirSchemaErrorCode::UnknownSchema.to_string();
     ensure!(
         !result

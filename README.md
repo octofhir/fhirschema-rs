@@ -65,6 +65,31 @@ a trusted service. The [network smoke test](docs/OFFICIAL_VALIDATION.md#extensio
 uses synthetic inputs. See [the offline validation rules](docs/OFFICIAL_VALIDATION.md#questionnaire-answers)
 for precision, scope and terminology limits.
 
+### Supply a patient to an SDC questionnaire
+
+In the current checkout, a trusted Questionnaire can declare a Patient as a
+launch context named `patient`. Its FHIRPath expression `%patient.active = true`
+can then control whether an item is enabled. Configure a FHIRPath evaluator and
+a Questionnaire provider on the validator first, or use a contained form.
+
+```rust
+use octofhir_fhirschema::QrStrictness;
+use std::{collections::HashMap, sync::Arc};
+
+let validator = validator.with_questionnaire_strictness(QrStrictness {
+    disabled_answered: true,
+    ..Default::default()
+});
+let context = HashMap::from([("patient".to_owned(), Arc::new(patient))]);
+let result = validator.validate_with_launch_context(
+    &response, vec!["QuestionnaireResponse".to_owned()], &context,
+).await;
+```
+
+The context belongs to this call. The ordinary `validate` method never reuses
+the patient. See [scope and limits](docs/OFFICIAL_VALIDATION.md#questionnaire-answers)
+for repeated questions and unavailable resources.
+
 ## Project Structure
 
 - **`octofhir-fhirschema`** - Main library crate with core functionality

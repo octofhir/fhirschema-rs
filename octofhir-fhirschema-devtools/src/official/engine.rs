@@ -94,6 +94,7 @@ impl Engine {
             .chain(run.profile.into_iter().flat_map(|p| &p.supporting));
         if run.profile.is_none()
             && files.clone().next().is_none()
+            && run.case.launch_context.is_empty()
             && run.case.examples
             && !run.case.security_checks
             && !run.case.no_html_in_markdown
@@ -151,7 +152,23 @@ impl Engine {
         for guide in guides {
             local = local.with_implementation_guide(&guide);
         }
-        validate_library(&local, resource, &names).await
+        if run.case.launch_context.is_empty() {
+            return validate_library(&local, resource, &names).await;
+        }
+        let mut context = HashMap::new();
+        for (name, file) in &run.case.launch_context {
+            let path = fixture(root, file)?;
+            let value = if path.try_exists()? {
+                read_json(root, file)?
+            } else {
+                Value::Null
+            };
+            context.insert(name.clone(), Arc::new(value));
+        }
+        let result = local
+            .validate_with_launch_context(resource, names.clone(), &context)
+            .await;
+        super::library_output(result, &names)
     }
 }
 
@@ -262,5 +279,71 @@ mod tests {
         for release in [FhirVersion::R5, FhirVersion::R6] {
             assert_eq!(endpoint(release, &args), Some("https://tx.fhir.org/r5"));
         }
+    }
+}
+
+#[cfg(test)]
+mod launch_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[tokio::test]
+    async fn declared_launch_resources_are_scoped_to_one_response() {
+        let model = Arc::new(octofhir_fhirschema::EmbeddedSchemaProvider::r4());
+        let engine = FhirPathEngine::new(
+            Arc::new(octofhir_fhirpath::create_function_registry()),
+            model,
+        )
+        .await
+        .unwrap();
+        let mut forms = MapQuestionnaireProvider::default();
+        let url = "https://test.org/Questionnaire/visit";
+        forms.add(json!({"resourceType":"Questionnaire","url":url,"status":"active",
+            "extension":[{"url":"http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-launchContext",
+                "extension":[{"url":"name","valueCoding":{"code":"patient"}},{"url":"type","valueCode":"Patient"}]}],
+            "item":[{"linkId":"group","type":"group","item":[{"linkId":"visit","type":"boolean",
+                "extension":[{"url":"http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression",
+                     "valueExpression":{"language":"text/fhirpath","expression":"%patient.active = true"}}]}]}]}));
+        let v = FhirValidator::from_embedded(FhirVersion::R4, Some(Arc::new(engine)))
+            .with_questionnaire_provider(Arc::new(forms))
+            .with_questionnaire_strictness(QrStrictness::java_like());
+        let qr = json!({"resourceType":"QuestionnaireResponse","questionnaire":url,"status":"completed",
+            "item":[{"linkId":"group","item":[{"linkId":"visit","answer":[{"valueBoolean":false}]}]}]});
+        for (key, resource, valid) in [
+            (
+                "patient",
+                json!({"resourceType":"Patient","active":false}),
+                false,
+            ),
+            (
+                "other",
+                json!({"resourceType":"Patient","active":false}),
+                true,
+            ),
+            (
+                "patient",
+                json!({"resourceType":"Patient","active":true}),
+                true,
+            ),
+            (
+                "patient",
+                json!({"resourceType":"Practitioner","active":false}),
+                false,
+            ),
+            ("patient", Value::Null, false),
+            ("patient", json!({"active":false}), false),
+        ] {
+            let context = HashMap::from([(key.into(), Arc::new(resource))]);
+            let result = v
+                .validate_with_launch_context(&qr, vec!["QuestionnaireResponse".into()], &context)
+                .await;
+            assert_eq!(result.valid, valid, "{result:?}");
+            assert_eq!(result.errors.len(), usize::from(!valid), "{result:?}");
+        }
+        assert!(
+            v.validate(&qr, vec!["QuestionnaireResponse".into()])
+                .await
+                .valid
+        );
     }
 }

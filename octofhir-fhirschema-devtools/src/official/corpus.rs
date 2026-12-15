@@ -131,6 +131,8 @@ pub struct TestCase {
     pub security_checks: bool,
     #[serde(default = "enabled")]
     pub examples: bool,
+    #[serde(rename = "launch-context", default)]
+    pub launch_context: std::collections::HashMap<String, String>,
     #[serde(rename = "noHtmlInMarkdown", default)]
     pub no_html_in_markdown: bool,
     #[serde(rename = "use-test", default = "enabled")]

@@ -7,12 +7,13 @@
 //! Required, unknown and disabled items are controlled by [`QrStrictness`].
 
 mod derivation;
+pub(super) mod launch;
 mod limits;
 mod options;
 mod terminology;
 pub(super) use terminology::{AnswerCheck, check_codes};
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -114,7 +115,15 @@ pub fn validate_questionnaire_response(
     strictness: QrStrictness,
     errors: &mut Vec<ValidationError>,
 ) {
-    validate_with_model(qr, questionnaire, strictness, None, false, errors);
+    validate_with_model(
+        qr,
+        questionnaire,
+        strictness,
+        None,
+        false,
+        &HashSet::new(),
+        errors,
+    );
 }
 
 pub(super) fn validate_with_model(
@@ -123,6 +132,7 @@ pub(super) fn validate_with_model(
     strictness: QrStrictness,
     release: Option<crate::FhirVersion>,
     remote: bool,
+    disabled: &HashSet<String>,
     errors: &mut Vec<ValidationError>,
 ) -> Vec<AnswerCheck> {
     let mut checks = Vec::new();
@@ -132,6 +142,7 @@ pub(super) fn validate_with_model(
     }
     Response {
         checks: remote.then_some(&mut checks),
+        disabled,
         release,
         form: questionnaire,
         scopes: vec![answers],
@@ -151,6 +162,7 @@ type AnswerIndex<'a> = HashMap<&'a str, Vec<&'a serde_json::Map<String, JsonValu
 
 struct Response<'a, 'e> {
     checks: Option<&'e mut Vec<AnswerCheck>>,
+    disabled: &'e HashSet<String>,
     release: Option<crate::FhirVersion>,
     form: &'a JsonValue,
     scopes: Vec<AnswerIndex<'a>>,
@@ -278,7 +290,7 @@ impl<'a> Response<'a, '_> {
                 item_type: question["type"].as_str().unwrap_or(""),
             };
             let matches = by_id.remove(id).unwrap_or_default();
-            let enabled = item_enabled(obj, &self.scopes);
+            let enabled = !self.disabled.contains(id) && item_enabled(obj, &self.scopes);
             let count = q.check_occurrences(
                 &matches,
                 path,

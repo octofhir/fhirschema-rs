@@ -745,6 +745,7 @@ impl FhirValidator {
             None,
             schema_names,
             known_references,
+            None,
             0,
             &mut visited,
         )
@@ -765,8 +766,33 @@ impl FhirValidator {
             Some(resource),
             schema_names,
             known_references,
+            None,
             0,
             &mut visited,
+        )
+        .await
+    }
+
+    /// Validate a response with SDC launch resources scoped to this call.
+    /// Supply names without the percent prefix. Only variables declared by
+    /// the resolved Questionnaire are used. Pass JSON null for an explicitly
+    /// supplied resource that could not be loaded. Omit unavailable contexts.
+    /// Use only trusted forms and configure a FHIRPath evaluator plus
+    /// QrStrictness::disabled_answered to flag answers to disabled items.
+    pub async fn validate_with_launch_context(
+        &self,
+        resource: &JsonValue,
+        schema_names: Vec<String>,
+        context: &HashMap<String, Arc<JsonValue>>,
+    ) -> ValidationResult {
+        self.validate_impl(
+            resource,
+            None,
+            schema_names,
+            None,
+            Some(context),
+            0,
+            &mut HashSet::new(),
         )
         .await
     }
@@ -775,12 +801,14 @@ impl FhirValidator {
     /// references already being dereferenced on the current path (`visited`).
     /// Both support `targetProfile` conformance: `depth` bounds how far the
     /// transitive check descends, `visited` breaks reference cycles.
+    #[allow(clippy::too_many_arguments)]
     async fn validate_impl(
         &self,
         resource: &JsonValue,
         shared_resource: Option<&Arc<JsonValue>>,
         schema_names: Vec<String>,
         known_references: Option<&std::collections::HashSet<String>>,
+        launch_context: Option<&HashMap<String, Arc<JsonValue>>>,
         depth: usize,
         visited: &mut HashSet<String>,
     ) -> ValidationResult {
@@ -949,12 +977,25 @@ impl FhirValidator {
             && let Some(canonical) = resource["questionnaire"].as_str()
             && let Some(questionnaire) = self.resolve_questionnaire(resource, canonical).await
         {
+            let disabled = if let Some(context) = launch_context {
+                questionnaire::launch::disabled_items(
+                    &questionnaire,
+                    variables.get("rootResource"),
+                    self.fhirpath_evaluator.as_deref(),
+                    context,
+                    &mut errors,
+                )
+                .await
+            } else {
+                HashSet::new()
+            };
             let checks = questionnaire::validate_with_model(
                 resource,
                 &questionnaire,
                 self.questionnaire_strictness,
                 self.core_release,
                 self.questionnaire_terminology.is_some(),
+                &disabled,
                 &mut errors,
             );
             if let Some(service) = self.questionnaire_terminology.as_deref() {
@@ -1286,6 +1327,7 @@ impl FhirValidator {
                 body,
                 Some(body),
                 vec![target.clone()],
+                None,
                 None,
                 depth + 1,
                 visited,
