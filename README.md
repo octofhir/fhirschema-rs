@@ -18,6 +18,27 @@ precompiled schemas for R4 through R6. The local validator can run offline.
 [Try an R4 resource in the browser](https://octofhir.com/try/#validate)
 or use the [tested Rust examples](octofhir-fhirschema/README.md).
 
+## Validate locally without a Rust build
+
+Install the [standalone OctoFHIR CLI](https://github.com/octofhir/fhir-toolbox/tree/main/cli)
+on macOS or Linux with Homebrew. Native archives also cover Windows.
+
+```sh
+brew install octofhir/tap/octofhir
+printf '%s\n' '{"resourceType":"Patient","birthDate":"2000-01-01"}' | octofhir --offline validate - --fhir r4
+```
+
+The [shared R4 example](https://github.com/octofhir/.github/tree/main/examples/patient-r4)
+checks the same Patient with the CLI and WebAssembly. Remove the birth date to
+see why base R4 can succeed while a local profile fails. The
+[conformance dashboard](https://github.com/octofhir/.github/tree/main/reports)
+lists agreements, discrepancies and skipped checks separately.
+
+For Rust applications that process many resources, see the
+[streaming example on main](octofhir-fhirschema/README.md#validate-a-stream-against-a-fixed-model).
+The prepared validation API is unreleased. Use an independent model for each
+guide version and keep its providers fixed for the duration of the stream.
+
 ## Check the validator
 
 Run `just official-fhir-runner` to compare JSON validation with the Java outcomes
