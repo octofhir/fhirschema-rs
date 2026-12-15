@@ -110,3 +110,23 @@ async fn an_embedded_type_must_resolve_to_a_resource_and_never_to_a_canonical() 
         assert!(!result.valid, "accepted {kind}");
     }
 }
+
+#[tokio::test]
+async fn custom_resource_specializations_can_supply_only_a_snapshot() {
+    let doc = json!({"resourceType":"StructureDefinition","url":"https://example.org/StructureDefinition/Widget","name":"Widget","status":"active","kind":"resource","type":"Widget","derivation":"specialization","baseDefinition":"http://hl7.org/fhir/StructureDefinition/DomainResource",
+      "snapshot":{"element":[{"path":"Widget"},{"path":"Widget.active","min":1,"max":"1","type":[{"code":"boolean"}]},{"path":"Widget.name","max":"*","type":[{"code":"string"}]}]}});
+    let mut schemas = get_schemas(FhirVersion::R5).clone();
+    let schema =
+        octofhir_fhirschema::translate(serde_json::from_value(doc).unwrap(), None).unwrap();
+    schemas.insert("Widget".into(), schema);
+    let v = FhirValidator::from_schemas(schemas, None);
+    let good = json!({"resourceType":"Widget","id":"w","active":true,"name":["a","b"]});
+    let result = validate(&v, &good).await;
+    assert!(result.valid, "{:?}", result.errors);
+    for bad in [
+        json!({"resourceType":"Widget"}),
+        json!({"resourceType":"Widget","active":"true"}),
+    ] {
+        assert!(!validate(&v, &bad).await.valid);
+    }
+}

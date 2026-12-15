@@ -96,6 +96,7 @@ impl Engine {
             return validate_library(&self.validator, resource, &names).await;
         }
         let mut schemas = self.core.clone();
+        let mut guides = Vec::new();
         let mut forms = MapQuestionnaireProvider::default();
         let mut interfaces = StructureInterfaces::default();
         let mut terms = LocalTerminology::default();
@@ -106,6 +107,7 @@ impl Engine {
                     insert_profile(self.version, &mut schemas, &mut interfaces, doc)
                         .with_context(|| format!("supporting profile {file}"))?;
                 }
+                Some("ImplementationGuide") => guides.push(doc),
                 Some("Questionnaire") => forms.add(doc),
                 Some("CodeSystem" | "ValueSet") => terms.register(&doc),
                 _ => {}
@@ -129,10 +131,13 @@ impl Engine {
                 names.push(url);
             }
         }
-        let local = validator(schemas, &self.fhirpath, forms, self.tx.as_ref())
+        let mut local = validator(schemas, &self.fhirpath, forms, self.tx.as_ref())
             .with_core_release(self.version)
             .with_structure_interfaces(interfaces)
             .with_local_terminology(Arc::new(terms));
+        for guide in guides {
+            local = local.with_implementation_guide(&guide);
+        }
         validate_library(&local, resource, &names).await
     }
 }

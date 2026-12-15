@@ -149,3 +149,53 @@ impl FhirValidator {
         }
     }
 }
+
+impl FhirValidator {
+    /// Check both system-wide and resource-specific search declarations.
+    pub(super) fn check_capability_search(
+        &self,
+        statement: &Value,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+    ) {
+        let Some(release) = self.core_release else {
+            return;
+        };
+        let mut check = |owner: &Value, base: &str| {
+            for (i, param) in owner["searchParam"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .enumerate()
+            {
+                if let Some(url) = param["definition"].as_str()
+                    && let Some((kind, _)) = parent(release, url)
+                    && param["type"].as_str().is_some_and(|ty| ty != kind)
+                {
+                    errors.push(self.structural_issue(
+                        Code::InvalidValue,
+                        &format!("{base}.searchParam[{i}].type"),
+                        format!("Search parameter {url} requires type '{kind}'"),
+                    ));
+                }
+            }
+        };
+        for (i, rest) in statement["rest"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            let at = format!("{path}.rest[{i}]");
+            check(rest, &at);
+            for (j, resource) in rest["resource"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .enumerate()
+            {
+                check(resource, &format!("{at}.resource[{j}]"));
+            }
+        }
+    }
+}

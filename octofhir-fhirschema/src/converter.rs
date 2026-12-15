@@ -98,18 +98,22 @@ fn determine_class(structure_definition: &StructureDefinition) -> String {
     structure_definition.kind.clone()
 }
 
-fn get_differential(structure_definition: &StructureDefinition) -> Vec<StructureDefinitionElement> {
-    structure_definition
-        .differential
-        .as_ref()
-        .map(|d| {
-            d.element
-                .iter()
-                .filter(|e| e.path.contains('.'))
-                .cloned()
-                .collect()
-        })
-        .unwrap_or_default()
+// A snapshot-only specialization declares its own resource fields.
+// A differential, including an explicitly empty one, remains authoritative.
+fn conversion_elements(sd: &StructureDefinition) -> Vec<StructureDefinitionElement> {
+    let rows = match (&sd.differential, &sd.snapshot) {
+        (Some(diff), _) => &diff.element,
+        (None, Some(snapshot))
+            if sd.derivation.as_deref() == Some("specialization") && sd.kind == "resource" =>
+        {
+            &snapshot.element
+        }
+        _ => return Vec::new(),
+    };
+    rows.iter()
+        .filter(|e| e.path.contains('.'))
+        .cloned()
+        .collect()
 }
 
 /// Whether a slice, when its slicing root is not in the differential, also constrains the element
@@ -285,7 +289,7 @@ pub fn translate(
     }
 
     let header = build_resource_header(&structure_definition, context.as_ref());
-    let elements = get_differential(&structure_definition);
+    let elements = conversion_elements(&structure_definition);
 
     // Sort elements by path hierarchy to ensure BackboneElement children are contiguous
     let elements = sort_elements_by_path(elements);

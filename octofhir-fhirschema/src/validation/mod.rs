@@ -14,6 +14,7 @@
 mod attachment;
 mod bounds;
 mod bundle;
+mod guides;
 mod json_input;
 pub use json_input::{ResourceJsonError, SourceIssue, parse_resource_json};
 mod local_terminology;
@@ -426,6 +427,7 @@ pub struct FhirValidator {
     /// Which QuestionnaireResponse convention checks to enforce.
     questionnaire_strictness: questionnaire::QrStrictness,
     questionnaire_terminology: Option<Arc<dyn TerminologyService>>,
+    global_profiles: HashMap<String, Vec<String>>,
     core_release: Option<crate::FhirVersion>,
     /// When true, references carrying a `targetProfile` are dereferenced (via
     /// the reference resolver) and the referenced resource is validated for
@@ -457,6 +459,7 @@ impl FhirValidator {
             questionnaire_provider: None,
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
+            global_profiles: HashMap::new(),
             core_release: None,
             check_target_profile: false,
             max_reference_depth: DEFAULT_MAX_REFERENCE_DEPTH,
@@ -479,6 +482,7 @@ impl FhirValidator {
             questionnaire_provider: None,
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
+            global_profiles: HashMap::new(),
             core_release: None,
             check_target_profile: false,
             max_reference_depth: DEFAULT_MAX_REFERENCE_DEPTH,
@@ -838,7 +842,7 @@ impl FhirValidator {
                 self.check_definition(resource, &mut errors).await;
             }
             if schema.is_resource {
-                self.check_resource_fields(&root_path, resource, &mut errors, &root_path)
+                self.check_resource_fields(&root_path, resource, &mut errors, &root_path, 0)
                     .await;
             }
             if schema.is_resource && root_path == "Bundle" {

@@ -142,3 +142,27 @@ async fn resource_search_parameters_can_narrow_to_concrete_types_and_inherit_fie
         assert!(fields(&v, &sp).await.is_empty());
     }
 }
+
+#[tokio::test]
+async fn capability_search_types_follow_the_referenced_definition() {
+    let v = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let parameter = json!({"name":"identifier","type":"string","definition":"http://hl7.org/fhir/SearchParameter/Patient-identifier|4.0.1"});
+    let mut input = json!({"resourceType":"CapabilityStatement","status":"active","date":"2026-12-15","kind":"requirements","fhirVersion":"4.0.1","format":["json"],"rest":[{"mode":"server","searchParam":[parameter],"resource":[{"type":"Patient","searchParam":[parameter]}]}]});
+    let validator = &v;
+    let check = |doc: Value| async move {
+        validator
+            .validate(&doc, vec!["CapabilityStatement".into()])
+            .await
+            .errors
+    };
+    let errors = check(input.clone()).await;
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for e in errors {
+        assert_eq!(e.error_type, "FS1014");
+        assert_eq!(e.path.last(), Some(&json!("type")));
+    }
+    input["rest"][0]["searchParam"][0]["type"] = json!("token");
+    input["rest"][0]["resource"][0]["searchParam"][0]["definition"] =
+        json!("http://hl7.org/fhir/SearchParameter/Patient-identifier|5.0.0");
+    assert!(check(input).await.is_empty());
+}

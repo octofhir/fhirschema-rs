@@ -80,23 +80,41 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **803 of 920**
-checks (87.28%). Error counts matched on 704 checks.
+The default run agreed with the pinned HL7 expectations on **807 of 920**
+checks (87.72%). Error counts matched on 706 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 531 | 62 | 15 | 118 |
+| R4 | 608 | 534 | 59 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 265 | 37 | 2 | 32 |
-| Total | 920 | 803 | 100 | 17 | 151 |
+| R5 | 304 | 266 | 37 | 1 | 32 |
+| Total | 920 | 807 | 97 | 16 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 752 | 94 | 17 | 113 |
-| Profile | 57 | 51 | 6 | 0 | 38 |
+| Base | 863 | 755 | 92 | 16 | 113 |
+| Profile | 57 | 52 | 5 | 0 | 38 |
+
+## Global profiles, resource snapshots and search declarations
+
+Four verdicts gained agreement with both the pinned expectations and the
+saved contextual Java outcomes. No check lost agreement or coverage.
+The isolated comparison gained one match (`capstmt.json`), reaching 591 of
+773 with 506 matching error counts.
+
+- `FhirValidator::with_implementation_guide` registers structural profiles
+  from an explicitly supplied guide's `global` entries. Both checks for
+  `conformsto-ig-bundle.json` now detect the missing Patient birth date.
+  These results do not establish full FHIRPath `conformsTo()` support for
+  guides. Profiles must be available locally through the schema provider.
+- Resource specializations without a differential use their snapshot.
+  The R5 `custom-resource.json` check now accepts the declared fields.
+- With a core release selected, the validator compares system and resource
+  search declarations against known core SearchParameter types. This catches
+  the inconsistent declaration in `capstmt.json`.
 
 ## JSON source checks
 
@@ -419,9 +437,10 @@ to 690 after resolving local codes and scopes, to 692 with the updated
 FHIRPath engine, to 695 with local filters and required bindings, to
 699 after checking inherited constraints and choice paths, to 701 after
 checking version-specific targets and to 706 with search parameter
-and reference answer checks, to 707 after checking extension slicing, and to **709**
-after checking the JSON source.
-No verdict lost agreement. Error counts matched on 637. These results are
+and reference answer checks, to 707 after checking extension slicing, to 709
+after checking the JSON source and to **713** after the guide, snapshot and
+search declaration checks.
+No verdict lost agreement. Error counts matched on 639. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

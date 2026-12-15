@@ -1,0 +1,77 @@
+//! Structural rules from explicitly supplied ImplementationGuide.global entries.
+use super::{FhirSchemaErrorCode as Code, FhirValidator, ValidationError};
+use serde_json::Value;
+
+impl FhirValidator {
+    /// Apply global structural profiles to matching root and embedded resources.
+    /// Supply trusted guides explicitly. Profiles must be available through the
+    /// schema provider. This does not load packages or interpret conformsTo().
+    pub fn with_implementation_guide(mut self, guide: &Value) -> Self {
+        if guide["resourceType"] != "ImplementationGuide" {
+            return self;
+        }
+        for entry in guide["global"].as_array().into_iter().flatten() {
+            if let (Some(kind), Some(profile)) = (entry["type"].as_str(), entry["profile"].as_str())
+                && !kind.is_empty()
+                && !profile.is_empty()
+            {
+                let profiles = self.global_profiles.entry(kind.to_owned()).or_default();
+                if !profiles.iter().any(|p| p == profile) {
+                    profiles.push(profile.to_owned());
+                }
+            }
+        }
+        self
+    }
+
+    pub(super) async fn check_global_profile(
+        &self,
+        kind: &str,
+        canonical: &str,
+        resource: &Value,
+        errors: &mut Vec<ValidationError>,
+        path: &str,
+        first_issue: usize,
+    ) {
+        let (url, pin) = canonical
+            .split_once('|')
+            .map_or((canonical, None), |(u, v)| (u, Some(v)));
+        let resolved = if let Some(version) = pin {
+            self.compiler
+                .schema_provider()
+                .get_schema_by_url(url)
+                .await
+                .is_some_and(|definition| definition.version.as_deref() == Some(version))
+        } else {
+            true
+        };
+        if resolved
+            && let Ok(profile) = self.compiler.compile(url).await
+            && profile.url == url
+            && profile.is_resource
+            && profile.type_name == kind
+        {
+            let mut issues = Vec::new();
+            self.validate_resource(resource, &profile, &mut issues, path);
+            // A global rule can also be an explicit profile or inherit an
+            // error already reported while walking the base resource.
+            for mut issue in issues {
+                // Earlier Bundle entries have distinct paths.
+                if !errors[first_issue..].iter().any(|e| {
+                    e.path == issue.path
+                        && e.error_type == issue.error_type
+                        && e.message == issue.message
+                }) {
+                    issue.schema_path = Some(vec![Value::String(canonical.to_owned())]);
+                    errors.push(issue);
+                }
+            }
+        } else {
+            errors.push(self.structural_issue(
+                Code::UnknownSchema,
+                path,
+                format!("Global profile '{canonical}' could not be resolved for {kind}"),
+            ));
+        }
+    }
+}

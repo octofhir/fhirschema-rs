@@ -344,3 +344,36 @@ async fn extension_discriminators_check_simple_fields_once_across_views() {
         }
     }
 }
+
+#[tokio::test]
+async fn guide_globals_apply_at_each_resource_boundary_and_honor_version_pins() {
+    let target = profile("Target", json!([{"path":"Patient.birthDate","min":1}]));
+    let guide = json!({"resourceType":"ImplementationGuide","global":[{"type":"Patient","profile":format!("{TARGET}|1.0")}]});
+    let v = validator(std::slice::from_ref(&target))
+        .with_implementation_guide(&guide)
+        .with_implementation_guide(&guide);
+    let patient = json!({"resourceType":"Patient"});
+    let result = v
+        .validate(&patient, vec!["Patient".into(), TARGET.into()])
+        .await;
+    assert_eq!(result.errors.len(), 1, "{:?}", result.errors);
+    let bundle = json!({"resourceType":"Bundle","type":"collection","entry":[
+        {"resource":{"resourceType":"Patient","birthDate":"2000-01-01"}},
+        {"resource":{"resourceType":"Organization"}},
+        {"resource":patient}
+    ]});
+    let result = v.validate(&bundle, vec!["Bundle".into()]).await;
+    assert_eq!(result.errors.len(), 1, "{:?}", result.errors);
+    assert_eq!(result.errors[0].path[1], json!("entry[2]"));
+    assert_eq!(
+        result.errors[0].schema_path,
+        Some(vec![json!(format!("{TARGET}|1.0"))])
+    );
+    let mut wrong = guide;
+    wrong["global"][0]["profile"] = json!(format!("{TARGET}|9.0"));
+    let result = validator(&[target])
+        .with_implementation_guide(&wrong)
+        .validate(&patient, vec!["Patient".into()])
+        .await;
+    assert_eq!(result.errors[0].error_type, "FS1002");
+}

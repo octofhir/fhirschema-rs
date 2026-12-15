@@ -65,8 +65,16 @@ impl FhirValidator {
         resource: &JsonValue,
         errors: &mut Vec<ValidationError>,
         path: &str,
+        first_issue: usize,
     ) {
+        if let Some(profiles) = self.global_profiles.get(kind) {
+            for profile in profiles {
+                self.check_global_profile(kind, profile, resource, errors, path, first_issue)
+                    .await;
+            }
+        }
         match kind {
+            "CapabilityStatement" => self.check_capability_search(resource, errors, path),
             "SearchParameter" => self.check_search_parameter(resource, errors, path),
             "Questionnaire" => self.check_derivations(resource, errors, path).await,
             "ValueSet"
@@ -207,8 +215,10 @@ impl FhirValidator {
         }
         match self.compiler.compile(kind).await {
             Ok(schema) if schema.is_resource && !matches!(kind, "Resource" | "DomainResource") => {
+                let first_issue = errors.len();
                 self.validate_resource(value, &schema, errors, path);
-                self.check_resource_fields(kind, value, errors, path).await;
+                self.check_resource_fields(kind, value, errors, path, first_issue)
+                    .await;
                 if kind == "Bundle" {
                     self.validate_bundle(value, errors, path).await;
                 }
