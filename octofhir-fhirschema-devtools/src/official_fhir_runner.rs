@@ -18,6 +18,7 @@ use anyhow::{Context, Result, bail, ensure};
 use clap::{Parser, ValueEnum};
 use corpus::{Profile, TestCase, ensure_test_cases, fixture, load_manifest};
 use engine::Engine;
+use octofhir_fhirschema::validation::{ResourceJsonError, parse_resource_json};
 use octofhir_fhirschema::{FhirValidator, FhirVersion, validation::FhirSchemaErrorCode};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -387,7 +388,28 @@ async fn compare(
     let result: Result<OctofhirCliOutput> = async {
         let path = fixture(root, &case.file)?;
         let source = fs::read_to_string(&path).context("unreadable resource")?;
-        let resource = parse_test_resource_json(&source, case).context("unparseable JSON")?;
+        let resource = match parse_test_resource_json(&source, case, run.version) {
+            Ok(resource) => resource,
+            Err(ResourceJsonError::Syntax(error)) => return Err(error).context("unparseable JSON"),
+            Err(ResourceJsonError::Invalid(issues)) => {
+                if let Some(bin) = cli {
+                    return validate_cli(bin, &path, args.octofhir_profile_mode);
+                }
+                return Ok(OctofhirCliOutput {
+                    schema_names: Vec::new(),
+                    valid: false,
+                    error_count: issues.len(),
+                    errors: issues
+                        .into_iter()
+                        .map(|issue| IssueSummary {
+                            error_type: FhirSchemaErrorCode::InvalidValue.to_string(),
+                            message: Some(issue.to_string()),
+                            path: Vec::new(),
+                        })
+                        .collect(),
+                });
+            }
+        };
         let kind = resource_type(&resource).map_err(anyhow::Error::msg)?;
         if let Some(bin) = cli {
             return validate_cli(bin, &path, args.octofhir_profile_mode);
@@ -531,18 +553,15 @@ fn resource_type(resource: &Value) -> std::result::Result<String, String> {
 fn parse_test_resource_json(
     source: &str,
     case: &TestCase,
-) -> std::result::Result<Value, serde_json::Error> {
+    version: FhirVersion,
+) -> std::result::Result<Value, ResourceJsonError> {
     let source = source.strip_prefix('\u{feff}').unwrap_or(source);
-    if let Ok(resource) = serde_json::from_str(source) {
-        return Ok(resource);
-    }
-    if case.allow_comments {
-        let without_comments = strip_json_line_comments(source);
-        if let Ok(resource) = serde_json::from_str(&without_comments) {
-            return Ok(resource);
+    match parse_resource_json(source, version) {
+        Err(ResourceJsonError::Syntax(_)) if case.allow_comments => {
+            parse_resource_json(&strip_json_line_comments(source), version)
         }
+        result => result,
     }
-    serde_json::from_str(source)
 }
 
 fn strip_json_line_comments(source: &str) -> String {

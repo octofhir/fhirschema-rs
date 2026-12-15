@@ -14,6 +14,8 @@
 mod attachment;
 mod bounds;
 mod bundle;
+mod json_input;
+pub use json_input::{ResourceJsonError, SourceIssue, parse_resource_json};
 mod local_terminology;
 pub use local_terminology::LocalTerminology;
 pub mod compiled;

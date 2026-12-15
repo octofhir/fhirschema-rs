@@ -80,23 +80,38 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **801 of 920**
-checks (87.07%). Error counts matched on 702 checks.
+The default run agreed with the pinned HL7 expectations on **803 of 920**
+checks (87.28%). Error counts matched on 704 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | R4 | 608 | 531 | 62 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 263 | 39 | 2 | 32 |
-| Total | 920 | 801 | 102 | 17 | 151 |
+| R5 | 304 | 265 | 37 | 2 | 32 |
+| Total | 920 | 803 | 100 | 17 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 750 | 96 | 17 | 113 |
+| Base | 863 | 752 | 94 | 17 | 113 |
 | Profile | 57 | 51 | 6 | 0 | 38 |
+
+## JSON source checks
+
+Compared with [fe74203](https://github.com/octofhir/fhirschema-rs/commit/fe742039437939176640c278856d503f9b40b7f3),
+`patient-duplicate.json` and `obs-decimal.json` now agree with the recorded
+and contextual verdicts and error counts. Isolated agreement reached 590
+of 773. No verdict regressed or changed skip status.
+
+The library runner calls `validation::parse_resource_json(source, release)`
+before model validation. It checks [unique object keys](https://hl7.org/fhir/R5/json.html)
+after decoding escapes and counts digits in the original numeric tokens
+for [R5](https://hl7.org/fhir/R5/datatypes.html#decimal) and R6. Source
+errors report byte offsets. Passing an already parsed JSON value directly
+to the validator cannot recover duplicate keys or discarded trailing zeros.
+The external CLI mode still uses the external validator's own parser.
 
 ## Extension slicing and optional terminology
 
@@ -400,8 +415,9 @@ to 690 after resolving local codes and scopes, to 692 with the updated
 FHIRPath engine, to 695 with local filters and required bindings, to
 699 after checking inherited constraints and choice paths, to 701 after
 checking version-specific targets and to 706 with search parameter
-and reference answer checks, and to **707** after checking extension slicing.
-No verdict lost agreement. Error counts matched on 635. These results are
+and reference answer checks, to 707 after checking extension slicing, and to **709**
+after checking the JSON source.
+No verdict lost agreement. Error counts matched on 637. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus
