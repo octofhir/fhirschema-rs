@@ -80,23 +80,37 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **807 of 920**
-checks (87.72%). Error counts matched on 706 checks.
+The default run agreed with the pinned HL7 expectations on **809 of 920**
+checks (87.93%). Error counts matched on 706 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | R4 | 608 | 534 | 59 | 15 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 266 | 37 | 1 | 32 |
-| Total | 920 | 807 | 97 | 16 | 151 |
+| R5 | 304 | 268 | 35 | 1 | 32 |
+| Total | 920 | 809 | 95 | 16 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Base | 863 | 755 | 92 | 16 | 113 |
-| Profile | 57 | 52 | 5 | 0 | 38 |
+| Profile | 57 | 54 | 3 | 0 | 38 |
+
+## Active-only ValueSets
+
+With `LocalTerminology`, a simple ValueSet can include a complete CodeSystem
+without enumerating its concepts. Set `compose.inactive` to `false` to exclude
+concepts marked `inactive=true` or with status `retired` or `inactive`.
+This also applies to explicit lists and ConceptMap scopes. Without a complete,
+unambiguously resolved CodeSystem the validator does not infer inactivity.
+A configured terminology service still takes precedence for required bindings.
+
+Two R5 profile checks gained agreement (`inactive-ex-inactive.json` and
+`inactive-ex-retired.json`). Each now produces one binding error. Java
+reports two errors in each case. The isolated run stayed at 591 of 773.
+No verdict lost agreement and no new checks were skipped.
 
 ## Global profiles, resource snapshots and search declarations
 
@@ -438,8 +452,8 @@ FHIRPath engine, to 695 with local filters and required bindings, to
 699 after checking inherited constraints and choice paths, to 701 after
 checking version-specific targets and to 706 with search parameter
 and reference answer checks, to 707 after checking extension slicing, to 709
-after checking the JSON source and to **713** after the guide, snapshot and
-search declaration checks.
+after checking the JSON source to 713 after the guide, snapshot and search
+declaration checks, and to **715** with active-only bindings.
 No verdict lost agreement. Error counts matched on 639. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 

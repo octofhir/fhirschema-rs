@@ -7,7 +7,7 @@ use std::{
     sync::Arc,
 };
 
-/// A release-local index of CodeSystems and explicitly enumerated ValueSets.
+/// A release-local index of CodeSystems and simple ValueSet inclusions.
 /// Register trusted definitions before sharing the index across validators.
 #[derive(Default)]
 pub struct LocalTerminology {
@@ -38,7 +38,8 @@ enum System {
     Supplement,
     Complete {
         sensitive: bool,
-        codes: HashSet<String>,
+        // Map a normalized code to its inactive flag.
+        codes: HashMap<String, bool>,
     },
     Partial,
 }
@@ -60,17 +61,29 @@ impl System {
         }
         // With unspecified case sensitivity, avoid rejecting a case-only difference.
         let sensitive = resource["caseSensitive"] == true;
-        let mut codes = HashSet::new();
+        let mut codes = HashMap::new();
         let mut stack = vec![resource];
         while let Some(node) = stack.pop() {
             if let Some(children) = node["concept"].as_array() {
                 for child in children {
                     if let Some(code) = child["code"].as_str() {
-                        codes.insert(if sensitive {
-                            code.to_owned()
-                        } else {
-                            code.to_lowercase()
-                        });
+                        let inactive =
+                            child["property"].as_array().into_iter().flatten().any(|p| {
+                                (p["code"] == "inactive" && p["valueBoolean"] == true)
+                                    || (p["code"] == "status"
+                                        && matches!(
+                                            p["valueCode"].as_str(),
+                                            Some("retired" | "inactive")
+                                        ))
+                            });
+                        codes.insert(
+                            if sensitive {
+                                code.to_owned()
+                            } else {
+                                code.to_lowercase()
+                            },
+                            inactive,
+                        );
                     }
                     stack.push(child);
                 }
@@ -81,6 +94,8 @@ impl System {
 }
 
 struct Clause {
+    active_only: bool,
+    // An empty set means a whole-system inclusion. Reject explicit empty arrays.
     system: String,
     version: Option<String>,
     codes: HashSet<String>,
@@ -102,15 +117,17 @@ fn scope(resource: &Value) -> Option<Vec<Clause>> {
             if item.get("filter").is_some() || item.get("valueSet").is_some() {
                 return None;
             }
-            let concepts = item["concept"].as_array()?;
-            if concepts.is_empty() {
-                return None;
-            }
+            let concepts: &[Value] = match item.get("concept") {
+                None => &[],
+                Some(Value::Array(items)) if !items.is_empty() => items,
+                _ => return None,
+            };
             let codes: HashSet<String> = concepts
                 .iter()
                 .map(|c| c["code"].as_str().map(String::from))
                 .collect::<Option<_>>()?;
             Some(Clause {
+                active_only: compose["inactive"] == false,
                 system: item["system"].as_str()?.into(),
                 version: item["version"].as_str().map(String::from),
                 folded: codes.iter().map(|code| code.to_lowercase()).collect(),
@@ -219,24 +236,16 @@ impl LocalTerminology {
     }
 
     fn outside(&self, canonical: &str, system: &str, version: Option<&str>, code: &str) -> bool {
-        let Some(ExplicitScope { clauses, .. }) = self.explicit_scope(canonical) else {
+        let Some(scope) = self.explicit_scope(canonical) else {
             return false;
         };
-        let Some(System::Complete { sensitive, .. }) = resolve(&self.systems, system, version)
-        else {
+        if !matches!(
+            resolve(&self.systems, system, version),
+            Some(System::Complete { .. })
+        ) {
             return false;
-        };
-        for clause in clauses.iter().filter(|c| c.system == system) {
-            if clause.version.is_some() && clause.version.as_deref() != version {
-                return false;
-            }
-            if clause.codes.contains(code)
-                || (!sensitive && clause.folded.contains(&code.to_lowercase()))
-            {
-                return false;
-            }
         }
-        true
+        !scope.permits(Some(system), version, code)
     }
 }
 
@@ -268,18 +277,20 @@ fn parse_filter(value: &str) -> Option<(&str, Option<&str>, &str)> {
 }
 
 impl System {
-    fn missing(&self, code: &str) -> bool {
-        match self {
-            Self::Complete {
-                sensitive: true,
-                codes,
-            } => !codes.contains(code),
-            Self::Complete {
-                sensitive: false,
-                codes,
-            } => !codes.contains(&code.to_lowercase()),
-            _ => false,
+    fn activity(&self, code: &str) -> Option<bool> {
+        let Self::Complete { sensitive, codes } = self else {
+            return None;
+        };
+        if *sensitive {
+            codes.get(code)
+        } else {
+            codes.get(&code.to_lowercase())
         }
+        .map(|inactive| !inactive)
+    }
+
+    fn missing(&self, code: &str) -> bool {
+        matches!(self, Self::Complete { .. }) && self.activity(code).is_none()
     }
 }
 
@@ -301,28 +312,38 @@ impl ExplicitScope<'_> {
             {
                 return true;
             }
-            if clause.codes.contains(code) {
-                return true;
-            }
             let resolved = resolve(
                 &self.index.systems,
                 &clause.system,
                 version.or(clause.version.as_deref()),
             );
-            !matches!(
-                resolved,
-                Some(System::Complete {
-                    sensitive: true,
-                    ..
-                })
-            ) && clause.folded.contains(&code.to_lowercase())
+            if clause.codes.is_empty() {
+                // Whole-system membership needs a complete, unambiguous release.
+                return match resolved {
+                    Some(cs @ System::Complete { .. }) => cs
+                        .activity(code)
+                        .is_some_and(|active| active || !clause.active_only),
+                    _ => true,
+                };
+            }
+            if clause.active_only && resolved.and_then(|cs| cs.activity(code)) == Some(false) {
+                return false;
+            }
+            clause.codes.contains(code)
+                || (!matches!(
+                    resolved,
+                    Some(System::Complete {
+                        sensitive: true,
+                        ..
+                    })
+                ) && clause.folded.contains(&code.to_lowercase()))
         })
     }
 }
 
 impl FhirValidator {
     /// Enable local Coding, filter and ConceptMap scope checks. With no external
-    /// terminology service, also check required bindings to explicit code lists.
+    /// terminology service, also check required bindings to explicit lists and whole systems.
     pub fn with_local_terminology(mut self, index: Arc<LocalTerminology>) -> Self {
         self.local_terminology = Some(index);
         self

@@ -297,3 +297,64 @@ async fn local_bindings_do_not_treat_quantities_as_codings() {
         .await;
     assert!(result.valid, "{result:?}");
 }
+
+#[tokio::test]
+async fn whole_system_binding_honors_activity_and_version() {
+    let mut cs = system();
+    cs["caseSensitive"] = json!(false);
+    cs["concept"][0]["concept"] = json!([
+        {"code":"A","property":[{"code":"inactive","valueBoolean":true}]},
+        {"code":"B","property":[{"code":"status","valueCode":"retired"}]},
+        {"code":"C","property":[{"code":"inactive","valueBoolean":false}]}
+    ]);
+    for (flag, version, code, valid) in [
+        (Some(false), "1", "a", false),
+        (Some(false), "1", "B", false),
+        (Some(false), "1", "C", true),
+        (Some(true), "1", "A", true),
+        (None, "1", "A", true),
+        (Some(false), "2", "B", true),
+        (Some(true), "1", "unknown", false),
+    ] {
+        let mut vs = explicit_set();
+        vs["compose"] = json!({"include":[{"system":SYSTEM,"version":version}]});
+        if let Some(flag) = flag {
+            vs["compose"]["inactive"] = json!(flag);
+        }
+        let mut terms = LocalTerminology::default();
+        terms.register(&vs);
+        terms.register(&cs);
+        let v = bound(vs, "code").with_local_terminology(Arc::new(terms));
+        let report = v
+            .validate(
+                &json!({"resourceType":"Choice","state":code}),
+                vec!["Choice".into()],
+            )
+            .await;
+        assert_eq!(report.valid, valid, "{flag:?} {version} {code}: {report:?}");
+    }
+}
+
+#[tokio::test]
+async fn concept_map_activity_checks_require_a_resolved_release() {
+    let mut first = system();
+    first["concept"][0]["property"] = json!([{"code":"inactive","valueBoolean":true}]);
+    let mut second = system();
+    second["version"] = json!("2");
+    for include in [
+        json!({"system":SYSTEM}),
+        json!({"system":SYSTEM,"concept":[{"code":"parent"}]}),
+    ] {
+        let mut vs = explicit_set();
+        vs["compose"] = json!({"inactive":false,"include":[include]});
+        let v = validator(FhirVersion::R5, &[first.clone(), second.clone(), vs]);
+        let mut map = mapping();
+        map["group"][0]["target"] = json!(format!("{SYSTEM}|2"));
+        assert_eq!(
+            issues(&v, map.clone()).await,
+            ["ConceptMap.group[0].element[0].code"]
+        );
+        map["group"][0]["source"] = json!(SYSTEM);
+        assert!(issues(&v, map).await.is_empty());
+    }
+}
