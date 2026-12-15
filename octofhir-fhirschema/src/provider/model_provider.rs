@@ -289,30 +289,34 @@ impl FhirSchemaModelProvider {
         self.schemas.get(type_name)
     }
 
-    /// Check if one type is derived from another using schema hierarchy ONLY
+    /// Traverse derived declarations first. Defer allocating the cycle
+    /// guard until a caller actually needs an inherited declaration.
+    fn hierarchy(&self, name: &str) -> impl Iterator<Item = &FhirSchema> {
+        let mut current = self.get_schema(name);
+        let mut seen: Vec<&FhirSchema> = Vec::new();
+        current.into_iter().chain(std::iter::from_fn(move || {
+            let schema = current?;
+            let parent = self.get_schema_by_url_or_name(schema.base.as_deref()?)?;
+            seen.push(schema);
+            if seen.iter().any(|&s| std::ptr::eq(s, parent)) {
+                return None;
+            }
+            current = Some(parent);
+            current
+        }))
+    }
+
     fn is_type_derived_from(&self, derived_type: &str, base_type: &str) -> bool {
-        if derived_type == base_type {
-            return true;
-        }
-
-        // Check schema hierarchy - use ONLY schema data, no hardcoding!
-        if let Some(schema) = self.get_schema(derived_type)
-            && let Some(base) = &schema.base
-        {
-            // `base` is the base type's canonical URL
-            // (`http://hl7.org/fhir/StructureDefinition/DomainResource`) or its name.
-            let base_type_name = base.rsplit('/').next().unwrap_or(base);
-            if base_type_name == base_type {
-                return true;
-            }
-            if base_type_name == derived_type {
-                return false;
-            }
-            // Recursive check up the hierarchy
-            return self.is_type_derived_from(base_type_name, base_type);
-        }
-
-        false
+        derived_type == base_type
+            || self.hierarchy(derived_type).any(|schema| {
+                schema.base.as_deref().is_some_and(|base| {
+                    base == base_type
+                        || base.rsplit('/').next() == Some(base_type)
+                        || self
+                            .get_schema_by_url_or_name(base)
+                            .is_some_and(|s| s.name == base_type)
+                })
+            })
     }
 }
 
@@ -370,89 +374,80 @@ impl ModelProvider for FhirSchemaModelProvider {
         property_name: &str,
     ) -> ModelResult<Option<TypeInfo>> {
         if let Some(type_name) = &parent_type.name {
-            // Check if this is a backbone element path (e.g., "Task.input")
-            let elements = if type_name.contains('.') {
-                // Split into parent type and element path
-                let parts: Vec<&str> = type_name.splitn(2, '.').collect();
-                if parts.len() == 2 {
-                    self.get_backbone_elements_by_path(parts[0], parts[1])
-                } else {
-                    None
+            let nested = type_name.split_once('.');
+            let backbone =
+                nested.and_then(|(root, path)| self.get_backbone_elements_by_path(root, path));
+            let inherited = self
+                .hierarchy(type_name)
+                .take_while(|_| nested.is_none())
+                .filter_map(|schema| schema.elements.as_ref());
+            for elements in backbone.into_iter().chain(inherited) {
+                // First try direct property name match
+                if let Some(element) = elements.get(property_name) {
+                    // Check if this is a backbone element (has nested elements)
+                    if element.elements.is_some() {
+                        // For backbone elements, use a path-based name so we can look up
+                        // nested elements later. Format: "ParentType.elementPath"
+                        // This works whether type_name is a simple type or already a path
+                        let backbone_path = format!("{}.{}", type_name, property_name);
+                        return Ok(Some(TypeInfo {
+                            type_name: "Any".to_string(),
+                            singleton: Some(element_is_singleton(element)),
+                            is_empty: Some(false),
+                            namespace: Some("FHIR".to_string()),
+                            name: Some(backbone_path),
+                        }));
+                    }
+
+                    // Regular element with type_name
+                    if let Some(element_type_name) = &element.type_name {
+                        let mapped_type = self.map_fhir_type(element_type_name);
+                        return Ok(Some(TypeInfo {
+                            type_name: mapped_type,
+                            singleton: Some(element_is_singleton(element)),
+                            is_empty: Some(false),
+                            namespace: Some("FHIR".to_string()),
+                            name: Some(element_type_name.clone()),
+                        }));
+                    }
                 }
-            } else {
-                // Regular type lookup
-                self.get_schema(type_name)
-                    .and_then(|schema| schema.elements.as_ref())
-            };
 
-            let Some(elements) = elements else {
-                return Ok(None);
-            };
-            // First try direct property name match
-            if let Some(element) = elements.get(property_name) {
-                // Check if this is a backbone element (has nested elements)
-                if element.elements.is_some() {
-                    // For backbone elements, use a path-based name so we can look up
-                    // nested elements later. Format: "ParentType.elementPath"
-                    // This works whether type_name is a simple type or already a path
-                    let backbone_path = format!("{}.{}", type_name, property_name);
-                    return Ok(Some(TypeInfo {
-                        type_name: "Any".to_string(),
-                        singleton: Some(element_is_singleton(element)),
-                        is_empty: Some(false),
-                        namespace: Some("FHIR".to_string()),
-                        name: Some(backbone_path),
-                    }));
-                }
+                // Handle choice navigation (e.g., value[x] -> valueString, valueInteger, etc.)
+                // Look for choice base property (property name without type suffix)
+                for (element_name, element) in elements {
+                    if element_name.ends_with("[x]") {
+                        let base_name = element_name.trim_end_matches("[x]");
+                        if let Some(type_suffix) = property_name.strip_prefix(base_name) {
+                            // Extract the type from the property name (e.g., "valueString" -> "String")
+                            if !type_suffix.is_empty() {
+                                // Convert first character to lowercase for schema lookup
+                                let mut chars = type_suffix.chars();
+                                if let Some(first_char) = chars.next() {
+                                    let schema_type =
+                                        format!("{}{}", first_char.to_lowercase(), chars.as_str());
 
-                // Regular element with type_name
-                if let Some(element_type_name) = &element.type_name {
-                    let mapped_type = self.map_fhir_type(element_type_name);
-                    return Ok(Some(TypeInfo {
-                        type_name: mapped_type,
-                        singleton: Some(element_is_singleton(element)),
-                        is_empty: Some(false),
-                        namespace: Some("FHIR".to_string()),
-                        name: Some(element_type_name.clone()),
-                    }));
-                }
-            }
-
-            // Handle choice navigation (e.g., value[x] -> valueString, valueInteger, etc.)
-            // Look for choice base property (property name without type suffix)
-            for (element_name, element) in elements {
-                if element_name.ends_with("[x]") {
-                    let base_name = element_name.trim_end_matches("[x]");
-                    if let Some(type_suffix) = property_name.strip_prefix(base_name) {
-                        // Extract the type from the property name (e.g., "valueString" -> "String")
-                        if !type_suffix.is_empty() {
-                            // Convert first character to lowercase for schema lookup
-                            let mut chars = type_suffix.chars();
-                            if let Some(first_char) = chars.next() {
-                                let schema_type =
-                                    format!("{}{}", first_char.to_lowercase(), chars.as_str());
-
-                                // Check if this type is valid for this choice element
-                                if let Some(choices) = &element.choices
-                                    && choices.contains(&schema_type)
-                                {
-                                    let mapped_type = self.map_fhir_type(&schema_type);
-                                    return Ok(Some(TypeInfo {
-                                        type_name: mapped_type,
-                                        singleton: Some(element_is_singleton(element)),
-                                        is_empty: Some(false),
-                                        namespace: if schema_type
-                                            .chars()
-                                            .next()
-                                            .unwrap()
-                                            .is_uppercase()
-                                        {
-                                            Some("FHIR".to_string())
-                                        } else {
-                                            Some("System".to_string())
-                                        },
-                                        name: Some(schema_type),
-                                    }));
+                                    // Check if this type is valid for this choice element
+                                    if let Some(choices) = &element.choices
+                                        && choices.contains(&schema_type)
+                                    {
+                                        let mapped_type = self.map_fhir_type(&schema_type);
+                                        return Ok(Some(TypeInfo {
+                                            type_name: mapped_type,
+                                            singleton: Some(element_is_singleton(element)),
+                                            is_empty: Some(false),
+                                            namespace: if schema_type
+                                                .chars()
+                                                .next()
+                                                .unwrap()
+                                                .is_uppercase()
+                                            {
+                                                Some("FHIR".to_string())
+                                            } else {
+                                                Some("System".to_string())
+                                            },
+                                            name: Some(schema_type),
+                                        }));
+                                    }
                                 }
                             }
                         }
@@ -516,12 +511,13 @@ impl ModelProvider for FhirSchemaModelProvider {
                 return Vec::new();
             }
 
-            // Regular type lookup
-            if let Some(schema) = self.get_schema(type_name)
-                && let Some(elements) = &schema.elements
-            {
-                return elements.keys().cloned().collect();
+            let mut names = std::collections::HashSet::new();
+            for schema in self.hierarchy(type_name) {
+                if let Some(fields) = &schema.elements {
+                    names.extend(fields.keys());
+                }
             }
+            return names.into_iter().cloned().collect();
         }
         Vec::new()
     }
@@ -548,44 +544,33 @@ impl ModelProvider for FhirSchemaModelProvider {
         let mut seen_names = std::collections::HashSet::new();
 
         // Collect elements from the type hierarchy (child first, then parents)
-        let mut current_type = Some(type_name.to_string());
-        while let Some(ref type_to_check) = current_type {
-            if let Some(schema) = self.get_schema(type_to_check) {
-                if let Some(elements) = &schema.elements {
-                    for (name, element) in elements {
-                        // Don't add duplicates (child elements override parent)
-                        if !seen_names.contains(name) {
-                            seen_names.insert(name.clone());
+        for schema in self.hierarchy(type_name) {
+            if let Some(elements) = &schema.elements {
+                for (name, element) in elements {
+                    // Don't add duplicates (child elements override parent)
+                    if !seen_names.contains(name) {
+                        seen_names.insert(name.clone());
 
-                            // Determine element type:
-                            // - If element has nested `elements`, it's a BackboneElement
-                            // - Otherwise use `type_name` or default to "Any"
-                            let element_type = if element.elements.is_some() {
-                                "BackboneElement".to_string()
-                            } else {
-                                element
-                                    .type_name
-                                    .as_ref()
-                                    .unwrap_or(&"Any".to_string())
-                                    .clone()
-                            };
+                        // Determine element type:
+                        // - If element has nested `elements`, it's a BackboneElement
+                        // - Otherwise use `type_name` or default to "Any"
+                        let element_type = if element.elements.is_some() {
+                            "BackboneElement".to_string()
+                        } else {
+                            element
+                                .type_name
+                                .as_ref()
+                                .unwrap_or(&"Any".to_string())
+                                .clone()
+                        };
 
-                            element_infos.push(ElementInfo {
-                                name: name.clone(),
-                                element_type,
-                                documentation: element.short.clone(),
-                            });
-                        }
+                        element_infos.push(ElementInfo {
+                            name: name.clone(),
+                            element_type,
+                            documentation: element.short.clone(),
+                        });
                     }
                 }
-
-                // Move to parent type
-                current_type = schema.base.as_ref().and_then(|base_url| {
-                    // Extract type name from URL (e.g., "http://hl7.org/fhir/StructureDefinition/DomainResource" -> "DomainResource")
-                    base_url.rsplit('/').next().map(|s| s.to_string())
-                });
-            } else {
-                current_type = None;
             }
         }
 

@@ -472,3 +472,70 @@ async fn type_hierarchy_follows_base_urls() {
     assert!(!provider.is_type_derived_from("HumanName", "Resource"));
     assert!(!provider.is_type_derived_from("Coding", "Resource"));
 }
+
+#[tokio::test]
+async fn inherited_extension_retains_its_canonical_type() {
+    let provider = EmbeddedSchemaProvider::r4();
+    for resource in ["Patient", "Measure", "Library"] {
+        let ty = provider.get_type(resource).await.unwrap().unwrap();
+        let fields = provider.get_element_names(&ty);
+        assert_eq!(
+            fields
+                .iter()
+                .filter(|name| name.as_str() == "extension")
+                .count(),
+            1
+        );
+        let ext = provider
+            .get_element_type(&ty, "extension")
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(ext.name.as_deref(), Some("Extension"));
+        assert_eq!(ext.singleton, Some(false));
+        let canonical = provider
+            .get_element_type(&ext, "valueCanonical")
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(canonical.name.as_deref(), Some("canonical"));
+    }
+}
+
+#[tokio::test]
+async fn cyclic_bases_terminate_and_preserve_local_fields() {
+    let mut schemas = std::collections::HashMap::new();
+    for (name, base, kind) in [("A", "B", "boolean"), ("B", "A", "string")] {
+        schemas.insert(
+            name.to_string(),
+            serde_json::from_value(json!({
+                "name":name,"url":format!("https://test.org/{name}"),"type":name,
+                "kind":"resource","class":"resource","base":format!("https://test.org/{base}"),
+                "elements":{"item":{"type":kind}}
+            }))
+            .unwrap(),
+        );
+    }
+    let provider = octofhir_fhirschema::FhirSchemaModelProvider::new(schemas, ModelFhirVersion::R4);
+    let a = provider.get_type("A").await.unwrap().unwrap();
+    assert!(!provider.is_type_derived_from("A", "Missing"));
+    assert_eq!(provider.get_elements("A").await.unwrap().len(), 1);
+    assert_eq!(provider.get_element_names(&a), vec!["item"]);
+    assert!(
+        provider
+            .get_element_type(&a, "missing")
+            .await
+            .unwrap()
+            .is_none()
+    );
+    assert_eq!(
+        provider
+            .get_element_type(&a, "item")
+            .await
+            .unwrap()
+            .unwrap()
+            .name
+            .as_deref(),
+        Some("boolean")
+    );
+}

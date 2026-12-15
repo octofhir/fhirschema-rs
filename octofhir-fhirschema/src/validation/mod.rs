@@ -16,6 +16,7 @@ mod bounds;
 mod bundle;
 mod guides;
 mod json_input;
+mod measures;
 pub use json_input::{ResourceJsonError, SourceIssue, parse_resource_json};
 mod local_terminology;
 pub use local_terminology::LocalTerminology;
@@ -428,6 +429,7 @@ pub struct FhirValidator {
     questionnaire_strictness: questionnaire::QrStrictness,
     questionnaire_terminology: Option<Arc<dyn TerminologyService>>,
     global_profiles: HashMap<String, Vec<String>>,
+    measures: measures::Measures,
     allow_example_urls: bool,
     reject_string_tags: bool,
     #[cfg(feature = "markdown")]
@@ -464,6 +466,7 @@ impl FhirValidator {
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
+            measures: measures::Measures::default(),
             allow_example_urls: true,
             reject_string_tags: false,
             #[cfg(feature = "markdown")]
@@ -491,6 +494,7 @@ impl FhirValidator {
             questionnaire_strictness: questionnaire::QrStrictness::default(),
             questionnaire_terminology: None,
             global_profiles: HashMap::new(),
+            measures: measures::Measures::default(),
             allow_example_urls: true,
             reject_string_tags: false,
             #[cfg(feature = "markdown")]

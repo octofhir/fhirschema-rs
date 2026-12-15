@@ -81,23 +81,45 @@ errors count toward the OctoFHIR verdict.
 
 ## Results
 
-The default run agreed with the pinned HL7 expectations on **815 of 920**
-checks (88.59%). Error counts matched on 711 checks.
+The default run agreed with the pinned HL7 expectations on **822 of 920**
+checks (89.35%). Error counts matched on 718 checks.
 “Java only” and “OctoFHIR only” identify which validator rejected the resource.
 
 | Release | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R4 | 608 | 540 | 54 | 14 | 118 |
+| R4 | 608 | 546 | 53 | 9 | 118 |
 | R4B | 8 | 7 | 1 | 0 | 1 |
-| R5 | 304 | 268 | 35 | 1 | 32 |
-| Total | 920 | 815 | 90 | 15 | 151 |
+| R5 | 304 | 269 | 34 | 1 | 32 |
+| Total | 920 | 822 | 88 | 10 | 151 |
 
 The same checks broken down by validation step give the following results.
 
 | Step | Compared | Agree | Java only | OctoFHIR only | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Base | 863 | 761 | 87 | 15 | 113 |
+| Base | 863 | 768 | 85 | 10 | 113 |
 | Profile | 57 | 54 | 3 | 0 | 38 |
+
+## Inherited extension types and cohort summary reports
+
+The FHIRPath model provider follows the base chain when looking up fields.
+Five R4 Measures use `extension.valueCanonical` to reference a contained
+Library. With `DomainResource.extension` visible, `dom-3` now recognizes
+those references. All five resources pass as expected by the pinned suite.
+
+The isolated Java comparison fell from 591 to **586 of 773**. Those same
+five Measures had matched for different reasons. Without the supporting
+packages, Java reports unresolved definitions and missing CQL libraries.
+It reports no `dom-3` errors on these inputs. The contextual comparison
+excludes the five checks because their package configuration is unsupported.
+
+Use `validator.with_measure(measure_json)` to register a trusted Measure.
+The runner registers only supporting Measures declared for the current case.
+For pending or complete summary reports the validator checks for a score in
+cohort groups. It respects group scoring overrides and skips unresolved
+versions or ambiguous groups. This check does not evaluate CQL or calculate
+scores. It gained two verdicts in both the pinned and contextual runs
+(`measure-report-ihe.json` and `measure-report-ihe-r5.json`). No previously
+matching verdict changed in either of those runs. Coverage stayed the same.
 
 ## Example URLs
 
@@ -111,7 +133,7 @@ The default remains permissive.
 Two R4 verdicts gained agreement with no regressions or new skips. The
 DocumentReference attachment now produces one error. The primitive extension
 case produces one example URL error. Java also reports an unresolved extension.
-The isolated run without case options remains at 591 of 773.
+At this stage the isolated run without case options stayed at 591 of 773.
 
 ## Typed embedded resources
 
@@ -123,7 +145,7 @@ the evaluator receives the declared complex type for element invariants.
 
 The R4 `contained-invariant-instance.json` check now passes with zero errors
 in both the pinned and contextual comparisons. No other verdict changed.
-The isolated comparison remains at 591 of 773.
+The isolated comparison stayed at 591 of 773 at this stage.
 
 ## String and Markdown policies
 
@@ -135,7 +157,7 @@ covers only the tag-like text portion of the security option.
 Three R4 verdicts gained agreement without regressions or new skips. The
 strict CommonMark example produces six errors, matching the pinned HL7
 count. The saved contextual Java run reports seven. The isolated comparison
-does not supply the manifest policy flags and remains at 591 of 773.
+did not supply the manifest policy flags and stayed at 591 of 773.
 
 ## Active-only ValueSets
 
@@ -493,9 +515,9 @@ checking version-specific targets and to 706 with search parameter
 and reference answer checks, to 707 after checking extension slicing, to 709
 after checking the JSON source, to 713 after the guide, snapshot and search
 declaration checks, to 715 with active-only bindings, to 718 with the markup
-policies, to 719 with typed embedded resource overlays and to **721** with
-the example URL policy.
-No verdict lost agreement. Error counts matched on 643. These results are
+policies, to 719 with typed embedded resource overlays, to 721 with the
+example URL policy and to **723** after checking cohort summaries.
+No verdict lost agreement. Error counts matched on 644. These results are
 separate from the pinned HL7 expectations used by `just official-fhir-runner`.
 
 ## Moving to the 13 December corpus

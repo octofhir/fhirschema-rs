@@ -102,6 +102,7 @@ impl Engine {
         }
         let mut schemas = self.core.clone();
         let mut guides = Vec::new();
+        let mut measures = Vec::new();
         let mut forms = MapQuestionnaireProvider::default();
         let mut interfaces = StructureInterfaces::default();
         let mut terms = LocalTerminology::default();
@@ -112,6 +113,7 @@ impl Engine {
                     insert_profile(self.version, &mut schemas, &mut interfaces, doc)
                         .with_context(|| format!("supporting profile {file}"))?;
                 }
+                Some("Measure") => measures.push(doc),
                 Some("ImplementationGuide") => guides.push(doc),
                 Some("Questionnaire") => forms.add(doc),
                 Some("CodeSystem" | "ValueSet") => terms.register(&doc),
@@ -143,6 +145,9 @@ impl Engine {
             .with_no_html_in_markdown(run.case.no_html_in_markdown)
             .with_structure_interfaces(interfaces)
             .with_local_terminology(Arc::new(terms));
+        for measure in measures {
+            local = local.with_measure(measure);
+        }
         for guide in guides {
             local = local.with_implementation_guide(&guide);
         }
