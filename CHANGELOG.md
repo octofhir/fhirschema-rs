@@ -4,6 +4,8 @@
 
 - Call `FhirValidator::prepare_validation` to compile a fixed list of root schemas before processing a batch. An empty list or an unresolved root fails preparation. Existing single-resource methods keep their diagnostic behavior.
 - Use `PreparedValidation::validate_stream` for ordered, one-at-a-time validation of owned or shared JSON resources. Each result has independent diagnostics. Keep a separate validator and provider for each guide version.
+- Prepare the FHIRPath tree only when an enforced constraint runs. Reuse compiled plans across resources while keeping results and preparation failures local to each validation. With an existing `Arc<Value>`, use `validate_shared` to avoid cloning the JSON root.
+- Reuse traversal paths, index canonical schema URLs and batch reference checks. Mutable providers can still resolve profiles added after an earlier miss.
 
 ## 0.4.1 — 2026-12-15
 

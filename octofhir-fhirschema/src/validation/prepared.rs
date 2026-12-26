@@ -16,7 +16,8 @@ enum Slot {
 }
 
 pub(super) struct ConstraintRun {
-    resource: PreparedResource,
+    source: Arc<Value>,
+    resource: Option<PreparedResource>,
     native: bool,
     preparation_error: Option<String>,
     results: Option<HashMap<Key, bool>>,
@@ -25,26 +26,12 @@ pub(super) struct ConstraintRun {
 }
 
 impl ConstraintRun {
-    pub(super) async fn new(
-        evaluator: &dyn FhirPathEvaluator,
-        source: Arc<Value>,
-        variables: &JsonVariables,
-        reuse_results: bool,
-    ) -> Self {
-        let (resource, native, preparation_error) =
-            match evaluator.prepare_resource(source.clone(), variables).await {
-                Ok(Some(resource)) => (resource, true, None),
-                Ok(None) => (PreparedResource::new(source, Arc::new(())), false, None),
-                Err(error) => (
-                    PreparedResource::new(source, Arc::new(())),
-                    false,
-                    Some(error.to_string()),
-                ),
-            };
+    pub(super) fn new(source: Arc<Value>, reuse_results: bool) -> Self {
         Self {
-            resource,
-            native,
-            preparation_error,
+            source,
+            resource: None,
+            native: false,
+            preparation_error: None,
             results: reuse_results.then(HashMap::new),
             types: HashMap::new(),
             plans: HashMap::new(),
@@ -62,7 +49,33 @@ impl ConstraintRun {
         constraints: &[CompiledConstraint],
         arc_hint: Option<Arc<Value>>,
     ) -> Vec<Option<Result<bool, String>>> {
-        let Some(node) = self.resource.node_id(data) else {
+        // Structural checks, bindings and warning-only batches need no FHIRPath tree.
+        if constraints
+            .iter()
+            .all(|c| c.severity == ConstraintSeverity::Warning)
+        {
+            return vec![None; constraints.len()];
+        }
+        let resource = match &self.resource {
+            Some(resource) => resource,
+            None => {
+                let prepared = match evaluator
+                    .prepare_resource(self.source.clone(), variables)
+                    .await
+                {
+                    Ok(Some(resource)) => {
+                        self.native = true;
+                        resource
+                    }
+                    fallback => {
+                        self.preparation_error = fallback.err().map(|error| error.to_string());
+                        PreparedResource::new(self.source.clone(), Arc::new(()))
+                    }
+                };
+                self.resource.insert(prepared)
+            }
+        };
+        let Some(node) = resource.node_id(data) else {
             return constraints
                 .iter()
                 .map(|c| {
@@ -83,6 +96,9 @@ impl ConstraintRun {
                 }
             }
         };
+        // Small single-root batches can reuse earlier slots directly, even
+        // when a concurrent cache eviction removes the compiled expression.
+        let local_plans = arc_hint.is_none() || self.results.is_some() || constraints.len() > 16;
         let mut entries = Vec::with_capacity(constraints.len());
         let mut pending = Vec::new();
         let mut pending_keys = Vec::new();
@@ -97,18 +113,37 @@ impl ConstraintRun {
                 continue;
             }
             let expression = constraint.expression.as_str();
-            if !self.plans.contains_key(expression) {
-                let plan = cache
-                    .try_get_with_by_ref(expression, async {
-                        evaluator.compile_handle(expression).await.map(Arc::new)
-                    })
-                    .await
-                    .map_err(|error| error.to_string());
-                self.plans.insert(expression.to_owned(), plan);
+            if !local_plans
+                && let Some(index) = constraints[..entries.len()].iter().position(|c| {
+                    c.severity != ConstraintSeverity::Warning && c.expression == expression
+                })
+                && let Slot::Pending(position) = entries[index]
+            {
+                entries.push(Slot::Pending(position));
+                continue;
             }
-            let plan = match &self.plans[expression] {
+            let plan = if let Some(plan) = self.plans.get(expression) {
+                plan.clone()
+            } else {
+                let plan = match cache.get(expression).await {
+                    Some(plan) => Ok(plan),
+                    None => cache
+                        .try_get_with_by_ref(expression, async {
+                            evaluator.compile_handle(expression).await.map(Arc::new)
+                        })
+                        .await
+                        .map_err(|error| error.to_string()),
+                };
+                // The single root batch runs once. Retain failures and plans
+                // that may recur on repeated elements or overlapping profiles.
+                if local_plans || plan.is_err() {
+                    self.plans.insert(expression.to_owned(), plan.clone());
+                }
+                plan
+            };
+            let plan = match plan {
                 Err(error) => {
-                    entries.push(Slot::Ready(Some(Err(error.clone()))));
+                    entries.push(Slot::Ready(Some(Err(error))));
                     continue;
                 }
                 Ok(plan) => plan,
@@ -135,7 +170,7 @@ impl ConstraintRun {
             };
             entries.push(Slot::Pending(position));
             if position == next {
-                pending.push(plan.clone());
+                pending.push(plan);
                 pending_keys.push(id);
             }
         }
@@ -143,7 +178,7 @@ impl ConstraintRun {
             Ok(Vec::new())
         } else if self.native {
             evaluator
-                .evaluate_prepared_constraints(&self.resource, node, data, typ, variables, &pending)
+                .evaluate_prepared_constraints(resource, node, data, typ, variables, &pending)
                 .await
         } else {
             let expressions: Vec<_> = pending.iter().map(|plan| plan.expression()).collect();
@@ -196,9 +231,11 @@ mod tests {
 
     #[derive(Default)]
     struct BatchOnlyEvaluator {
+        prepared: AtomicUsize,
         compiled: AtomicUsize,
         evaluated: AtomicUsize,
         short_batch: bool,
+        fail_prepare: bool,
         expected_source: Option<Arc<Value>>,
     }
 
@@ -209,6 +246,10 @@ mod tests {
             source: Arc<Value>,
             variables: &JsonVariables,
         ) -> ModelResult<Option<PreparedResource>> {
+            self.prepared.fetch_add(1, Ordering::Relaxed);
+            if self.fail_prepare {
+                return Err(ModelError::evaluation_error("Preparation failed"));
+            }
             if let Some(expected) = &self.expected_source {
                 assert!(Arc::ptr_eq(expected, &source));
                 assert!(Arc::ptr_eq(expected, &variables["rootResource"]));
@@ -282,6 +323,83 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn preparation_failures_are_local_to_one_resource() {
+        let mut evaluator = BatchOnlyEvaluator {
+            fail_prepare: true,
+            ..Default::default()
+        };
+        let cache = PlanCache::new(16);
+        let vars = JsonVariables::new();
+        let source = Arc::new(serde_json::json!({"resourceType":"Patient"}));
+        let mut run = ConstraintRun::new(source.clone(), false);
+        for _ in 0..2 {
+            let errors = run
+                .evaluate(
+                    &evaluator,
+                    &cache,
+                    &source,
+                    None,
+                    &vars,
+                    &[constraint("ok")],
+                    None,
+                )
+                .await;
+            assert!(matches!(&errors[0], Some(Err(msg)) if msg.contains("Preparation failed")));
+        }
+        assert_eq!(evaluator.prepared.load(Ordering::Relaxed), 1);
+        assert_eq!(evaluator.evaluated.load(Ordering::Relaxed), 0);
+        evaluator.fail_prepare = false;
+        let mut next = ConstraintRun::new(source.clone(), false);
+        assert_eq!(
+            next.evaluate(
+                &evaluator,
+                &cache,
+                &source,
+                None,
+                &vars,
+                &[constraint("ok")],
+                None
+            )
+            .await,
+            vec![Some(Ok(true))]
+        );
+        assert_eq!(evaluator.prepared.load(Ordering::Relaxed), 2);
+    }
+
+    #[tokio::test]
+    async fn prepare_only_at_first_enforced_constraint() {
+        let evaluator = BatchOnlyEvaluator::default();
+        let source = Arc::new(serde_json::json!({"resourceType":"Patient"}));
+        let mut run = ConstraintRun::new(source.clone(), false);
+        let vars = JsonVariables::new();
+        let cache = PlanCache::new(16);
+        let mut warning = constraint("warning");
+        warning.severity = ConstraintSeverity::Warning;
+        assert_eq!(
+            run.evaluate(&evaluator, &cache, &source, None, &vars, &[warning], None)
+                .await,
+            vec![None]
+        );
+        assert_eq!(evaluator.prepared.load(Ordering::Relaxed), 0);
+        for _ in 0..2 {
+            assert_eq!(
+                run.evaluate(
+                    &evaluator,
+                    &cache,
+                    &source,
+                    None,
+                    &vars,
+                    &[constraint("ok")],
+                    None
+                )
+                .await,
+                vec![Some(Ok(true))]
+            );
+        }
+        assert_eq!(evaluator.prepared.load(Ordering::Relaxed), 1);
+    }
+
+    #[tokio::test]
     async fn public_provider_reuses_plans_without_rechecking_all_expressions_at_the_root() {
         use crate::{FhirSchema, FhirVersion, ValidationProviderBuilder};
         use octofhir_fhir_model::ValidationProvider;
@@ -341,7 +459,7 @@ mod tests {
         let cache = PlanCache::new(16);
         let source = Arc::new(serde_json::json!("2000-01-02"));
         let vars = JsonVariables::new();
-        let mut run = ConstraintRun::new(&evaluator, source.clone(), &vars, true).await;
+        let mut run = ConstraintRun::new(source.clone(), true);
         let mut constraints: Vec<_> = [
             "ok", "ok", "false", "error", "error", "invalid", "invalid", "warning",
         ]
@@ -398,7 +516,7 @@ mod tests {
         };
         let source = Arc::new(serde_json::json!({}));
         let vars = JsonVariables::new();
-        let mut run = ConstraintRun::new(&evaluator, source.clone(), &vars, true).await;
+        let mut run = ConstraintRun::new(source.clone(), true);
         let result = run
             .evaluate(
                 &evaluator,
@@ -418,10 +536,10 @@ mod tests {
     #[tokio::test]
     async fn one_schema_resolves_duplicate_slots_without_a_resource_memo() {
         let evaluator = BatchOnlyEvaluator::default();
-        let cache = PlanCache::new(16);
+        let cache = PlanCache::new(0);
         let source = Arc::new(serde_json::json!({}));
         let vars = JsonVariables::new();
-        let mut run = ConstraintRun::new(&evaluator, source.clone(), &vars, false).await;
+        let mut run = ConstraintRun::new(source.clone(), false);
         let result = run
             .evaluate(
                 &evaluator,
@@ -450,8 +568,7 @@ mod tests {
             tasks.push(tokio::spawn(async move {
                 let source = Arc::new(serde_json::json!({}));
                 let vars = JsonVariables::new();
-                let mut run =
-                    ConstraintRun::new(evaluator.as_ref(), source.clone(), &vars, true).await;
+                let mut run = ConstraintRun::new(source.clone(), true);
                 let result = run
                     .evaluate(
                         evaluator.as_ref(),

@@ -931,17 +931,14 @@ impl FhirValidator {
         // emitted per schema, so output is unchanged.
         let mut variables = HashMap::new();
         let mut constraint_cache = None;
-        let resource = if let Some(evaluator) = &self.fhirpath_evaluator {
+        let resource = if self.fhirpath_evaluator.is_some() {
             // Walk the same immutable allocation indexed by the evaluator and
             // supply it as %rootResource for invariants such as ref-1.
             let root = shared_resource
                 .cloned()
                 .unwrap_or_else(|| Arc::new(resource.clone()));
             variables.insert("rootResource".to_string(), root.clone());
-            constraint_cache = Some(
-                prepared::ConstraintRun::new(evaluator.as_ref(), root, &variables, roots.len() > 1)
-                    .await,
-            );
+            constraint_cache = Some(prepared::ConstraintRun::new(root, roots.len() > 1));
             variables["rootResource"].as_ref()
         } else {
             resource
@@ -3166,7 +3163,9 @@ impl FhirValidator {
         // Validate required ValueSet bindings via the terminology service.
         self.validate_binding(value, element, issues, path).await;
 
-        if let JsonValue::Object(obj) = value {
+        if !element.children.is_empty()
+            && let JsonValue::Object(obj) = value
+        {
             Box::pin(self.validate_child_constraints::<false>(
                 obj,
                 &element.children,
