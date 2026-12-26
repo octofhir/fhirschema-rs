@@ -265,7 +265,7 @@ impl FhirValidator {
                             item,
                             content,
                             &mut found,
-                            &format!("{path}[{index}]"),
+                            &mut format!("{path}[{index}]"),
                             root,
                         );
                         // Type selects the entry without checking its profile.

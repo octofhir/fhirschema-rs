@@ -157,3 +157,50 @@ async fn contained_resource_id_extension_reports_the_nested_logical_id() {
         [json!("Patient"), json!("contained[0]"), json!("id")]
     );
 }
+
+#[tokio::test]
+async fn nested_array_errors_keep_independent_paths_after_primitive_fill() {
+    let validator = FhirValidator::from_embedded(FhirVersion::R4, None);
+    let patient = json!({
+        "resourceType": "Patient",
+        "name": [
+            {
+                "given": [null, "Ada", null, false],
+                "_given": [{"extension": [{
+                    "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                    "valueCode": "masked"
+                }]}],
+                "suffix": [5]
+            },
+            {"given": ["Bob"], "family": 42},
+            {"given": [], "suffix": ["Jr."]}
+        ],
+        "telecom": [{"value": false}]
+    });
+    let result = validator.validate(&patient, vec!["Patient".into()]).await;
+    let mut paths: Vec<_> = result
+        .errors
+        .iter()
+        .map(|e| {
+            e.path
+                .iter()
+                .map(|segment| segment.as_str().unwrap())
+                .collect::<Vec<_>>()
+                .join(".")
+        })
+        .collect();
+    paths.sort();
+    assert_eq!(
+        paths,
+        [
+            "Patient.name[0].given[2]",
+            "Patient.name[0].given[3]",
+            "Patient.name[0].suffix[0]",
+            "Patient.name[1].family",
+            "Patient.name[2].given",
+            "Patient.telecom[0].value",
+        ],
+        "{:?}",
+        result.errors
+    );
+}

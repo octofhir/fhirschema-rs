@@ -877,7 +877,7 @@ impl FhirValidator {
                         primary_schema = Some(compiled.clone());
                     }
                     // Phase 1: Structural validation (sync)
-                    self.validate_resource(resource, &compiled, &mut errors, &root_path);
+                    self.validate_resource_at(resource, &compiled, &mut errors, &mut root_path);
 
                     // Phase 2: Constraint validation (async)
                     if check_constraints {
@@ -1535,6 +1535,18 @@ impl FhirValidator {
         errors: &mut Vec<ValidationError>,
         path: &str,
     ) {
+        self.validate_resource_at(data, schema, errors, &mut path.to_owned());
+    }
+
+    // Structural validation is synchronous. Keep one path buffer for the
+    // entire walk and copy its segments only when constructing an issue.
+    fn validate_resource_at(
+        &self,
+        data: &JsonValue,
+        schema: &CompiledSchema,
+        errors: &mut Vec<ValidationError>,
+        path: &mut String,
+    ) {
         let JsonValue::Object(obj) = data else {
             errors.push(ValidationError {
                 error_type: FhirSchemaErrorCode::WrongType.to_string(),
@@ -1675,23 +1687,26 @@ impl FhirValidator {
         obj: &serde_json::Map<String, JsonValue>,
         elements: &HashMap<String, CompiledElement>,
         errors: &mut Vec<ValidationError>,
-        path: &str,
+        path: &mut String,
         root: &HashMap<String, CompiledElement>,
     ) {
         let element = Self::element_for_key(elements, key);
-        let display_key = Self::choice_display_key(key, elements);
-        let element_path = if path.is_empty() {
-            display_key.into_owned()
-        } else {
-            format!("{path}.{display_key}")
-        };
+        let parent_len = path.len();
+        if parent_len > 0 {
+            path.push('.');
+        }
+        path.push_str(&Self::choice_display_key(key, elements));
 
         if let Some(element) = element {
             // Only array values can need a parallel primitive extension array.
             let underscore_arr = if value.is_array() && element.is_array {
-                obj.get(&format!("_{key}"))
-                    .and_then(JsonValue::as_array)
-                    .map(Vec::as_slice)
+                // Borrow the unused end of the buffer for the lookup key.
+                let end = path.len();
+                path.push('_');
+                path.push_str(key);
+                let sibling = obj.get(&path[end..]);
+                path.truncate(end);
+                sibling.and_then(JsonValue::as_array).map(Vec::as_slice)
             } else {
                 None
             };
@@ -1700,13 +1715,13 @@ impl FhirValidator {
                 element,
                 underscore_arr,
                 errors,
-                &element_path,
+                path,
                 root,
             );
         } else {
             errors.push(ValidationError {
                 error_type: FhirSchemaErrorCode::UnknownElement.to_string(),
-                path: self.path_to_vec(&element_path),
+                path: self.path_to_vec(path),
                 message: Some(format!("Unknown element '{key}'")),
                 value: None,
                 expected: None,
@@ -1717,6 +1732,7 @@ impl FhirValidator {
                 constraint_severity: None,
             });
         }
+        path.truncate(parent_len);
     }
 
     fn validate_repetitions(
@@ -1778,7 +1794,7 @@ impl FhirValidator {
         element: &CompiledElement,
         underscore_array: Option<&[JsonValue]>,
         errors: &mut Vec<ValidationError>,
-        path: &str,
+        path: &mut String,
         // Root schema elements, used to resolve `contentReference` targets when
         // descending into elements that reuse another element's definition.
         root: &HashMap<String, CompiledElement>,
@@ -1851,8 +1867,9 @@ impl FhirValidator {
                 // arrays (`_field`); inside a regular value array it is invalid unless
                 // the parallel `_field` array supplies a non-null Element at the same
                 // index (extension-fill pattern).
+                let field_len = path.len();
                 for (i, item) in arr.iter().enumerate() {
-                    let item_path = format!("{}[{}]", path, i);
+                    write!(path, "[{i}]").unwrap();
                     if item.is_null() {
                         // null is allowed only when the parallel `_field[i]` is an
                         // Element that actually provides content (extension or any
@@ -1862,27 +1879,27 @@ impl FhirValidator {
                             .and_then(|arr| arr.get(i))
                             .and_then(|v| v.as_object())
                             .is_some_and(|obj| obj.keys().any(|k| k != "id"));
-                        if ext_fill {
-                            continue;
+                        if !ext_fill {
+                            errors.push(ValidationError {
+                                error_type: FhirSchemaErrorCode::WrongType.to_string(),
+                                path: self.path_to_vec(path),
+                                message: Some(format!(
+                                    "null entries are not allowed in '{}' array",
+                                    element.name
+                                )),
+                                value: None,
+                                expected: None,
+                                got: Some(JsonValue::String("null".to_string())),
+                                schema_path: None,
+                                constraint_key: None,
+                                constraint_expression: None,
+                                constraint_severity: None,
+                            });
                         }
-                        errors.push(ValidationError {
-                            error_type: FhirSchemaErrorCode::WrongType.to_string(),
-                            path: self.path_to_vec(&item_path),
-                            message: Some(format!(
-                                "null entries are not allowed in '{}' array",
-                                element.name
-                            )),
-                            value: None,
-                            expected: None,
-                            got: Some(JsonValue::String("null".to_string())),
-                            schema_path: None,
-                            constraint_key: None,
-                            constraint_expression: None,
-                            constraint_severity: None,
-                        });
-                        continue;
+                    } else {
+                        self.validate_element_value(item, element, errors, path, root);
                     }
-                    self.validate_element_value(item, element, errors, &item_path, root);
+                    path.truncate(field_len);
                 }
             }
         } else {
@@ -1912,7 +1929,7 @@ impl FhirValidator {
         value: &JsonValue,
         element: &CompiledElement,
         errors: &mut Vec<ValidationError>,
-        path: &str,
+        path: &mut String,
         root: &HashMap<String, CompiledElement>,
     ) {
         if let Some(reference) = &element.unresolved_content_profile {
@@ -2360,7 +2377,7 @@ impl FhirValidator {
         value: &JsonValue,
         children: &HashMap<String, CompiledElement>,
         errors: &mut Vec<ValidationError>,
-        path: &str,
+        path: &mut String,
         root: &HashMap<String, CompiledElement>,
     ) {
         let JsonValue::Object(obj) = value else {
@@ -3074,6 +3091,22 @@ impl FhirValidator {
         }
     }
 
+    /// A flat object or scalar array cannot contain an extension or nested
+    /// resource. Resource slots still require schema and contained-ID checks
+    /// even when the resource itself has no children.
+    fn needs_nested_walk(value: &JsonValue, scope: Scope<'_>) -> bool {
+        let container = |v: &JsonValue| v.is_object() || v.is_array();
+        match value {
+            JsonValue::Object(obj) => {
+                matches!(scope, Scope::Resource { .. }) || obj.values().any(container)
+            }
+            JsonValue::Array(items) => {
+                matches!(scope, Scope::Resource { contained: true }) || items.iter().any(container)
+            }
+            _ => false,
+        }
+    }
+
     /// Walk the JSON once for embedded resources and extension values,
     /// including extensions on primitive siblings.
     async fn validate_nested(
@@ -3131,13 +3164,17 @@ impl FhirValidator {
                     if !child.is_object() && !child.is_array() {
                         continue;
                     }
+                    let child_scope = scope.child(key);
+                    if !Self::needs_nested_walk(child, child_scope) {
+                        continue;
+                    }
                     if parent_len > 0 {
                         path.push('.');
                     }
                     path.push_str(key);
                     Box::pin(self.validate_nested(
                         child,
-                        scope.child(key),
+                        child_scope,
                         owner,
                         errors,
                         path,
@@ -3152,7 +3189,7 @@ impl FhirValidator {
                     self.check_contained_ids(arr, errors, path);
                 }
                 for (i, item) in arr.iter().enumerate() {
-                    if !item.is_object() && !item.is_array() {
+                    if !Self::needs_nested_walk(item, scope) {
                         continue;
                     }
                     write!(path, "[{i}]").unwrap();
