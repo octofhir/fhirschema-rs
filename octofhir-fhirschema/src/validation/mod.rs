@@ -49,11 +49,11 @@ use async_trait::async_trait;
 use octofhir_fhir_model::FhirPathEvaluator;
 use regex::Regex;
 use serde_json::Value as JsonValue;
-use std::borrow::Cow;
+use std::borrow::{Borrow, Cow};
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
-use std::sync::Arc;
-use std::sync::LazyLock;
+use std::hash::{Hash, Hasher};
+use std::sync::{Arc, LazyLock, OnceLock};
 
 /// Only the active ancestors are retained. A wide array shares one iterator
 /// and one path buffer across all its items.
@@ -273,6 +273,30 @@ pub trait SchemaProvider: Send + Sync {
 // InMemorySchemaProvider - Simple provider for tests
 // =============================================================================
 
+/// Store just a shared schema pointer per canonical URL. Hash and compare the
+/// borrowed URL so both indexing and lookup avoid copying the URL string.
+struct SchemaByUrl(Arc<FhirSchema>);
+
+impl Borrow<str> for SchemaByUrl {
+    fn borrow(&self) -> &str {
+        &self.0.url
+    }
+}
+
+impl Hash for SchemaByUrl {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.0.url.hash(state);
+    }
+}
+
+impl PartialEq for SchemaByUrl {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.url == other.0.url
+    }
+}
+
+impl Eq for SchemaByUrl {}
+
 /// In-memory schema provider for testing.
 ///
 /// Holds schemas in a HashMap and provides them synchronously wrapped in async.
@@ -288,29 +312,34 @@ pub trait SchemaProvider: Send + Sync {
 /// ```
 pub struct InMemorySchemaProvider {
     schemas: HashMap<String, Arc<FhirSchema>>,
+    // Only needed for lookups that miss the direct key.
+    by_url: OnceLock<HashSet<SchemaByUrl>>,
 }
 
 impl InMemorySchemaProvider {
     /// Create a new empty in-memory provider.
     pub fn new() -> Self {
-        Self {
-            schemas: HashMap::new(),
-        }
+        Self::from_map(HashMap::new())
     }
 
     /// Create from a pre-built schema map.
     pub fn from_map(schemas: HashMap<String, Arc<FhirSchema>>) -> Self {
-        Self { schemas }
+        Self {
+            schemas,
+            by_url: OnceLock::new(),
+        }
     }
 
     /// Add a schema to the provider.
     pub fn add_schema(&mut self, name: impl Into<String>, schema: Arc<FhirSchema>) {
         self.schemas.insert(name.into(), schema);
+        // Replacements can expose another schema with the old canonical URL.
+        self.by_url.take();
     }
 
     /// Add a schema, taking ownership (will wrap in Arc).
     pub fn add_schema_owned(&mut self, name: impl Into<String>, schema: FhirSchema) {
-        self.schemas.insert(name.into(), Arc::new(schema));
+        self.add_schema(name, Arc::new(schema));
     }
 
     /// Get all schema names in the provider.
@@ -337,12 +366,18 @@ impl SchemaProvider for InMemorySchemaProvider {
     }
 
     async fn get_schema_by_url(&self, url: &str) -> Option<Arc<FhirSchema>> {
-        // Try direct lookup first
         if let Some(schema) = self.schemas.get(url) {
             return Some(schema.clone());
         }
-        // Then search by schema URL field
-        self.schemas.values().find(|s| s.url == url).cloned()
+        let by_url = self.by_url.get_or_init(|| {
+            let mut index = HashSet::with_capacity(self.schemas.len());
+            for schema in self.schemas.values() {
+                // HashSet::insert keeps the first match in map iteration order.
+                index.insert(SchemaByUrl(schema.clone()));
+            }
+            index
+        });
+        by_url.get(url).map(|schema| schema.0.clone())
     }
 }
 
@@ -3569,5 +3604,58 @@ impl FhirValidator {
     pub fn with_questionnaire_target_constraints(mut self, enabled: bool) -> Self {
         self.questionnaire_targets = enabled;
         self
+    }
+}
+
+#[cfg(test)]
+mod in_memory_provider_tests {
+    use super::*;
+
+    fn schema(url: &str) -> FhirSchema {
+        FhirSchema {
+            url: url.into(),
+            ..Default::default()
+        }
+    }
+
+    #[tokio::test]
+    async fn direct_keys_take_precedence_even_after_indexing() {
+        let direct = Arc::new(schema("urn:other"));
+        let provider = InMemorySchemaProvider::from_map(HashMap::from([
+            ("urn:patient".to_owned(), direct.clone()),
+            ("Patient".to_owned(), Arc::new(schema("urn:patient"))),
+        ]));
+        assert!(provider.get_schema_by_url("urn:missing").await.is_none());
+        for url in ["urn:patient", "urn:other"] {
+            let found = provider.get_schema_by_url(url).await.unwrap();
+            assert!(Arc::ptr_eq(&found, &direct));
+        }
+        assert!(provider.get_schema("urn:other").await.is_none());
+        assert!(!provider.has_schema("urn:other"));
+        assert_eq!(provider.schema_names().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn replacing_duplicate_urls_exposes_remaining_match_then_removes_stale_url() {
+        let mut provider = InMemorySchemaProvider::new();
+        provider.add_schema_owned("a", schema("urn:shared"));
+        provider.add_schema("b", Arc::new(schema("urn:shared")));
+        let mut entries = provider.schemas.iter();
+        let (first, winner) = entries.next().unwrap();
+        let (second, other) = entries.next().unwrap();
+        let (first, second, other) = (first.clone(), second.clone(), other.clone());
+        let found = provider.get_schema_by_url("urn:shared").await.unwrap();
+        assert!(Arc::ptr_eq(&found, winner));
+
+        provider.add_schema_owned(first, schema("urn:new"));
+        let found = provider.get_schema_by_url("urn:shared").await.unwrap();
+        assert!(Arc::ptr_eq(&found, &other));
+        assert!(provider.get_schema_by_url("urn:new").await.is_some());
+
+        let replacement = Arc::new(schema("urn:last"));
+        provider.add_schema(second, replacement.clone());
+        assert!(provider.get_schema_by_url("urn:shared").await.is_none());
+        let found = provider.get_schema_by_url("urn:last").await.unwrap();
+        assert!(Arc::ptr_eq(&found, &replacement));
     }
 }
