@@ -55,6 +55,52 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 use std::sync::LazyLock;
 
+/// Only the active ancestors are retained. A wide array shares one iterator
+/// and one path buffer across all its items.
+enum NestedChildren<'a> {
+    Fields(serde_json::map::Iter<'a>),
+    Items(std::iter::Enumerate<std::slice::Iter<'a, JsonValue>>),
+}
+
+struct NestedFrame<'json, 'schema> {
+    children: NestedChildren<'json>,
+    scope: Scope<'schema>,
+    path_len: usize,
+}
+
+impl<'json, 'schema> NestedFrame<'json, 'schema> {
+    fn next(&mut self, path: &mut String) -> Option<(&'json JsonValue, Scope<'schema>)> {
+        path.truncate(self.path_len);
+        match &mut self.children {
+            NestedChildren::Fields(fields) => {
+                for (key, child) in fields {
+                    if !child.is_object() && !child.is_array() {
+                        continue;
+                    }
+                    let scope = self.scope.child(key);
+                    if !FhirValidator::needs_nested_walk(child, scope) {
+                        continue;
+                    }
+                    if !path.is_empty() {
+                        path.push('.');
+                    }
+                    path.push_str(key);
+                    return Some((child, scope));
+                }
+            }
+            NestedChildren::Items(items) => {
+                for (i, item) in items {
+                    if FhirValidator::needs_nested_walk(item, self.scope) {
+                        write!(path, "[{i}]").unwrap();
+                        return Some((item, self.scope));
+                    }
+                }
+            }
+        }
+        None
+    }
+}
+
 /// Shared context for traversing profile rules against a single resource.
 #[derive(Clone, Copy)]
 struct ConstraintContext<'a> {
@@ -3118,94 +3164,86 @@ impl FhirValidator {
         path: &mut String,
         base_extension: &mut Option<Option<SharedCompiledSchema>>,
     ) {
-        let parent_len = path.len();
-        match value {
-            JsonValue::Object(obj) => {
-                let embedded = if matches!(scope, Scope::Resource { .. }) {
-                    self.embedded_schema(value, errors, path).await
-                } else {
+        let mut stack = Vec::new();
+        let mut current = Some((value, scope));
+        while let Some((value, scope)) = current {
+            let parent_len = path.len();
+            let children = match value {
+                // Only an embedded resource introduces a new schema lifetime
+                // and extension owner. Its descendants get their own walk.
+                JsonValue::Object(_) if matches!(scope, Scope::Resource { .. }) => {
+                    let embedded = self.embedded_schema(value, errors, path).await;
+                    if embedded.is_some() && matches!(scope, Scope::Resource { contained: false }) {
+                        self.check_contained_imports(value, errors, path);
+                    }
+                    let schema = embedded.as_deref();
+                    Box::pin(self.validate_nested(
+                        value,
+                        schema.map_or(Scope::Other, Scope::root),
+                        schema.map(|s| (s.type_name.as_str(), parent_len)),
+                        errors,
+                        path,
+                        base_extension,
+                    ))
+                    .await;
                     None
-                };
-                if embedded.is_some() && matches!(scope, Scope::Resource { contained: false }) {
-                    self.check_contained_imports(value, errors, path);
                 }
-                let owner = if matches!(scope, Scope::Resource { .. }) {
-                    embedded
-                        .as_deref()
-                        .map(|schema| (schema.type_name.as_str(), parent_len))
-                } else {
-                    owner
-                };
-                let scope = embedded.as_deref().map_or(scope, Scope::root);
-                for field in ["extension", "modifierExtension"] {
-                    if let Some(JsonValue::Array(exts)) = obj.get(field) {
-                        for (i, ext) in exts.iter().enumerate() {
-                            write!(path, ".{field}[{i}]").unwrap();
-                            if self.core_release.is_some()
-                                || !self.structure_interfaces.extension_modifiers.is_empty()
-                            {
-                                self.check_extension_context(
-                                    ext,
-                                    field == "modifierExtension",
-                                    owner,
-                                    &path[..parent_len],
-                                    errors,
-                                    path,
-                                )
-                                .await;
+                JsonValue::Object(obj) => {
+                    for field in ["extension", "modifierExtension"] {
+                        if let Some(JsonValue::Array(exts)) = obj.get(field) {
+                            for (i, ext) in exts.iter().enumerate() {
+                                write!(path, ".{field}[{i}]").unwrap();
+                                if self.core_release.is_some()
+                                    || !self.structure_interfaces.extension_modifiers.is_empty()
+                                {
+                                    self.check_extension_context(
+                                        ext,
+                                        field == "modifierExtension",
+                                        owner,
+                                        &path[..parent_len],
+                                        errors,
+                                        path,
+                                    )
+                                    .await;
+                                }
+                                self.validate_one_extension(ext, errors, path, base_extension)
+                                    .await;
+                                path.truncate(parent_len);
                             }
-                            self.validate_one_extension(ext, errors, path, base_extension)
-                                .await;
-                            path.truncate(parent_len);
                         }
                     }
+                    Some(NestedChildren::Fields(obj.iter()))
                 }
-                for (key, child) in obj {
-                    if !child.is_object() && !child.is_array() {
-                        continue;
+                JsonValue::Array(arr) => {
+                    if matches!(scope, Scope::Resource { contained: true }) {
+                        self.check_contained_ids(arr, errors, path);
                     }
-                    let child_scope = scope.child(key);
-                    if !Self::needs_nested_walk(child, child_scope) {
-                        continue;
-                    }
-                    if parent_len > 0 {
-                        path.push('.');
-                    }
-                    path.push_str(key);
-                    Box::pin(self.validate_nested(
-                        child,
-                        child_scope,
-                        owner,
-                        errors,
-                        path,
-                        base_extension,
-                    ))
-                    .await;
-                    path.truncate(parent_len);
+                    Some(NestedChildren::Items(arr.iter().enumerate()))
+                }
+                _ => None,
+            };
+
+            if let Some(children) = children {
+                let mut frame = NestedFrame {
+                    children,
+                    scope,
+                    path_len: parent_len,
+                };
+                if let Some(child) = frame.next(path) {
+                    stack.push(frame);
+                    current = Some(child);
+                    continue;
                 }
             }
-            JsonValue::Array(arr) => {
-                if matches!(scope, Scope::Resource { contained: true }) {
-                    self.check_contained_ids(arr, errors, path);
+            current = loop {
+                let Some(parent) = stack.last_mut() else {
+                    break None;
+                };
+                if let Some(sibling) = parent.next(path) {
+                    break Some(sibling);
                 }
-                for (i, item) in arr.iter().enumerate() {
-                    if !Self::needs_nested_walk(item, scope) {
-                        continue;
-                    }
-                    write!(path, "[{i}]").unwrap();
-                    Box::pin(self.validate_nested(
-                        item,
-                        scope,
-                        owner,
-                        errors,
-                        path,
-                        base_extension,
-                    ))
-                    .await;
-                    path.truncate(parent_len);
-                }
-            }
-            _ => {}
+                stack.pop();
+            };
         }
     }
 

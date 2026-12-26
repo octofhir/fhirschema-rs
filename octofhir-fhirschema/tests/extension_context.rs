@@ -133,3 +133,42 @@ async fn recursive_parts_reuse_parameter_extension_context_without_leaking_to_ro
         vec![json!("OperationDefinition"), json!("extension[0]")]
     );
 }
+
+#[tokio::test]
+async fn nested_primitive_extensions_restore_paths_between_siblings() {
+    let metadata = json!({"extension":[{
+        "url":"https://example.org/outer",
+        "extension":[{"url":"inner","valueUnknown":"bad"}]
+    }]});
+    let patient = json!({"resourceType":"Patient","name":[
+        {"family":"A","_family":metadata},
+        {"family":"B"},
+        {"given":["C","D"],"_given":[null,metadata]}
+    ]});
+    let result = FhirValidator::from_embedded(FhirVersion::R5, None)
+        .validate(&patient, vec!["Patient".into()])
+        .await;
+    let paths: Vec<_> = result.errors.iter().map(|e| &e.path).collect();
+    assert_eq!(
+        json!(paths),
+        json!([
+            [
+                "Patient",
+                "name[0]",
+                "_family",
+                "extension[0]",
+                "extension[0]",
+                "valueUnknown"
+            ],
+            [
+                "Patient",
+                "name[2]",
+                "_given[1]",
+                "extension[0]",
+                "extension[0]",
+                "valueUnknown"
+            ]
+        ]),
+        "{result:?}"
+    );
+}
