@@ -1115,14 +1115,14 @@ impl FhirValidator {
             });
 
             if let Some(resolver) = self.reference_resolver.clone() {
-                // Dereference each distinct referenced body once — batched by the
-                // resolver — instead of once per (reference, path) site. An EoB
-                // that points at one Patient from several paths reads and
-                // re-validates that Patient a single time, not once per path.
-                let mut distinct: Vec<String> =
-                    ref_checks.iter().map(|c| c.reference.clone()).collect();
-                distinct.sort();
-                distinct.dedup();
+                // Checks are already sorted by reference and then by site.
+                // Only allocate owned keys for batches we actually request.
+                let batch_keys = |checks: &[RefCheck]| -> Vec<String> {
+                    checks
+                        .chunk_by(|a, b| a.reference == b.reference)
+                        .map(|group| group[0].reference.clone())
+                        .collect()
+                };
 
                 // Two fast paths settle most checks without ever touching a body.
                 // Both rest on the same fact: a resource in storage was already
@@ -1164,7 +1164,9 @@ impl FhirValidator {
                 let any_profile_target =
                     target_kinds.values().any(|k| matches!(k, Some((_, true))));
                 let declared = if any_profile_target {
-                    resolver.fetch_profiles_batch(&distinct).await
+                    resolver
+                        .fetch_profiles_batch(&batch_keys(&ref_checks))
+                        .await
                 } else {
                     HashMap::new()
                 };
@@ -1186,17 +1188,10 @@ impl FhirValidator {
                     })
                 };
 
-                let unsettled: Vec<String> = distinct
-                    .iter()
-                    .filter(|reference| {
-                        ref_checks
-                            .iter()
-                            .filter(|c| &&c.reference == reference)
-                            .any(|c| !settled_without_body(c))
-                    })
-                    .cloned()
-                    .collect();
-
+                // Preserve site order and diagnostics. A reference may be
+                // settled at one site but require a body at another.
+                ref_checks.retain(|check| !settled_without_body(check));
+                let unsettled = batch_keys(&ref_checks);
                 let bodies_vec = resolver.fetch_resources_batch(&unsettled).await;
                 let bodies: HashMap<&str, &ReferenceResult<Option<Arc<JsonValue>>>> = unsettled
                     .iter()
@@ -1213,11 +1208,6 @@ impl FhirValidator {
                     // Cycle guard: a reference already being dereferenced higher
                     // in the stack is assumed to conform (its own frame checks it).
                     if visited.contains(&check.reference) {
-                        continue;
-                    }
-                    // Settled by the referenced type or the target's own
-                    // `meta.profile` — no body was fetched for it, none needed.
-                    if settled_without_body(check) {
                         continue;
                     }
                     let body = match bodies.get(check.reference.as_str()).copied() {

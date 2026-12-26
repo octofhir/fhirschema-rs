@@ -457,3 +457,52 @@ async fn domain_resource_target_excludes_bundle() {
         result.errors
     );
 }
+
+#[tokio::test]
+async fn mixed_sites_fetch_only_unsettled_targets_once() {
+    let resolver = DeclaredOnlyResolver::new(vec![
+        ("Patient/1", vec![SPECIAL_PATIENT]),
+        ("Patient/2", vec![OTHER_PATIENT]),
+        ("Patient/4", vec![SPECIAL_PATIENT]),
+    ]);
+    let mut definitions = schemas(&[SPECIAL_PATIENT]);
+    definitions.insert(
+        "Observation".into(),
+        parse(json!({
+            "url": OBSERVATION_URL, "name": "Observation", "type": "Observation",
+            "kind": "resource", "class": "resource",
+            "elements": {
+                "subject": {"type": "Reference", "refers": [OTHER_PATIENT]},
+                "performer": {"type": "Reference", "array": true, "refers": [SPECIAL_PATIENT]}
+            }
+        })),
+    );
+    let validator = FhirValidator::from_schemas(definitions, None)
+        .with_reference_resolver(resolver.clone())
+        .with_target_profile_validation(true);
+    let resource = json!({
+        "resourceType": "Observation",
+        "subject": {"reference": "Patient/1"},
+        "performer": [
+            {"reference": "Patient/2"},
+            {"reference": "Patient/1"},
+            {"reference": "Patient/3"},
+            {"reference": "Patient/4"},
+            {"reference": "Patient/2"}
+        ]
+    });
+    let result = validator
+        .validate(&resource, vec!["Observation".into()])
+        .await;
+    assert!(result.valid, "{:?}", result.errors);
+    assert_eq!(resolver.fetches(), 3);
+    let targets: Vec<_> = result
+        .warnings
+        .iter()
+        .map(|warning| warning.value.as_ref().and_then(Value::as_str).unwrap())
+        .collect();
+    assert_eq!(
+        targets,
+        ["Patient/1", "Patient/2", "Patient/2", "Patient/3"]
+    );
+}
