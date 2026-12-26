@@ -102,3 +102,73 @@ async fn unknown_resource_types_and_unsupported_bounds_remain_inconclusive() {
     check(&v, "DocumentReference/example", true).await;
     check(&v, "Patient/123", false).await;
 }
+
+#[tokio::test]
+async fn nested_extensions_use_both_named_profiles_and_base_choices() {
+    let version = FhirVersion::R4;
+    let sd = StructureDefinition::from_json_for_version(definition(), version).unwrap();
+    let mut schemas = get_schemas(version).clone();
+    schemas.insert("AttachmentReference".into(), translate(sd, None).unwrap());
+    let v = FhirValidator::from_schemas(schemas, None);
+    let patient = json!({"resourceType":"Patient","_active":{"extension":[{
+        "url":"https://example.org/outer",
+        "extension":[
+            {"url":"sub","valueString":"ok"},
+            {"url":URL,"valueReference":{"reference":"Patient/1"}},
+            {"url":"sub","valueUnknown":"bad"},
+            {"url":"AttachmentReference","valueReference":{"reference":"Patient/2"}},
+            {"url":"sub","valueUnknown":"bad"}
+        ]
+    }]}});
+    let result = v.validate(&patient, vec!["Patient".into()]).await;
+    assert_eq!(result.errors.len(), 4, "{result:?}");
+    for (i, issue) in result.errors.iter().enumerate() {
+        assert_eq!(issue.path[3], json!(format!("extension[{}]", i + 1)));
+        let field = if i % 2 == 0 {
+            "valueReference"
+        } else {
+            "valueUnknown"
+        };
+        assert_eq!(issue.path[4], json!(field));
+    }
+}
+
+#[tokio::test]
+async fn transient_profile_miss_does_not_disable_later_dynamic_checks() {
+    use octofhir_fhirschema::{FhirSchema, FhirSchemaModelProvider, SchemaProvider};
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+
+    struct Dynamic {
+        base: FhirSchemaModelProvider,
+        profile: Arc<FhirSchema>,
+        requested: AtomicBool,
+    }
+    #[async_trait::async_trait]
+    impl SchemaProvider for Dynamic {
+        async fn get_schema(&self, name: &str) -> Option<Arc<FhirSchema>> {
+            if name == URL {
+                return self
+                    .requested
+                    .swap(true, Ordering::Relaxed)
+                    .then(|| self.profile.clone());
+            }
+            SchemaProvider::get_schema(&self.base, name).await
+        }
+    }
+    let version = FhirVersion::R4;
+    let sd = StructureDefinition::from_json_for_version(definition(), version).unwrap();
+    let v = FhirValidator::new(Arc::new(Dynamic {
+        base: FhirSchemaModelProvider::from_embedded(version),
+        profile: Arc::new(translate(sd, None).unwrap()),
+        requested: AtomicBool::new(false),
+    }));
+    let extension = json!({"url":URL, "valueReference":{"reference":"Patient/1"}});
+    let patient = json!({"resourceType":"Patient","extension":[extension, extension]});
+    let result = v.validate(&patient, vec!["Patient".into()]).await;
+    assert_eq!(result.errors.len(), 1, "{result:?}");
+    assert_eq!(result.errors[0].path[1], json!("extension[1]"));
+    assert_eq!(result.errors[0].path[3], json!("reference"));
+}

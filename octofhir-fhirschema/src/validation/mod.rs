@@ -342,6 +342,21 @@ impl InMemorySchemaProvider {
         self.add_schema(name, Arc::new(schema));
     }
 
+    fn lookup(&self, url: &str) -> Option<&Arc<FhirSchema>> {
+        if let Some(schema) = self.schemas.get(url) {
+            return Some(schema);
+        }
+        let by_url = self.by_url.get_or_init(|| {
+            let mut index = HashSet::with_capacity(self.schemas.len());
+            for schema in self.schemas.values() {
+                // HashSet::insert keeps the first match in map iteration order.
+                index.insert(SchemaByUrl(schema.clone()));
+            }
+            index
+        });
+        by_url.get(url).map(|schema| &schema.0)
+    }
+
     /// Get all schema names in the provider.
     pub fn schema_names(&self) -> Vec<&String> {
         self.schemas.keys().collect()
@@ -366,18 +381,25 @@ impl SchemaProvider for InMemorySchemaProvider {
     }
 
     async fn get_schema_by_url(&self, url: &str) -> Option<Arc<FhirSchema>> {
-        if let Some(schema) = self.schemas.get(url) {
-            return Some(schema.clone());
-        }
-        let by_url = self.by_url.get_or_init(|| {
-            let mut index = HashSet::with_capacity(self.schemas.len());
-            for schema in self.schemas.values() {
-                // HashSet::insert keeps the first match in map iteration order.
-                index.insert(SchemaByUrl(schema.clone()));
-            }
-            index
-        });
-        by_url.get(url).map(|schema| schema.0.clone())
+        self.lookup(url).cloned()
+    }
+}
+
+/// Only validators built over an immutable schema set can rule out an
+/// optional profile synchronously. Reuse the provider's own lookup order.
+trait StaticSchemaIndex: SchemaProvider {
+    fn contains_profile(&self, url: &str) -> bool;
+}
+
+impl StaticSchemaIndex for InMemorySchemaProvider {
+    fn contains_profile(&self, url: &str) -> bool {
+        self.lookup(url).is_some()
+    }
+}
+
+impl StaticSchemaIndex for crate::FhirSchemaModelProvider {
+    fn contains_profile(&self, url: &str) -> bool {
+        self.get_schema_by_url_or_name(url).is_some()
     }
 }
 
@@ -497,6 +519,8 @@ pub enum SliceClassification {
 pub struct FhirValidator {
     /// Schema compiler with caching
     compiler: SchemaCompiler,
+    /// The same provider shared with the compiler, when its schema set is fixed.
+    static_index: Option<Arc<dyn StaticSchemaIndex>>,
     core_codings: Option<core_codings::CoreCodings>,
     local_terminology: Option<Arc<LocalTerminology>>,
     structure_interfaces: StructureInterfaces,
@@ -545,6 +569,7 @@ impl FhirValidator {
     pub fn new(schema_provider: Arc<dyn SchemaProvider>) -> Self {
         Self {
             compiler: SchemaCompiler::new(schema_provider),
+            static_index: None,
             fhirpath_evaluator: None,
             constraint_plans: moka::future::Cache::new(4096),
             terminology_service: None,
@@ -576,29 +601,20 @@ impl FhirValidator {
         fhirpath_evaluator: Arc<dyn FhirPathEvaluator>,
     ) -> Self {
         Self {
-            compiler: SchemaCompiler::new(schema_provider),
             fhirpath_evaluator: Some(fhirpath_evaluator),
-            constraint_plans: moka::future::Cache::new(4096),
-            terminology_service: None,
-            core_codings: None,
-            local_terminology: None,
-            structure_interfaces: StructureInterfaces::default(),
-            reference_resolver: None,
-            questionnaire_provider: None,
-            questionnaire_targets: false,
-            questionnaire_strictness: questionnaire::QrStrictness::default(),
-            questionnaire_terminology: None,
-            global_profiles: HashMap::new(),
-            measures: measures::Measures::default(),
-            require_hl7_workgroup: false,
-            check_hl7_guide_metadata: false,
-            allow_example_urls: true,
-            reject_string_tags: false,
-            #[cfg(feature = "markdown")]
-            reject_markdown_html: false,
-            core_release: None,
-            check_target_profile: false,
-            max_reference_depth: DEFAULT_MAX_REFERENCE_DEPTH,
+            ..Self::new(schema_provider)
+        }
+    }
+
+    fn from_static_provider(
+        provider: impl StaticSchemaIndex + 'static,
+        fhirpath_evaluator: Option<Arc<dyn FhirPathEvaluator>>,
+    ) -> Self {
+        let provider = Arc::new(provider);
+        Self {
+            static_index: Some(provider.clone()),
+            fhirpath_evaluator,
+            ..Self::new(provider)
         }
     }
 
@@ -619,11 +635,10 @@ impl FhirValidator {
         version: crate::FhirVersion,
         evaluator: Option<Arc<dyn FhirPathEvaluator>>,
     ) -> Self {
-        let provider = Arc::new(crate::FhirSchemaModelProvider::from_embedded(version));
-        match evaluator {
-            Some(evaluator) => Self::new_with_fhirpath(provider, evaluator),
-            None => Self::new(provider),
-        }
+        Self::from_static_provider(
+            crate::FhirSchemaModelProvider::from_embedded(version),
+            evaluator,
+        )
         .with_core_release(version)
     }
 
@@ -712,15 +727,10 @@ impl FhirValidator {
         schemas: HashMap<String, FhirSchema>,
         fhirpath_evaluator: Option<Arc<dyn FhirPathEvaluator>>,
     ) -> Self {
-        let provider = InMemorySchemaProvider::from_map(
+        Self::from_arc_schemas(
             schemas.into_iter().map(|(k, v)| (k, Arc::new(v))).collect(),
-        );
-        let provider_arc = Arc::new(provider);
-
-        match fhirpath_evaluator {
-            Some(evaluator) => Self::new_with_fhirpath(provider_arc, evaluator),
-            None => Self::new(provider_arc),
-        }
+            fhirpath_evaluator,
+        )
     }
 
     /// Create validator from Arc-wrapped schemas map (test convenience method).
@@ -730,13 +740,10 @@ impl FhirValidator {
         schemas: HashMap<String, Arc<FhirSchema>>,
         fhirpath_evaluator: Option<Arc<dyn FhirPathEvaluator>>,
     ) -> Self {
-        let provider = InMemorySchemaProvider::from_map(schemas);
-        let provider_arc = Arc::new(provider);
-
-        match fhirpath_evaluator {
-            Some(evaluator) => Self::new_with_fhirpath(provider_arc, evaluator),
-            None => Self::new(provider_arc),
-        }
+        Self::from_static_provider(
+            InMemorySchemaProvider::from_map(schemas),
+            fhirpath_evaluator,
+        )
     }
 
     /// Opt in to external answerValueSet membership checks for coded answers.
@@ -3305,7 +3312,13 @@ impl FhirValidator {
             return;
         }
 
-        let profile = self.compiler.compile(url).await.ok();
+        // Unknown extension URLs (including relative nested URLs) are common.
+        // Avoid building a failed compilation only to discard its error. Dynamic
+        // providers still resolve every URL and all misses use the base rules.
+        let profile = match &self.static_index {
+            Some(index) if !index.contains_profile(url) => None,
+            _ => self.compiler.compile(url).await.ok(),
+        };
         let compiled = match profile.as_ref() {
             Some(schema)
                 if schema
