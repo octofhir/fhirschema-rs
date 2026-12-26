@@ -42,9 +42,7 @@ pub use compiler::*;
 pub use definition::interfaces::StructureInterfaces;
 pub use questionnaire::{QrStrictness, QuestionnaireProvider};
 
-use crate::reference::{
-    ReferenceResolutionResult, ReferenceResolver, ReferenceResult, reference_resource_type,
-};
+use crate::reference::{ReferenceResolver, ReferenceResult, reference_type_str};
 use crate::terminology::{TerminologyError, TerminologyService};
 use crate::types::{FhirSchema, FhirSchemaSlicing, ValidationError, ValidationResult};
 use async_trait::async_trait;
@@ -79,14 +77,15 @@ const DEFAULT_MAX_REFERENCE_DEPTH: usize = 5;
 /// `targetProfile` canonical URLs declared for it. Consumed by the async
 /// `targetProfile` conformance phase.
 #[derive(Debug, Clone)]
-struct RefCheck {
+struct RefCheck<'a> {
     /// JSON path of the `reference` string (for error location).
     path: String,
     /// The literal reference string (e.g. `Patient/123`).
-    reference: String,
+    reference: &'a str,
+    resource_type: &'a str,
     /// Declared targetProfile canonical URLs (OR-semantics: the referenced
     /// resource must conform to at least one).
-    targets: Vec<String>,
+    targets: &'a [String],
 }
 
 /// Whether a reference to `resource_type` satisfies a base-type target. The
@@ -830,10 +829,9 @@ impl FhirValidator {
     ) -> ValidationResult {
         let mut errors = Vec::new();
         let mut warnings = Vec::new();
-        // Reference sites (path, reference, targetProfiles) discovered during
-        // structural validation, checked for conformance in Phase 4b. Only
-        // populated when targetProfile validation is active.
-        let mut ref_checks: Vec<RefCheck> = Vec::new();
+        // Keep the compiled schemas alive until targetProfile validation so
+        // every site in a repeating field can borrow the same target list.
+        let mut target_schemas = Vec::new();
         let collect_target_profiles = self.check_target_profile
             && self.reference_resolver.is_some()
             && depth < self.max_reference_depth;
@@ -881,21 +879,6 @@ impl FhirValidator {
                     // Phase 1: Structural validation (sync)
                     self.validate_resource(resource, &compiled, &mut errors, &root_path);
 
-                    // Collect Reference sites carrying a targetProfile for the
-                    // async conformance phase. Done per compiled schema because
-                    // targetProfile constraints live on the profile's elements;
-                    // a reference must satisfy each profile's targets (AND across
-                    // profiles, OR within a profile's target list).
-                    if collect_target_profiles {
-                        self.collect_reference_checks(
-                            resource,
-                            &compiled.elements,
-                            &compiled.elements,
-                            &root_path,
-                            &mut ref_checks,
-                        );
-                    }
-
                     // Phase 2: Constraint validation (async)
                     if check_constraints {
                         self.validate_constraints_recursive(
@@ -910,6 +893,9 @@ impl FhirValidator {
                             &mut constraint_cache,
                         )
                         .await;
+                    }
+                    if collect_target_profiles {
+                        target_schemas.push(compiled);
                     }
                 }
                 Err(e) => {
@@ -1040,51 +1026,46 @@ impl FhirValidator {
         // references are reported. Referential integrity is required by the FHIR
         // spec for servers that enforce it.
         if let Some(resolver) = &self.reference_resolver {
-            let mut references: Vec<(String, String)> = Vec::new();
-            Self::collect_references(resource, &root_path, &mut references);
-            // Drop references that point to resources created/updated elsewhere in
-            // the same transaction Bundle. They are not in storage yet but will be
-            // after commit, so treat them as existing instead of false-rejecting.
-            if let Some(known) = known_references {
-                references.retain(|(_, reference)| !known.contains(reference));
-            }
-            // Resolve distinct references in one batched call. The same target
-            // routinely appears at many paths (an ExplanationOfBenefit points at
-            // one Patient from subject, provider, beneficiary, …); deduplicating
-            // first, then handing the whole set to the resolver, lets a
-            // storage-backed resolver group by type and issue O(distinct types)
-            // existence queries instead of one concurrent checkout per reference —
-            // which dominated write latency (and pool pressure) for
-            // reference-heavy resources.
-            let mut distinct: Vec<String> = references.iter().map(|(_, r)| r.clone()).collect();
-            distinct.sort();
-            distinct.dedup();
-            let resolutions = resolver.resolve_references_batch(&distinct).await;
-            // Map each distinct reference to its resolution. A missing entry (the
-            // resolver returned Err — transient) or a skipped result is treated as
-            // existing, so we never hard-fail on lookup failures.
-            let by_ref: HashMap<&str, &ReferenceResolutionResult> = distinct
-                .iter()
-                .zip(resolutions.iter())
-                .filter_map(|(r, res)| res.as_ref().ok().map(|ok| (r.as_str(), ok)))
-                .collect();
-            for (ref_path, reference) in &references {
-                if let Some(result) = by_ref.get(reference.as_str())
-                    && !result.exists
-                {
-                    errors.push(ValidationError {
-                        error_type: FhirSchemaErrorCode::ReferenceNotFound.to_string(),
-                        path: self.path_to_vec(ref_path),
-                        message: Some(format!("Referenced resource '{reference}' does not exist")),
-                        value: Some(JsonValue::String(reference.clone())),
-                        expected: None,
-                        got: Some(JsonValue::String(reference.clone())),
-                        schema_path: None,
-                        constraint_key: None,
-                        constraint_expression: None,
-                        constraint_severity: Some("error".to_string()),
-                    });
+            // Borrow literals until the resolver boundary and allocate a key
+            // once per distinct reference. Known targets skip existence only.
+            let mut references = Vec::new();
+            Self::visit_references(resource, &mut root_path, &mut |_, reference| {
+                if !known_references.is_some_and(|known| known.contains(reference)) {
+                    references.push(reference);
                 }
+            });
+            references.sort_unstable();
+            references.dedup();
+            let distinct: Vec<String> = references.into_iter().map(str::to_owned).collect();
+            let resolutions = resolver.resolve_references_batch(&distinct).await;
+            // A transient error or absent response is not proof of absence.
+            let missing: HashSet<&str> = distinct
+                .iter()
+                .zip(&resolutions)
+                .filter(|(_, result)| result.as_ref().is_ok_and(|r| !r.exists))
+                .map(|(key, _)| key.as_str())
+                .collect();
+            if !missing.is_empty() {
+                // Only materialize diagnostics when a target is missing. Report
+                // each occurrence in document order, even for repeated IDs.
+                Self::visit_references(resource, &mut root_path, &mut |path, reference| {
+                    if missing.contains(reference) {
+                        errors.push(ValidationError {
+                            error_type: FhirSchemaErrorCode::ReferenceNotFound.to_string(),
+                            path: self.path_to_vec(&format!("{path}.reference")),
+                            message: Some(format!(
+                                "Referenced resource '{reference}' does not exist"
+                            )),
+                            value: Some(JsonValue::String(reference.to_owned())),
+                            expected: None,
+                            got: Some(JsonValue::String(reference.to_owned())),
+                            schema_path: None,
+                            constraint_key: None,
+                            constraint_expression: None,
+                            constraint_severity: Some("error".to_string()),
+                        });
+                    }
+                });
             }
         }
 
@@ -1097,7 +1078,17 @@ impl FhirValidator {
         // conformance when the reference is resolvable); a resolvable resource
         // that matches no target is an error. Processed sequentially so the
         // shared `visited` cycle-guard and recursion depth stay consistent.
-        if collect_target_profiles && !ref_checks.is_empty() {
+        let mut ref_checks = Vec::new();
+        for compiled in &target_schemas {
+            self.collect_reference_checks(
+                resource,
+                &compiled.elements,
+                &compiled.elements,
+                &mut root_path,
+                &mut ref_checks,
+            );
+        }
+        if !ref_checks.is_empty() {
             // NB: unlike existence (Phase 4), `known_references` is NOT used to
             // filter here. That set lists references already known to exist in
             // storage — which are exactly the ones we can (and must) dereference
@@ -1107,7 +1098,7 @@ impl FhirValidator {
             // Collapse duplicates produced by overlapping profiles.
             ref_checks.sort_by(|a, b| {
                 a.reference
-                    .cmp(&b.reference)
+                    .cmp(b.reference)
                     .then_with(|| a.path.cmp(&b.path))
             });
             ref_checks.dedup_by(|a, b| {
@@ -1120,7 +1111,7 @@ impl FhirValidator {
                 let batch_keys = |checks: &[RefCheck]| -> Vec<String> {
                     checks
                         .chunk_by(|a, b| a.reference == b.reference)
-                        .map(|group| group[0].reference.clone())
+                        .map(|group| group[0].reference.to_owned())
                         .collect()
                 };
 
@@ -1148,12 +1139,12 @@ impl FhirValidator {
                 // Memo: `targetProfile` canonical -> (base type, is a profile
                 // rather than a base type). `None` for a target whose schema
                 // cannot be loaded, which stays inconclusive as before.
-                let mut target_kinds: HashMap<String, Option<(String, bool)>> = HashMap::new();
+                let mut target_kinds: HashMap<&str, Option<(String, bool)>> = HashMap::new();
                 for check in &ref_checks {
-                    for target in &check.targets {
-                        if !target_kinds.contains_key(target) {
+                    for target in check.targets {
+                        if !target_kinds.contains_key(target.as_str()) {
                             let kind = self.target_profile_kind(target).await;
-                            target_kinds.insert(target.clone(), kind);
+                            target_kinds.insert(target.as_str(), kind);
                         }
                     }
                 }
@@ -1172,16 +1163,13 @@ impl FhirValidator {
                 };
 
                 let settled_without_body = |check: &RefCheck| -> bool {
-                    let referenced_type = reference_resource_type(&check.reference);
                     check.targets.iter().any(|target| {
-                        match target_kinds.get(target).and_then(|k| k.as_ref()) {
+                        match target_kinds.get(target.as_str()).and_then(|k| k.as_ref()) {
                             // Base type target: conformance is type identity.
-                            Some((base, false)) => referenced_type
-                                .as_deref()
-                                .is_some_and(|referenced| base_type_covers(base, referenced)),
+                            Some((base, false)) => base_type_covers(base, check.resource_type),
                             // Profile target: satisfied iff the target declares it.
                             Some((_, true)) => declared
-                                .get(&check.reference)
+                                .get(check.reference)
                                 .is_some_and(|profiles| declares_profile(profiles, target)),
                             None => false,
                         }
@@ -1202,15 +1190,15 @@ impl FhirValidator {
                 // Memoize conformance per (reference, targets): the same target
                 // checked against the same profile set is validated once, however
                 // many paths reference it.
-                let mut conforms_cache: HashMap<(String, Vec<String>), bool> = HashMap::new();
+                let mut conforms_cache: HashMap<(&str, &[String]), bool> = HashMap::new();
 
                 for check in &ref_checks {
                     // Cycle guard: a reference already being dereferenced higher
                     // in the stack is assumed to conform (its own frame checks it).
-                    if visited.contains(&check.reference) {
+                    if visited.contains(check.reference) {
                         continue;
                     }
-                    let body = match bodies.get(check.reference.as_str()).copied() {
+                    let body = match bodies.get(check.reference).copied() {
                         Some(Ok(Some(body))) => body.clone(),
                         // Unresolvable: warn but do not fail.
                         Some(Ok(None)) => {
@@ -1223,7 +1211,7 @@ impl FhirValidator {
                                     check.reference,
                                     check.targets.join(", ")
                                 )),
-                                value: Some(JsonValue::String(check.reference.clone())),
+                                value: Some(JsonValue::String(check.reference.to_owned())),
                                 expected: Some(JsonValue::Array(
                                     check
                                         .targets
@@ -1244,15 +1232,15 @@ impl FhirValidator {
                         _ => continue,
                     };
 
-                    let cache_key = (check.reference.clone(), check.targets.clone());
+                    let cache_key = (check.reference, check.targets);
                     let conforms = if let Some(&cached) = conforms_cache.get(&cache_key) {
                         cached
                     } else {
-                        visited.insert(check.reference.clone());
+                        visited.insert(check.reference.to_owned());
                         let c = self
-                            .reference_conforms_to_target(&body, &check.targets, depth, visited)
+                            .reference_conforms_to_target(&body, check.targets, depth, visited)
                             .await;
-                        visited.remove(&check.reference);
+                        visited.remove(check.reference);
                         conforms_cache.insert(cache_key, c);
                         c
                     };
@@ -1267,7 +1255,7 @@ impl FhirValidator {
                                 check.reference,
                                 check.targets.join(", ")
                             )),
-                            value: Some(JsonValue::String(check.reference.clone())),
+                            value: Some(JsonValue::String(check.reference.to_owned())),
                             expected: Some(JsonValue::Array(
                                 check
                                     .targets
@@ -1413,29 +1401,35 @@ impl FhirValidator {
             .await
     }
 
-    /// Recursively collect every literal Reference (`{ "reference": "Type/id" }`)
-    /// in a resource as `(json_path, reference_string)` pairs. Logical references
-    /// (identifier-only) are skipped because they cannot be existence-checked.
-    fn collect_references(
-        value: &JsonValue,
-        path: &str,
-        out: &mut Vec<(std::string::String, std::string::String)>,
+    /// Walk literal references in document order, reusing the path buffer.
+    fn visit_references<'a>(
+        value: &'a JsonValue,
+        path: &mut String,
+        visit: &mut impl FnMut(&str, &'a str),
     ) {
+        let start = path.len();
         match value {
             JsonValue::Object(obj) => {
                 if let Some(JsonValue::String(reference)) = obj.get("reference") {
-                    out.push((format!("{path}.reference"), reference.clone()));
+                    visit(path, reference);
                 }
                 for (key, child) in obj {
-                    if key == "reference" {
+                    if key == "reference" || !(child.is_array() || child.is_object()) {
                         continue;
                     }
-                    Self::collect_references(child, &format!("{path}.{key}"), out);
+                    path.push('.');
+                    path.push_str(key);
+                    Self::visit_references(child, path, visit);
+                    path.truncate(start);
                 }
             }
             JsonValue::Array(arr) => {
                 for (idx, child) in arr.iter().enumerate() {
-                    Self::collect_references(child, &format!("{path}[{idx}]"), out);
+                    if child.is_array() || child.is_object() {
+                        write!(path, "[{idx}]").unwrap();
+                        Self::visit_references(child, path, visit);
+                        path.truncate(start);
+                    }
                 }
             }
             _ => {}
@@ -1449,13 +1443,13 @@ impl FhirValidator {
     /// and reports no errors. Only literal, type-bearing references
     /// (`Type/id`, absolute URLs) are recorded; contained (`#id`) and `urn:`
     /// references carry no resolvable type and are skipped.
-    fn collect_reference_checks(
+    fn collect_reference_checks<'a>(
         &self,
-        value: &JsonValue,
-        elements: &HashMap<String, CompiledElement>,
-        root: &HashMap<String, CompiledElement>,
-        path: &str,
-        out: &mut Vec<RefCheck>,
+        value: &'a JsonValue,
+        elements: &'a HashMap<String, CompiledElement>,
+        root: &'a HashMap<String, CompiledElement>,
+        path: &mut String,
+        out: &mut Vec<RefCheck<'a>>,
     ) {
         let JsonValue::Object(obj) = value else {
             return;
@@ -1470,37 +1464,34 @@ impl FhirValidator {
                 continue;
             };
             let display_key = Self::choice_display_key(key, elements);
-            let element_path = if path.is_empty() {
-                display_key.into_owned()
-            } else {
-                format!("{path}.{display_key}")
-            };
-
-            self.collect_element_reference_checks(child, element, root, &element_path, out);
+            let start = path.len();
+            if start != 0 {
+                path.push('.');
+            }
+            path.push_str(&display_key);
+            self.collect_element_reference_checks(child, element, root, path, out);
+            path.truncate(start);
         }
     }
 
     /// Collect Reference sites for a single (possibly repeating) element value.
-    fn collect_element_reference_checks(
+    fn collect_element_reference_checks<'a>(
         &self,
-        value: &JsonValue,
-        element: &CompiledElement,
-        root: &HashMap<String, CompiledElement>,
-        path: &str,
-        out: &mut Vec<RefCheck>,
+        value: &'a JsonValue,
+        element: &'a CompiledElement,
+        root: &'a HashMap<String, CompiledElement>,
+        path: &mut String,
+        out: &mut Vec<RefCheck<'a>>,
     ) {
         if let JsonValue::Array(arr) = value {
             for (i, item) in arr.iter().enumerate() {
                 if item.is_null() {
                     continue;
                 }
-                self.collect_element_reference_checks(
-                    item,
-                    element,
-                    root,
-                    &format!("{}[{}]", path, i),
-                    out,
-                );
+                let start = path.len();
+                write!(path, "[{i}]").unwrap();
+                self.collect_element_reference_checks(item, element, root, path, out);
+                path.truncate(start);
             }
             return;
         }
@@ -1513,12 +1504,13 @@ impl FhirValidator {
                     _ => return,
                 };
                 if let Some(reference) = value.get("reference").and_then(|v| v.as_str())
-                    && reference_resource_type(reference).is_some()
+                    && let Some(resource_type) = reference_type_str(reference)
                 {
                     out.push(RefCheck {
                         path: format!("{}.reference", path),
-                        reference: reference.to_string(),
-                        targets: targets.clone(),
+                        reference,
+                        resource_type,
+                        targets,
                     });
                 }
             }
@@ -3257,8 +3249,8 @@ impl FhirValidator {
                         .and_then(|e| e.reference_targets.as_deref())
                     && !targets.is_empty()
                     && let Some(reference) = obj[key]["reference"].as_str()
-                    && let Some(actual) = reference_resource_type(reference)
-                    && self.extension_target_mismatch(&actual, targets).await
+                    && let Some(actual) = reference_type_str(reference)
+                    && self.extension_target_mismatch(actual, targets).await
                 {
                     errors.push(self.structural_issue(
                         FhirSchemaErrorCode::WrongType,

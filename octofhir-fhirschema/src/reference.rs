@@ -294,6 +294,11 @@ pub trait ReferenceResolver: Send + Sync {
 /// immediately preceding the id. Returns `None` for contained (`#id`), `urn:`,
 /// and otherwise unparseable references, where no resource type is embedded.
 pub fn reference_resource_type(reference: &str) -> Option<String> {
+    reference_type_str(reference).map(str::to_owned)
+}
+
+/// Internal validation keeps the reference alive throughout the check.
+pub(crate) fn reference_type_str(reference: &str) -> Option<&str> {
     if reference.starts_with('#') || reference.starts_with("urn:") {
         return None;
     }
@@ -316,7 +321,7 @@ pub fn reference_resource_type(reference: &str) -> Option<String> {
     {
         return None;
     }
-    Some(resource_type.to_string())
+    Some(resource_type)
 }
 
 /// A no-op reference resolver that always returns true (resource exists).

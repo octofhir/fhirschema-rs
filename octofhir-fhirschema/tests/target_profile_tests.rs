@@ -506,3 +506,59 @@ async fn mixed_sites_fetch_only_unsettled_targets_once() {
         ["Patient/1", "Patient/2", "Patient/2", "Patient/3"]
     );
 }
+
+#[tokio::test]
+async fn missing_references_keep_every_path_in_document_order() {
+    struct MissingResolver;
+    #[async_trait]
+    impl ReferenceResolver for MissingResolver {
+        async fn resource_exists(&self, _: &str, _: &str) -> ReferenceResult<bool> {
+            unreachable!("the validator uses the batch resolver")
+        }
+
+        async fn resolve_reference(&self, _: &str) -> ReferenceResult<ReferenceResolutionResult> {
+            unreachable!("the validator uses the batch resolver")
+        }
+
+        async fn resolve_references_batch(
+            &self,
+            references: &[String],
+        ) -> Vec<ReferenceResult<ReferenceResolutionResult>> {
+            assert_eq!(references, ["Patient/a", "Patient/b", "Patient/c"]);
+            // A missing response for c is inconclusive.
+            vec![
+                Ok(ReferenceResolutionResult::not_found()),
+                Ok(ReferenceResolutionResult::not_found()),
+            ]
+        }
+    }
+
+    let validator = FhirValidator::from_schemas(schemas(&[SPECIAL_PATIENT]), None)
+        .with_reference_resolver(Arc::new(MissingResolver));
+    let resource = json!({
+        "resourceType": "Patient",
+        "link": [
+            {"reference": "Patient/b"},
+            {"reference": "Patient/known"},
+            {"reference": "Patient/a"},
+            {"reference": "Patient/c"},
+            {"reference": "Patient/b"}
+        ]
+    });
+    let known = ["Patient/known".to_owned()].into_iter().collect();
+    let result = validator
+        .validate_with_known_references(&resource, vec!["Patient".into()], Some(&known))
+        .await;
+    assert_eq!(result.errors.len(), 3, "{:?}", result.errors);
+    for (issue, (index, id)) in result.errors.iter().zip([(0, "b"), (2, "a"), (4, "b")]) {
+        assert_eq!(issue.value, Some(json!(format!("Patient/{id}"))));
+        assert_eq!(
+            issue.path,
+            [
+                json!("Patient"),
+                json!(format!("link[{index}]")),
+                json!("reference")
+            ]
+        );
+    }
+}
