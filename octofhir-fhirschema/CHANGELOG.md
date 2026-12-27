@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 — 2026-12-27
+
+- Update the optional UCUM dependency to 0.9.5 for quantity bounds.
+- Reuse the same schema traversal for nested backbone lookups and field completion. Inherited fields keep the local definition when names overlap.
+- Skip path formatting when collecting references for a batch lookup. Missing targets still report every occurrence in document order.
+
 ## 0.4.3 — 2026-12-27
 
 - Reuse temporary buffers for consecutive FHIRPath checks on nested elements. Results stay local to each element and diagnostics follow rule order.
