@@ -16,6 +16,9 @@ enum Slot {
 }
 
 pub(super) struct ConstraintRun {
+    // Each constraint batch finishes before the next element is visited.
+    // Reuse the plan list across siblings without reusing their results.
+    pending: Vec<Arc<ExecutableExpression>>,
     source: Arc<Value>,
     resource: Option<PreparedResource>,
     native: bool,
@@ -28,6 +31,7 @@ pub(super) struct ConstraintRun {
 impl ConstraintRun {
     pub(super) fn new(source: Arc<Value>, reuse_results: bool) -> Self {
         Self {
+            pending: Vec::new(),
             source,
             resource: None,
             native: false,
@@ -100,7 +104,8 @@ impl ConstraintRun {
         // when a concurrent cache eviction removes the compiled expression.
         let local_plans = arc_hint.is_none() || self.results.is_some() || constraints.len() > 16;
         let mut entries = Vec::with_capacity(constraints.len());
-        let mut pending: Vec<Arc<ExecutableExpression>> = Vec::new();
+        let pending = &mut self.pending;
+        pending.clear();
         let mut batch_positions = HashMap::new();
         for constraint in constraints {
             if constraint.severity == ConstraintSeverity::Warning {
@@ -176,7 +181,7 @@ impl ConstraintRun {
             Ok(Vec::new())
         } else if self.native {
             evaluator
-                .evaluate_prepared_constraints(resource, node, data, typ, variables, &pending)
+                .evaluate_prepared_constraints(resource, node, data, typ, variables, pending)
                 .await
         } else {
             let expressions: Vec<_> = pending.iter().map(|plan| plan.expression()).collect();
@@ -232,6 +237,7 @@ mod tests {
         prepared: AtomicUsize,
         compiled: AtomicUsize,
         evaluated: AtomicUsize,
+        expression_count: AtomicUsize,
         short_batch: bool,
         fail_prepare: bool,
         expected_source: Option<Arc<Value>>,
@@ -296,6 +302,8 @@ mod tests {
             expressions: &[&str],
         ) -> ModelResult<Vec<ModelResult<bool>>> {
             self.evaluated.fetch_add(1, Ordering::Relaxed);
+            self.expression_count
+                .fetch_add(expressions.len(), Ordering::Relaxed);
             Ok(if self.short_batch {
                 Vec::new()
             } else {
@@ -362,6 +370,63 @@ mod tests {
             vec![Some(Ok(true))]
         );
         assert_eq!(evaluator.prepared.load(Ordering::Relaxed), 2);
+    }
+
+    #[tokio::test]
+    async fn consecutive_elements_keep_only_their_own_constraint_results() {
+        let evaluator = BatchOnlyEvaluator::default();
+        let source = Arc::new(serde_json::json!({"given":["Alice", "Beth", "Claire"]}));
+        let mut run = ConstraintRun::new(source.clone(), false);
+        let cache = PlanCache::new(16);
+        let vars = JsonVariables::new();
+        let mut warning = constraint("ok");
+        warning.severity = ConstraintSeverity::Warning;
+        let first = run
+            .evaluate(
+                &evaluator,
+                &cache,
+                &source["given"][0],
+                Some("string"),
+                &vars,
+                &[
+                    constraint("false"),
+                    constraint("error"),
+                    constraint("false"),
+                ],
+                None,
+            )
+            .await;
+        assert!(matches!(
+            first.as_slice(),
+            [Some(Ok(false)), Some(Err(_)), Some(Ok(false))]
+        ));
+        let second = run
+            .evaluate(
+                &evaluator,
+                &cache,
+                &source["given"][1],
+                Some("string"),
+                &vars,
+                &[warning],
+                None,
+            )
+            .await;
+        assert_eq!(second, [None]);
+        let last = run
+            .evaluate(
+                &evaluator,
+                &cache,
+                &source["given"][2],
+                Some("string"),
+                &vars,
+                &[constraint("ok")],
+                None,
+            )
+            .await;
+        assert_eq!(last, [Some(Ok(true))]);
+        assert_eq!(evaluator.evaluated.load(Ordering::Relaxed), 2);
+        // Two distinct plans on Alice, none on Beth, only the new plan on Claire.
+        assert_eq!(evaluator.expression_count.load(Ordering::Relaxed), 3);
     }
 
     #[tokio::test]
