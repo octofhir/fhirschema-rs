@@ -1146,7 +1146,7 @@ impl FhirValidator {
             // Borrow literals until the resolver boundary and allocate a key
             // once per distinct reference. Known targets skip existence only.
             let mut references = Vec::new();
-            Self::visit_references(resource, &mut root_path, &mut |_, reference| {
+            Self::visit_references::<false>(resource, &mut root_path, &mut |_, reference| {
                 if !known_references.is_some_and(|known| known.contains(reference)) {
                     references.push(reference);
                 }
@@ -1165,7 +1165,7 @@ impl FhirValidator {
             if !missing.is_empty() {
                 // Only materialize diagnostics when a target is missing. Report
                 // each occurrence in document order, even for repeated IDs.
-                Self::visit_references(resource, &mut root_path, &mut |path, reference| {
+                Self::visit_references::<true>(resource, &mut root_path, &mut |path, reference| {
                     if missing.contains(reference) {
                         errors.push(ValidationError {
                             error_type: FhirSchemaErrorCode::ReferenceNotFound.to_string(),
@@ -1519,7 +1519,8 @@ impl FhirValidator {
     }
 
     /// Walk literal references in document order, reusing the path buffer.
-    fn visit_references<'a>(
+    /// Only the diagnostic pass needs field names and formatted array indices.
+    fn visit_references<'a, const TRACK_PATH: bool>(
         value: &'a JsonValue,
         path: &mut String,
         visit: &mut impl FnMut(&str, &'a str),
@@ -1534,18 +1535,26 @@ impl FhirValidator {
                     if key == "reference" || !(child.is_array() || child.is_object()) {
                         continue;
                     }
-                    path.push('.');
-                    path.push_str(key);
-                    Self::visit_references(child, path, visit);
-                    path.truncate(start);
+                    if TRACK_PATH {
+                        path.push('.');
+                        path.push_str(key);
+                    }
+                    Self::visit_references::<TRACK_PATH>(child, path, visit);
+                    if TRACK_PATH {
+                        path.truncate(start);
+                    }
                 }
             }
             JsonValue::Array(arr) => {
                 for (idx, child) in arr.iter().enumerate() {
                     if child.is_array() || child.is_object() {
-                        write!(path, "[{idx}]").unwrap();
-                        Self::visit_references(child, path, visit);
-                        path.truncate(start);
+                        if TRACK_PATH {
+                            write!(path, "[{idx}]").unwrap();
+                        }
+                        Self::visit_references::<TRACK_PATH>(child, path, visit);
+                        if TRACK_PATH {
+                            path.truncate(start);
+                        }
                     }
                 }
             }
