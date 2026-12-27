@@ -519,7 +519,12 @@ async fn cyclic_bases_terminate_and_preserve_local_fields() {
     let provider = octofhir_fhirschema::FhirSchemaModelProvider::new(schemas, ModelFhirVersion::R4);
     let a = provider.get_type("A").await.unwrap().unwrap();
     assert!(!provider.is_type_derived_from("A", "Missing"));
-    assert_eq!(provider.get_elements("A").await.unwrap().len(), 1);
+    for (name, expected) in [("A", "boolean"), ("B", "string")] {
+        let fields = provider.get_elements(name).await.unwrap();
+        assert_eq!(fields.len(), 1);
+        assert_eq!(fields[0].name, "item");
+        assert_eq!(fields[0].element_type, expected);
+    }
     assert_eq!(provider.get_element_names(&a), vec!["item"]);
     assert!(
         provider

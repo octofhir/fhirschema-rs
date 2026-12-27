@@ -15,6 +15,18 @@ use octofhir_fhir_model::{
 
 use crate::types::FhirSchema;
 
+fn element_info(name: &str, element: &crate::types::FhirSchemaElement) -> ElementInfo {
+    ElementInfo {
+        name: name.to_owned(),
+        element_type: if element.elements.is_some() {
+            "BackboneElement".to_owned()
+        } else {
+            element.type_name.as_deref().unwrap_or("Any").to_owned()
+        },
+        documentation: element.short.clone(),
+    }
+}
+
 /// Navigation result for testing purposes
 #[derive(Debug)]
 pub struct NavigationResult {
@@ -90,15 +102,7 @@ impl FhirSchemaModelProvider {
         };
         elements
             .iter()
-            .map(|(name, element)| ElementInfo {
-                name: name.clone(),
-                element_type: if element.elements.is_some() {
-                    "BackboneElement".to_owned()
-                } else {
-                    element.type_name.as_deref().unwrap_or("Any").to_owned()
-                },
-                documentation: element.short.clone(),
-            })
+            .map(|(name, element)| element_info(name, element))
             .collect()
     }
 
@@ -479,29 +483,13 @@ impl ModelProvider for FhirSchemaModelProvider {
         // Collect elements from the type hierarchy (child first, then parents)
         for schema in self.hierarchy(type_name) {
             if let Some(elements) = &schema.elements {
+                if seen_names.is_empty() {
+                    seen_names.reserve(elements.len());
+                    element_infos.reserve(elements.len());
+                }
                 for (name, element) in elements {
-                    // Don't add duplicates (child elements override parent)
-                    if !seen_names.contains(name) {
-                        seen_names.insert(name.clone());
-
-                        // Determine element type:
-                        // - If element has nested `elements`, it's a BackboneElement
-                        // - Otherwise use `type_name` or default to "Any"
-                        let element_type = if element.elements.is_some() {
-                            "BackboneElement".to_string()
-                        } else {
-                            element
-                                .type_name
-                                .as_ref()
-                                .unwrap_or(&"Any".to_string())
-                                .clone()
-                        };
-
-                        element_infos.push(ElementInfo {
-                            name: name.clone(),
-                            element_type,
-                            documentation: element.short.clone(),
-                        });
+                    if seen_names.insert(name) {
+                        element_infos.push(element_info(name, element));
                     }
                 }
             }
