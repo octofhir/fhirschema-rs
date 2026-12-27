@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3 — 2026-12-27
+
+- Reuse temporary buffers for consecutive FHIRPath checks on nested elements. Results stay local to each element and diagnostics follow rule order.
+- Reduce allocations when checking fields and preparing constraints. The batch validation example shows how to reuse a validator with shared JSON resources.
+
 ## 0.4.2 — 2026-12-27
 
 - Call `FhirValidator::prepare_validation` to compile a fixed list of root schemas before processing a batch. An empty list or an unresolved root fails preparation. Existing single-resource methods keep their diagnostic behavior.
