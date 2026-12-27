@@ -539,3 +539,34 @@ async fn cyclic_bases_terminate_and_preserve_local_fields() {
         Some("boolean")
     );
 }
+
+#[tokio::test]
+async fn nested_backbone_names_and_completion_use_the_same_path() {
+    use octofhir_fhirschema::{FhirSchemaModelProvider, FhirVersion};
+    let provider = FhirSchemaModelProvider::from_embedded(FhirVersion::R4);
+    let root = "QuestionnaireResponse";
+    let mut ty = provider.get_type(root).await.unwrap().unwrap();
+    for path in ["item", "item.answer", "item.missing", "item.", ".item"] {
+        ty.name = Some(format!("{root}.{path}"));
+        let names = provider.get_element_names(&ty);
+        let children = provider.get_backbone_element_children(root, path);
+        let found = matches!(path, "item" | "item.answer");
+        assert_eq!(provider.is_backbone_element(root, path), found);
+        assert_eq!(!names.is_empty(), found);
+        assert_eq!(
+            names,
+            children
+                .iter()
+                .map(|child| child.name.clone())
+                .collect::<Vec<_>>()
+        );
+        if path == "item" {
+            let answer = children
+                .iter()
+                .find(|child| child.name == "answer")
+                .unwrap();
+            assert_eq!(answer.element_type, "BackboneElement");
+        }
+    }
+    assert!(!provider.is_backbone_element("Patient", "name"));
+}

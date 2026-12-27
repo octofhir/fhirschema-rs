@@ -85,55 +85,21 @@ impl FhirSchemaModelProvider {
         parent_type: &str,
         element_path: &str,
     ) -> Vec<octofhir_fhir_model::provider::ElementInfo> {
-        use octofhir_fhir_model::provider::ElementInfo;
-
-        let mut result = Vec::new();
-
-        // Get the parent schema
-        let Some(schema) = self.get_schema(parent_type) else {
-            return result;
+        let Some(elements) = self.get_backbone_elements_by_path(parent_type, element_path) else {
+            return Vec::new();
         };
-
-        // Navigate to the backbone element through the path
-        let path_parts: Vec<&str> = element_path.split('.').collect();
-        let mut current_elements = schema.elements.as_ref();
-
-        for part in &path_parts {
-            let Some(elements) = current_elements else {
-                return result;
-            };
-
-            let Some(element) = elements.get(*part) else {
-                return result;
-            };
-
-            // Move to nested elements
-            current_elements = element.elements.as_ref();
-        }
-
-        // Now current_elements should be the nested elements of the backbone
-        if let Some(elements) = current_elements {
-            for (name, element) in elements {
-                // Determine element type
-                let element_type = if element.elements.is_some() {
-                    "BackboneElement".to_string()
+        elements
+            .iter()
+            .map(|(name, element)| ElementInfo {
+                name: name.clone(),
+                element_type: if element.elements.is_some() {
+                    "BackboneElement".to_owned()
                 } else {
-                    element
-                        .type_name
-                        .as_ref()
-                        .unwrap_or(&"Any".to_string())
-                        .clone()
-                };
-
-                result.push(ElementInfo {
-                    name: name.clone(),
-                    element_type,
-                    documentation: element.short.clone(),
-                });
-            }
-        }
-
-        result
+                    element.type_name.as_deref().unwrap_or("Any").to_owned()
+                },
+                documentation: element.short.clone(),
+            })
+            .collect()
     }
 
     /// Check if an element at the given path is a backbone element (has nested elements).
@@ -145,32 +111,8 @@ impl FhirSchemaModelProvider {
     /// # Returns
     /// True if the element at the path has nested elements (is a backbone element)
     pub fn is_backbone_element(&self, parent_type: &str, element_path: &str) -> bool {
-        let Some(schema) = self.get_schema(parent_type) else {
-            return false;
-        };
-
-        let path_parts: Vec<&str> = element_path.split('.').collect();
-        let mut current_elements = schema.elements.as_ref();
-
-        for (i, part) in path_parts.iter().enumerate() {
-            let Some(elements) = current_elements else {
-                return false;
-            };
-
-            let Some(element) = elements.get(*part) else {
-                return false;
-            };
-
-            // If this is the last part, check if it has nested elements
-            if i == path_parts.len() - 1 {
-                return element.elements.is_some();
-            }
-
-            // Move to nested elements
-            current_elements = element.elements.as_ref();
-        }
-
-        false
+        self.get_backbone_elements_by_path(parent_type, element_path)
+            .is_some()
     }
 
     /// Helper to get backbone element's nested elements by parent type and path.
@@ -495,20 +437,11 @@ impl ModelProvider for FhirSchemaModelProvider {
         if let Some(type_name) = &parent_type.name {
             // Check if this is a backbone element path (e.g., "Task.input")
             // Backbone paths contain dots and are used for inline nested elements
-            if type_name.contains('.') {
-                // Split into parent type and element path
-                let parts: Vec<&str> = type_name.splitn(2, '.').collect();
-                if parts.len() == 2 {
-                    let parent = parts[0];
-                    let element_path = parts[1];
-
-                    // Navigate to the backbone element's nested elements
-                    if let Some(elements) = self.get_backbone_elements_by_path(parent, element_path)
-                    {
-                        return elements.keys().cloned().collect();
-                    }
-                }
-                return Vec::new();
+            if let Some((parent, path)) = type_name.split_once('.') {
+                return self
+                    .get_backbone_elements_by_path(parent, path)
+                    .map(|elements| elements.keys().cloned().collect())
+                    .unwrap_or_default();
             }
 
             let mut names = std::collections::HashSet::new();
