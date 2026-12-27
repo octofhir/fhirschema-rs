@@ -19,6 +19,7 @@ pub(super) struct ConstraintRun {
     // Each constraint batch finishes before the next element is visited.
     // Reuse the plan list across siblings without reusing their results.
     pending: Vec<Arc<ExecutableExpression>>,
+    entries: Vec<Slot>,
     source: Arc<Value>,
     resource: Option<PreparedResource>,
     native: bool,
@@ -32,6 +33,7 @@ impl ConstraintRun {
     pub(super) fn new(source: Arc<Value>, reuse_results: bool) -> Self {
         Self {
             pending: Vec::new(),
+            entries: Vec::new(),
             source,
             resource: None,
             native: false,
@@ -43,8 +45,8 @@ impl ConstraintRun {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(super) async fn evaluate(
-        &mut self,
+    pub(super) async fn evaluate<'run>(
+        &'run mut self,
         evaluator: &dyn FhirPathEvaluator,
         cache: &PlanCache,
         data: &Value,
@@ -52,13 +54,17 @@ impl ConstraintRun {
         variables: &JsonVariables,
         constraints: &[CompiledConstraint],
         arc_hint: Option<Arc<Value>>,
-    ) -> Vec<Option<Result<bool, String>>> {
+    ) -> impl ExactSizeIterator<Item = Option<Result<bool, String>>> + use<'run> {
+        let entries = &mut self.entries;
+        entries.clear();
+        entries.reserve_exact(constraints.len());
         // Structural checks, bindings and warning-only batches need no FHIRPath tree.
         if constraints
             .iter()
             .all(|c| c.severity == ConstraintSeverity::Warning)
         {
-            return vec![None; constraints.len()];
+            entries.resize_with(constraints.len(), || Slot::Ready(None));
+            return resolve(entries, Ok(Vec::new()));
         }
         let resource = match &self.resource {
             Some(resource) => resource,
@@ -80,13 +86,13 @@ impl ConstraintRun {
             }
         };
         let Some(node) = resource.node_id(data) else {
-            return constraints
-                .iter()
-                .map(|c| {
+            entries.extend(constraints.iter().map(|c| {
+                Slot::Ready(
                     (c.severity != ConstraintSeverity::Warning)
-                        .then(|| Err("Constraint node is not in the prepared resource".into()))
-                })
-                .collect();
+                        .then(|| Err("Constraint node is not in the prepared resource".into())),
+                )
+            }));
+            return resolve(entries, Ok(Vec::new()));
         };
         let type_id = match typ.filter(|_| self.results.is_some()) {
             None => 0,
@@ -103,7 +109,6 @@ impl ConstraintRun {
         // Small single-root batches can reuse earlier slots directly, even
         // when a concurrent cache eviction removes the compiled expression.
         let local_plans = arc_hint.is_none() || self.results.is_some() || constraints.len() > 16;
-        let mut entries = Vec::with_capacity(constraints.len());
         let pending = &mut self.pending;
         pending.clear();
         let mut batch_positions = HashMap::new();
@@ -206,20 +211,26 @@ impl ConstraintRun {
                 }
             }
         }
-        entries
-            .into_iter()
-            .map(|entry| match entry {
-                Slot::Ready(value) => value,
-                Slot::Pending(position) => Some(match &evaluated {
-                    Ok(values) => values[position]
-                        .as_ref()
-                        .copied()
-                        .map_err(ToString::to_string),
-                    Err(error) => Err(error.clone()),
-                }),
-            })
-            .collect()
+        resolve(entries, evaluated)
     }
+}
+
+// Drain in constraint order so the next sibling can reuse the slot storage.
+// A caller dropping the iterator early must not leak results into the next batch.
+fn resolve(
+    entries: &mut Vec<Slot>,
+    evaluated: Result<Vec<octofhir_fhir_model::Result<bool>>, String>,
+) -> impl ExactSizeIterator<Item = Option<Result<bool, String>>> + '_ {
+    entries.drain(..).map(move |entry| match entry {
+        Slot::Ready(value) => value,
+        Slot::Pending(position) => Some(match &evaluated {
+            Ok(values) => values[position]
+                .as_ref()
+                .copied()
+                .map_err(ToString::to_string),
+            Err(error) => Err(error.clone()),
+        }),
+    })
 }
 
 #[cfg(test)]
@@ -349,7 +360,8 @@ mod tests {
                     &[constraint("ok")],
                     None,
                 )
-                .await;
+                .await
+                .collect::<Vec<_>>();
             assert!(matches!(&errors[0], Some(Err(msg)) if msg.contains("Preparation failed")));
         }
         assert_eq!(evaluator.prepared.load(Ordering::Relaxed), 1);
@@ -366,10 +378,53 @@ mod tests {
                 &[constraint("ok")],
                 None
             )
-            .await,
+            .await
+            .collect::<Vec<_>>(),
             vec![Some(Ok(true))]
         );
         assert_eq!(evaluator.prepared.load(Ordering::Relaxed), 2);
+    }
+
+    #[tokio::test]
+    async fn dropping_a_partial_batch_releases_slots_for_reuse() {
+        let evaluator = BatchOnlyEvaluator::default();
+        let source = Arc::new(serde_json::json!(["Alice", "Beth"]));
+        let mut run = ConstraintRun::new(source.clone(), false);
+        let cache = PlanCache::new(16);
+        let vars = JsonVariables::new();
+        let mut results = run
+            .evaluate(
+                &evaluator,
+                &cache,
+                &source[0],
+                Some("string"),
+                &vars,
+                &[
+                    constraint("false"),
+                    constraint("invalid"),
+                    constraint("error"),
+                ],
+                None,
+            )
+            .await;
+        assert_eq!(results.next(), Some(Some(Ok(false))));
+        drop(results);
+        assert!(run.entries.is_empty());
+        let storage = run.entries.as_ptr();
+        let next = run
+            .evaluate(
+                &evaluator,
+                &cache,
+                &source[1],
+                Some("string"),
+                &vars,
+                &[constraint("ok")],
+                None,
+            )
+            .await
+            .collect::<Vec<_>>();
+        assert_eq!(next, [Some(Ok(true))]);
+        assert_eq!(run.entries.as_ptr(), storage);
     }
 
     #[tokio::test]
@@ -395,7 +450,8 @@ mod tests {
                 ],
                 None,
             )
-            .await;
+            .await
+            .collect::<Vec<_>>();
         assert!(matches!(
             first.as_slice(),
             [Some(Ok(false)), Some(Err(_)), Some(Ok(false))]
@@ -410,7 +466,8 @@ mod tests {
                 &[warning],
                 None,
             )
-            .await;
+            .await
+            .collect::<Vec<_>>();
         assert_eq!(second, [None]);
         let last = run
             .evaluate(
@@ -422,7 +479,8 @@ mod tests {
                 &[constraint("ok")],
                 None,
             )
-            .await;
+            .await
+            .collect::<Vec<_>>();
         assert_eq!(last, [Some(Ok(true))]);
         assert_eq!(evaluator.evaluated.load(Ordering::Relaxed), 2);
         // Two distinct plans on Alice, none on Beth, only the new plan on Claire.
@@ -440,7 +498,8 @@ mod tests {
         warning.severity = ConstraintSeverity::Warning;
         assert_eq!(
             run.evaluate(&evaluator, &cache, &source, None, &vars, &[warning], None)
-                .await,
+                .await
+                .collect::<Vec<_>>(),
             vec![None]
         );
         assert_eq!(evaluator.prepared.load(Ordering::Relaxed), 0);
@@ -455,7 +514,8 @@ mod tests {
                     &[constraint("ok")],
                     None
                 )
-                .await,
+                .await
+                .collect::<Vec<_>>(),
                 vec![Some(Ok(true))]
             );
         }
@@ -588,7 +648,8 @@ mod tests {
                     &constraints,
                     Some(source.clone()),
                 )
-                .await;
+                .await
+                .collect::<Vec<_>>();
             assert_eq!(result.len(), 8);
             assert_eq!(result[0], Some(Ok(true)));
             assert_eq!(result[1], Some(Ok(true)));
@@ -613,7 +674,8 @@ mod tests {
                 &[constraint("ok")],
                 None,
             )
-            .await;
+            .await
+            .collect::<Vec<_>>();
         assert_eq!(result, vec![Some(Ok(false))]);
         assert_eq!(evaluator.evaluated.load(Ordering::Relaxed), 3);
     }
@@ -631,7 +693,8 @@ mod tests {
         for _ in 0..2 {
             let result = run
                 .evaluate(&evaluator, &cache, &source, None, &vars, &constraints, None)
-                .await;
+                .await
+                .collect::<Vec<_>>();
             for (slot, rule) in result.iter().zip(&constraints) {
                 assert_eq!(slot, &Some(Ok(rule.expression != "false")));
             }
@@ -660,7 +723,8 @@ mod tests {
                 &[constraint("ok"), constraint("ok")],
                 None,
             )
-            .await;
+            .await
+            .collect::<Vec<_>>();
         assert_eq!(result.len(), 2);
         assert_eq!(result[0], result[1]);
         assert!(matches!(&result[0], Some(Err(error)) if error.contains("result count")));
@@ -683,7 +747,8 @@ mod tests {
                 &[constraint("ok"), constraint("false"), constraint("ok")],
                 Some(source.clone()),
             )
-            .await;
+            .await
+            .collect::<Vec<_>>();
         assert_eq!(result, [Some(Ok(true)), Some(Ok(false)), Some(Ok(true))]);
         assert!(run.results.is_none());
         assert_eq!(evaluator.compiled.load(Ordering::Relaxed), 2);
@@ -712,7 +777,8 @@ mod tests {
                         &[constraint("ok")],
                         None,
                     )
-                    .await;
+                    .await
+                    .collect::<Vec<_>>();
                 assert_eq!(result, vec![Some(Ok(true))]);
             }));
         }
