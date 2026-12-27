@@ -166,8 +166,8 @@ R4, R4B, R5 and R6 schemas are already generated and need no network access.
 
 ### Reuse a validator
 
-On `main`, use the Git revision above to build directly from the embedded
-catalog. Construct the validator once at startup and share it across requests.
+With version 0.4.2 or later, construct a validator once from the embedded
+catalog and share it across requests.
 It retains compiled schemas and evaluates each new resource independently.
 The optional second argument takes a FHIRPath evaluator.
 
@@ -189,6 +189,21 @@ For custom profiles, [translate a differential](octofhir-fhirschema/README.md#ap
 and load the result into your application’s schema collection.
 The [provider benchmark](docs/VALIDATION_LAB.md#warm-structural-validation-through-public-providers)
 shows the overhead of reconstructing a validator per request.
+
+### Validate a batch with FHIRPath
+
+The [standalone Rust example](docs/examples/validate-batch/src/main.rs) uses
+published crates and embedded R4 definitions. Run it from the repository root.
+
+```sh
+cargo run --manifest-path docs/examples/validate-batch/Cargo.toml
+```
+
+It prepares the Observation schema once and passes each shared JSON record
+to `validate_shared`. The middle record supplies both a measurement and a
+reason for its absence. The validator reports `obs-6` on that record and
+accepts the two valid records around it. Supply a FHIRPath evaluator to
+enforce these expressions. The example makes no external terminology calls.
 
 ### Schema Generator CLI
 

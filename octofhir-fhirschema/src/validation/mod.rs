@@ -106,6 +106,38 @@ impl<'json, 'schema> NestedFrame<'json, 'schema> {
 struct ConstraintContext<'a> {
     root: &'a HashMap<String, CompiledElement>,
     variables: &'a HashMap<String, Arc<JsonValue>>,
+    invariants: bool,
+    bindings: bool,
+}
+
+impl<'a> ConstraintContext<'a> {
+    /// Resolve content references before deciding which rules apply. Keep JSON
+    /// order so that constraint and terminology diagnostics stay interleaved.
+    fn fields(
+        self,
+        obj: &'a serde_json::Map<String, JsonValue>,
+        elements: &'a HashMap<String, CompiledElement>,
+        root: bool,
+    ) -> impl Iterator<Item = (&'a str, &'a JsonValue, &'a CompiledElement)> {
+        obj.iter().filter_map(move |(key, value)| {
+            if key.starts_with('_') || (root && key == "resourceType") {
+                return None;
+            }
+            let element = elements.get(key).filter(|e| e.choices.is_none())?;
+            let element = FhirValidator::content(self.root, element);
+            let check_invariants = self.invariants && !element.constraints.is_empty();
+            let check_binding = self.bindings
+                && element
+                    .binding
+                    .as_ref()
+                    .is_some_and(|binding| binding.strength == BindingStrength::Required);
+            (!element.children.is_empty() || check_invariants || check_binding).then_some((
+                key.as_str(),
+                value,
+                element,
+            ))
+        })
+    }
 }
 
 /// Keep inconclusive terminology lookups separate from failed constraints.
@@ -3056,13 +3088,15 @@ impl FhirValidator {
             return;
         };
 
-        self.validate_child_constraints::<true>(
-            obj,
-            &schema.elements,
-            ConstraintContext {
-                root: &schema.elements,
-                variables,
-            },
+        let context = ConstraintContext {
+            root: &schema.elements,
+            variables,
+            invariants: cache.is_some(),
+            bindings: self.check_bindings(),
+        };
+        self.validate_child_constraints(
+            context.fields(obj, &schema.elements, true),
+            context,
             issues,
             path,
             cache,
@@ -3070,37 +3104,17 @@ impl FhirValidator {
         .await;
     }
 
-    async fn validate_child_constraints<const RESOURCE_ROOT: bool>(
+    async fn validate_child_constraints<'a>(
         &self,
-        obj: &serde_json::Map<String, JsonValue>,
-        elements: &HashMap<String, CompiledElement>,
-        context: ConstraintContext<'_>,
+        fields: impl Iterator<Item = (&'a str, &'a JsonValue, &'a CompiledElement)>,
+        context: ConstraintContext<'a>,
         issues: &mut ConstraintIssues<'_>,
         path: &mut String,
         cache: &mut Option<prepared::ConstraintRun>,
     ) {
         let parent_len = path.len();
-        for (key, value) in obj {
-            if key.starts_with('_') || (RESOURCE_ROOT && key == "resourceType") {
-                continue;
-            }
-            let Some(element) = elements
-                .get(key)
-                .filter(|element| element.choices.is_none())
-            else {
-                continue;
-            };
-            let element = Self::content(context.root, element);
-            let check_invariants = cache.is_some() && !element.constraints.is_empty();
-            let check_binding = self.check_bindings()
-                && element
-                    .binding
-                    .as_ref()
-                    .is_some_and(|binding| binding.strength == BindingStrength::Required);
-            if element.children.is_empty() && !check_invariants && !check_binding {
-                continue;
-            }
-            if !RESOURCE_ROOT || parent_len > 0 {
+        for (key, value, element) in fields {
+            if parent_len > 0 {
                 path.push('.');
             }
             path.push_str(key);
@@ -3166,15 +3180,13 @@ impl FhirValidator {
         if !element.children.is_empty()
             && let JsonValue::Object(obj) = value
         {
-            Box::pin(self.validate_child_constraints::<false>(
-                obj,
-                &element.children,
-                context,
-                issues,
-                path,
-                cache,
-            ))
-            .await;
+            // An expanded datatype can have many child definitions but no
+            // active rules on the supplied fields. Avoid boxing an empty walk.
+            let mut fields = context.fields(obj, &element.children, false).peekable();
+            if fields.peek().is_some() {
+                Box::pin(self.validate_child_constraints(fields, context, issues, path, cache))
+                    .await;
+            }
         }
     }
 

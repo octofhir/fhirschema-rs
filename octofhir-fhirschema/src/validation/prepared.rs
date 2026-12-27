@@ -100,8 +100,7 @@ impl ConstraintRun {
         // when a concurrent cache eviction removes the compiled expression.
         let local_plans = arc_hint.is_none() || self.results.is_some() || constraints.len() > 16;
         let mut entries = Vec::with_capacity(constraints.len());
-        let mut pending = Vec::new();
-        let mut pending_keys = Vec::new();
+        let mut pending: Vec<Arc<ExecutableExpression>> = Vec::new();
         let mut batch_positions = HashMap::new();
         for constraint in constraints {
             if constraint.severity == ConstraintSeverity::Warning {
@@ -161,9 +160,9 @@ impl ConstraintRun {
             // short batch, with indexed lookup for unusually large groups.
             let next = pending.len();
             let position = if constraints.len() <= 8 {
-                pending_keys
+                pending
                     .iter()
-                    .position(|key| *key == id)
+                    .position(|plan| plan.id() == id)
                     .unwrap_or(next)
             } else {
                 *batch_positions.entry(id).or_insert(next)
@@ -171,7 +170,6 @@ impl ConstraintRun {
             entries.push(Slot::Pending(position));
             if position == next {
                 pending.push(plan);
-                pending_keys.push(id);
             }
         }
         let evaluated = if pending.is_empty() {
@@ -197,9 +195,9 @@ impl ConstraintRun {
             Err(error) => Err(error.to_string()),
         };
         if let (Some(results), Ok(values)) = (&mut self.results, &evaluated) {
-            for (id, value) in pending_keys.into_iter().zip(values) {
+            for (plan, value) in pending.iter().zip(values) {
                 if let Ok(satisfied) = value {
-                    results.insert((node, id, type_id), *satisfied);
+                    results.insert((node, plan.id(), type_id), *satisfied);
                 }
             }
         }
@@ -435,6 +433,53 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn nested_rules_keep_first_match_and_all_repetitions_after_unchecked_fields() {
+        let schema: crate::FhirSchema = serde_json::from_value(serde_json::json!({
+            "url":"https://example.org/Tree", "name":"Tree", "type":"Tree",
+            "kind":"resource", "class":"resource",
+            "elements":{"item":{"type":"BackboneElement","array":true,"elements":{
+                "label":{"type":"string"},
+                "tag":{"type":"string","array":true,"constraint":{
+                    "tag-rule":{"severity":"error","human":"Invalid tag","expression":"false"}
+                }},
+                "child":{"array":true,"elementReference":["https://example.org/Tree","elements","item"]}
+            }}}
+        })).unwrap();
+        let evaluator = Arc::new(BatchOnlyEvaluator::default());
+        let validator = super::super::FhirValidator::from_schemas(
+            HashMap::from([(schema.name.clone(), schema)]),
+            Some(evaluator.clone()),
+        );
+        let plan = validator
+            .prepare_validation(vec!["Tree".into()])
+            .await
+            .unwrap();
+        let resource = Arc::new(serde_json::json!({"resourceType":"Tree","item":[
+            {"label":"no rules"},
+            {"label":"parent","child":[{"label":"nested","tag":["a","b"]}]},
+            {"label":"sibling","tag":["c"]}
+        ]}));
+        let result = plan.validate_shared(&resource).await;
+        let paths: Vec<_> = result
+            .errors
+            .iter()
+            .filter(|error| error.constraint_key.as_deref() == Some("tag-rule"))
+            .map(|error| serde_json::json!(error.path))
+            .collect();
+        assert_eq!(
+            paths,
+            vec![
+                serde_json::json!(["Tree", "item[1]", "child[0]", "tag[0]"]),
+                serde_json::json!(["Tree", "item[1]", "child[0]", "tag[1]"]),
+                serde_json::json!(["Tree", "item[2]", "tag[0]"]),
+            ],
+            "{:?}",
+            result.errors
+        );
+        assert_eq!(evaluator.evaluated.load(Ordering::Relaxed), 3);
+    }
+
+    #[tokio::test]
     async fn shared_validation_prepares_the_original_json_allocation() {
         let source = Arc::new(serde_json::json!({"resourceType": "Patient"}));
         let evaluator = Arc::new(BatchOnlyEvaluator {
@@ -506,6 +551,29 @@ mod tests {
             .await;
         assert_eq!(result, vec![Some(Ok(false))]);
         assert_eq!(evaluator.evaluated.load(Ordering::Relaxed), 3);
+    }
+
+    #[tokio::test]
+    async fn indexed_batch_reuses_results_by_plan_after_reordering() {
+        let evaluator = BatchOnlyEvaluator::default();
+        let cache = PlanCache::new(16);
+        let source = Arc::new(serde_json::json!({}));
+        let vars = JsonVariables::new();
+        let mut run = ConstraintRun::new(source.clone(), true);
+        let mut constraints: Vec<_> = (0..9).map(|i| constraint(&format!("ok{i}"))).collect();
+        constraints.push(constraint("false"));
+        constraints.push(constraint("ok0"));
+        for _ in 0..2 {
+            let result = run
+                .evaluate(&evaluator, &cache, &source, None, &vars, &constraints, None)
+                .await;
+            for (slot, rule) in result.iter().zip(&constraints) {
+                assert_eq!(slot, &Some(Ok(rule.expression != "false")));
+            }
+            assert_eq!(result.len(), constraints.len());
+            constraints.rotate_left(3);
+        }
+        assert_eq!(evaluator.evaluated.load(Ordering::Relaxed), 1);
     }
 
     #[tokio::test]

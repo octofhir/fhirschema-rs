@@ -1,0 +1,13 @@
+[package]
+name = "validate-batch"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+octofhir-fhirschema = { version = "0.4.2", default-features = false }
+octofhir-fhirpath = { version = "0.5.16", default-features = false }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt"] }

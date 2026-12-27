@@ -122,6 +122,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+## Check FHIRPath invariants
+
+The [standalone batch example](https://github.com/octofhir/fhirschema-rs/tree/main/docs/examples/validate-batch)
+pairs the embedded R4 model with `octofhir-fhirpath`. It reuses one validation
+plan and checks the `obs-6` error for an Observation that includes both a value
+and a data absence reason.
+
 ## Further reading
 
 - [Rust API](https://docs.rs/octofhir-fhirschema/)
