@@ -555,6 +555,16 @@ async fn nested_backbone_names_and_completion_use_the_same_path() {
         ty.name = Some(format!("{root}.{path}"));
         let names = provider.get_element_names(&ty);
         let children = provider.get_backbone_element_children(root, path);
+        let details = provider
+            .get_elements(ty.name.as_deref().unwrap())
+            .await
+            .unwrap();
+        assert_eq!(details.len(), children.len());
+        for (detail, child) in details.iter().zip(&children) {
+            assert_eq!(detail.name, child.name);
+            assert_eq!(detail.element_type, child.element_type);
+            assert_eq!(detail.documentation, child.documentation);
+        }
         let found = matches!(path, "item" | "item.answer");
         assert_eq!(provider.is_backbone_element(root, path), found);
         assert_eq!(!names.is_empty(), found);
@@ -574,4 +584,39 @@ async fn nested_backbone_names_and_completion_use_the_same_path() {
         }
     }
     assert!(!provider.is_backbone_element("Patient", "name"));
+}
+
+#[tokio::test]
+async fn repeated_answer_items_reuse_the_declared_backbone() {
+    let provider = EmbeddedSchemaProvider::r5();
+    let root = provider
+        .get_type("QuestionnaireResponse")
+        .await
+        .unwrap()
+        .unwrap();
+    let mut item = provider
+        .get_element_type(&root, "item")
+        .await
+        .unwrap()
+        .unwrap();
+    for _ in 0..3 {
+        let answer = provider
+            .get_element_type(&item, "answer")
+            .await
+            .unwrap()
+            .unwrap();
+        item = provider
+            .get_element_type(&answer, "item")
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(item.name.as_deref(), Some("QuestionnaireResponse.item"));
+        assert_eq!(item.singleton, Some(false));
+        assert!(
+            provider
+                .get_element_names(&item)
+                .iter()
+                .any(|name| name == "linkId")
+        );
+    }
 }

@@ -222,6 +222,28 @@ impl FhirSchemaModelProvider {
         None
     }
 
+    /// A recursive item reuses an inline declaration, e.g. QuestionnaireResponse.item.
+    /// Resolve one explicit path without recursively expanding references.
+    fn referenced_backbone(&self, reference: &[String]) -> Option<String> {
+        let (url, steps) = reference.split_first()?;
+        let schema = self.get_schema_by_url(url)?;
+        let (pairs, remainder) = steps.as_chunks::<2>();
+        if schema.url != *url || pairs.is_empty() || !remainder.is_empty() {
+            return None;
+        }
+        let mut fields = schema.elements.as_ref()?;
+        let mut path = schema.name.clone();
+        for [marker, name] in pairs {
+            if marker != "elements" {
+                return None;
+            }
+            fields = fields.get(name)?.elements.as_ref()?;
+            path.push('.');
+            path.push_str(name);
+        }
+        Some(path)
+    }
+
     /// Map FHIR type to FHIRPath type using TYPE_MAPPING
     fn map_fhir_type(&self, fhir_type: &str) -> String {
         self.type_mapping
@@ -330,12 +352,15 @@ impl ModelProvider for FhirSchemaModelProvider {
             for elements in backbone.into_iter().chain(inherited) {
                 // First try direct property name match
                 if let Some(element) = elements.get(property_name) {
-                    // Check if this is a backbone element (has nested elements)
-                    if element.elements.is_some() {
-                        // For backbone elements, use a path-based name so we can look up
-                        // nested elements later. Format: "ParentType.elementPath"
-                        // This works whether type_name is a simple type or already a path
-                        let backbone_path = format!("{}.{}", type_name, property_name);
+                    let backbone = if element.elements.is_some() {
+                        Some(format!("{type_name}.{property_name}"))
+                    } else {
+                        element
+                            .element_reference
+                            .as_deref()
+                            .and_then(|path| self.referenced_backbone(path))
+                    };
+                    if let Some(backbone_path) = backbone {
                         return Ok(Some(TypeInfo {
                             type_name: "Any".to_string(),
                             singleton: Some(element_is_singleton(element)),
@@ -477,6 +502,12 @@ impl ModelProvider for FhirSchemaModelProvider {
     /// Get detailed information about elements of a type for completion suggestions.
     /// Includes inherited elements from base types (Resource, DomainResource, etc.).
     async fn get_elements(&self, type_name: &str) -> ModelResult<Vec<ElementInfo>> {
+        // Inline backbone elements have a qualified name but no standalone schema.
+        if let Some((root, path)) = type_name.split_once('.')
+            && self.get_schema(type_name).is_none()
+        {
+            return Ok(self.get_backbone_element_children(root, path));
+        }
         let mut element_infos = Vec::new();
         let mut seen_names = std::collections::HashSet::new();
 
