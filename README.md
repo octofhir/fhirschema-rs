@@ -249,8 +249,19 @@ Results of validation with errors and success flag.
 
 ### Running Tests
 
+Run the library tests without HTTP dependencies and exercise an independent
+consumer with default features disabled.
+
 ```bash
-cargo test
+cargo test -p octofhir-fhirschema --no-default-features
+cargo run --manifest-path octofhir-fhirschema/tests/offline-consumer/Cargo.toml
+```
+
+Use `cargo test` for the default workspace suite. The optional HL7 example
+download runs separately in devtools, which already depends on an HTTP client.
+
+```bash
+cargo test -p octofhir-fhirschema-devtools --test official_r4_online -- --ignored
 ```
 
 ### Building

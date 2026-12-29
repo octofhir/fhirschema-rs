@@ -4,7 +4,7 @@ Validate FHIR JSON and convert StructureDefinitions to FHIRSchema in Rust.
 The crate includes R4, R4B, R5 and R6 schemas. Local structural validation
 works offline without an HTTP client.
 
-Upgrading from 0.3? See the [migration guide](https://github.com/octofhir/fhirschema-rs/blob/v0.4.0/docs/MIGRATION_0_4.md) and [changelog](https://github.com/octofhir/fhirschema-rs/blob/v0.4.4/CHANGELOG.md).
+Upgrading from 0.3? See the [migration guide](https://github.com/octofhir/fhirschema-rs/blob/v0.4.0/docs/MIGRATION_0_4.md) and [changelog](https://github.com/octofhir/fhirschema-rs/blob/v0.4.5/CHANGELOG.md).
 
 ## Install
 
@@ -15,8 +15,17 @@ serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-The default `http-client` feature provides HTTP client integrations. To embed
-only selected releases, set `OCTOFHIR_FHIR_VERSIONS=R4,R5` when building the
+Disabling default features keeps local validation, including relative date
+bounds and attachment size and SHA-1 checks. Select integrations individually
+with Cargo's `features` list.
+
+| Feature | Default | Adds |
+| --- | --- | --- |
+| `http-client` | Yes | HTTP model provider integrations |
+| `ucum` | No | Unit conversion for coded Questionnaire quantity bounds |
+| `markdown` | No | HTML detection when `with_no_html_in_markdown(true)` is configured |
+
+To embed only selected releases, set `OCTOFHIR_FHIR_VERSIONS=R4,R5` when building the
 crate. A release left out of the build has an empty schema catalog.
 
 ## Check a resource

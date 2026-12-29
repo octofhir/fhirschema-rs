@@ -1,6 +1,6 @@
 [package]
 name = "octofhir-fhirschema"
-version = "0.4.4"
+version = "0.4.5"
 edition = "2024"
 authors = ["OctoFHIR Team<funyloony@gmail.com>"]
 description = "FHIR schema conversion and validation library"
@@ -21,8 +21,8 @@ markdown = ["dep:pulldown-cmark"]
 
 [dependencies]
 pulldown-cmark = { version = "0.13", optional = true, default-features = false }
-base64 = "0.22"
-sha1 = "0.11"
+base64 = { version = "0.22", default-features = false }
+sha1 = { version = "0.11", default-features = false }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
@@ -38,15 +38,14 @@ futures-util = { version = "0.3", default-features = false, features = ["alloc"]
 octofhir-ucum = { version = "0.9.5", optional = true, default-features = false, features = ["platform-math"] }
 octofhir-fhir-model = { version = "0.1.20", features = ["caching"] }
 
+# Moka uses UUID v4. Standalone browser builds must select a randomness source.
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+uuid = { version = "1", default-features = false, features = ["js"] }
+
 [dev-dependencies]
-serde_json = { workspace = true }
-async-trait = "0.1"
-tokio = { version = "1.0", features = ["macros", "rt", "rt-multi-thread", "fs"] }
+tokio = { version = "1.0", features = ["macros", "rt", "rt-multi-thread", "sync", "time"] }
 futures = "0.3"
-tempfile = "3.0"
-reqwest = { version = "0.13", features = ["json", "rustls"] }
 proptest = "1.4"
-rand = "0.10"
 criterion = { version = "0.8", features = ["async_tokio"] }
 
 [[bench]]

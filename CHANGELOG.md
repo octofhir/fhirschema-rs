@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 — 2026-12-29
+
+- Trim the dependencies for UTC bounds and attachment validation. Offline consumer tests cover invalid primitive types and attachment digest mismatches.
+- Support standalone browser builds by selecting the JavaScript randomness source for the schema cache.
+- Move the opt-in HL7 R4 example download to devtools so local library tests no longer require an HTTP client.
+
 ## 0.4.4 — 2026-12-27
 
 - Update the optional UCUM dependency to 0.9.5 for quantity bounds.

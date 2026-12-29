@@ -20,6 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Check standalone browser library
+        run: cargo check --locked -p octofhir-fhirschema --lib --no-default-features --target wasm32-unknown-unknown
       - name: Test without default features
         run: cargo test -p octofhir-fhirschema --no-default-features
       - name: Run an independent consumer without HTTP or package loading

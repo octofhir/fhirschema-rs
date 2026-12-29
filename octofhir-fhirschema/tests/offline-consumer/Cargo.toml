@@ -10,3 +10,4 @@ publish = false
 [dependencies]
 octofhir-fhirschema = { path = "../..", default-features = false }
 futures = "0.3"
+serde_json = "1"
