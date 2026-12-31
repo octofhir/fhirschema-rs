@@ -1020,6 +1020,26 @@ impl SchemaCompiler {
                     ) {
                         continue;
                     }
+                    if d.discriminator_type == DiscriminatorType::Profile
+                        && matches!(d.path.as_str(), "resolve()" | "$this.resolve()")
+                        && content.type_info == CompiledTypeInfo::Reference
+                        && let Some(profiles) =
+                            content.reference_targets.as_ref().filter(|v| !v.is_empty())
+                    {
+                        let allowed = crate::types::StructureDefinitionType {
+                            code: "Resource".into(),
+                            profile: Some(profiles.clone()),
+                            target_profile: None,
+                            aggregation: None,
+                            extension: None,
+                        };
+                        let mut types = self
+                            .compile_resource_types(&[allowed], visiting, depth + 1)
+                            .await;
+                        types.discriminator = Some(DiscriminatorType::Profile);
+                        content.resource_types = Some(Box::new(types));
+                        continue;
+                    }
                     let field = match d.path.as_str() {
                         "$this" => Some(&mut content),
                         "resource" => content.children.get_mut("resource"),

@@ -564,6 +564,8 @@ pub struct FhirValidator {
     terminology_service: Option<Arc<dyn TerminologyService>>,
     /// Optional reference resolver for existence validation
     reference_resolver: Option<Arc<dyn ReferenceResolver>>,
+    // Explicitly scoped resources for synchronous resolve() discriminators.
+    slice_targets: HashMap<String, Arc<JsonValue>>,
     /// Optional provider that resolves `Questionnaire` canonicals so a
     /// `QuestionnaireResponse` can be validated against its form definition.
     questionnaire_provider: Option<Arc<dyn questionnaire::QuestionnaireProvider>>,
@@ -609,6 +611,7 @@ impl FhirValidator {
             local_terminology: None,
             structure_interfaces: StructureInterfaces::default(),
             reference_resolver: None,
+            slice_targets: HashMap::new(),
             questionnaire_provider: None,
             questionnaire_targets: false,
             questionnaire_strictness: questionnaire::QrStrictness::default(),

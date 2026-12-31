@@ -297,3 +297,68 @@ async fn type_slice_checks_resolved_targets_after_selecting_the_entry() {
         }
     }
 }
+
+fn result_validator(duplicate: bool) -> FhirValidator {
+    let mut schemas = get_schemas(FhirVersion::R4).clone();
+    for p in [
+        profile(
+            "Report",
+            "DiagnosticReport",
+            json!([
+                {"id":"DiagnosticReport.result","path":"DiagnosticReport.result","slicing":{"rules":"closed","discriminator":[{"type":"profile","path":"resolve()"}]}},
+                {"id":"DiagnosticReport.result:first","sliceName":"first","path":"DiagnosticReport.result","min":1,"max":"1","type":[{"code":"Reference","targetProfile":["https://example.org/First|1"]}]},
+                {"id":"DiagnosticReport.result:second","sliceName":"second","path":"DiagnosticReport.result","type":[{"code":"Reference","targetProfile":["https://example.org/Second"]}]}
+            ]),
+        ),
+        profile(
+            "First",
+            "Observation",
+            json!([{"path":"Observation.status","fixedCode":"final"}]),
+        ),
+        profile(
+            "Second",
+            "Observation",
+            json!([{"path":"Observation.status","fixedCode":if duplicate{"final"}else{"preliminary"}}]),
+        ),
+    ] {
+        schemas.insert(p.url.clone(), p);
+    }
+    let resources=[("a","final"),("b","preliminary"),("other","cancelled")].map(|(id,status)|{
+        (format!("Observation/{id}"),std::sync::Arc::new(json!({"resourceType":"Observation","id":id,"status":status,"code":{"text":"X"},"meta":{"profile":["https://example.org/Second"]}})))
+    });
+    FhirValidator::from_schemas(schemas, None).with_slice_targets(resources.into())
+}
+
+async fn result_errors(v: &FhirValidator, ids: &[&str]) -> Vec<String> {
+    let refs: Vec<_> = ids
+        .iter()
+        .map(|id| json!({"reference":format!("Observation/{id}")}))
+        .collect();
+    let report = json!({"resourceType":"DiagnosticReport","status":"final","code":{"text":"X"},"result":refs});
+    v.validate(&report, vec!["https://example.org/Report".into()])
+        .await
+        .errors
+        .into_iter()
+        .map(|e| format!("{} {:?}", e.error_type, e.message))
+        .collect()
+}
+
+#[tokio::test]
+async fn resolve_profile_uses_target_structure_and_preserves_cardinalities() {
+    let v = result_validator(false);
+    let errors = result_errors(&v, &["a", "b"]).await;
+    assert!(errors.is_empty(), "{errors:?}");
+    for ids in [vec!["b"], vec!["a", "a"]] {
+        let errors = result_errors(&v, &ids).await;
+        assert!(errors.iter().any(|e| e.starts_with("FS1009")), "{errors:?}");
+    }
+    let errors = result_errors(&v, &["other"]).await;
+    assert!(errors.iter().any(|e| e.starts_with("FS1007")), "{errors:?}");
+    let errors = result_errors(&v, &["external"]).await;
+    assert!(errors.is_empty(), "{errors:?}");
+}
+#[tokio::test]
+async fn real_overlap_after_resolve_is_still_an_error() {
+    let errors = result_errors(&result_validator(true), &["a"]).await;
+    assert!(errors.iter().any(|e| e.starts_with("FS1008")), "{errors:?}");
+}

@@ -7,6 +7,17 @@ use super::{
 use std::collections::HashMap;
 
 impl FhirValidator {
+    /// Supply an offline reference scope for profile slicing at resolve().
+    /// Keys are exact FHIR reference strings. No network access, URL rewriting,
+    /// or fallback to a potentially unrelated resource with the same id.
+    pub fn with_slice_targets(
+        mut self,
+        targets: HashMap<String, std::sync::Arc<JsonValue>>,
+    ) -> Self {
+        self.slice_targets = targets;
+        self
+    }
+
     /// Deep partial match for pattern matching in slicing.
     ///
     /// Matches if all keys in pattern exist in item with matching values.
@@ -95,8 +106,8 @@ impl FhirValidator {
         let names = || matched.iter().map(|s| s.name.clone()).collect();
         match matched.as_slice() {
             [] => SliceClassification::Unmatched,
-            [only] => SliceClassification::Matched(only.name.clone()),
             _ if uncertain => SliceClassification::Indeterminate(names()),
+            [only] => SliceClassification::Matched(only.name.clone()),
             _ => SliceClassification::Ambiguous(names()),
         }
     }
@@ -110,6 +121,7 @@ impl FhirValidator {
     ) -> bool {
         matched.clear();
         let mut specific = false;
+        let mut unresolved = false;
         for slice in slices.values() {
             let pattern = slice
                 .match_value
@@ -118,10 +130,26 @@ impl FhirValidator {
             if pattern.is_some_and(|p| !Self::deep_partial_match(item, p)) {
                 continue;
             }
-            if let Some(content) = slice.content.as_deref()
-                && !self.matches_resource_slice(item, content, index)
-            {
-                continue;
+            if let Some(content) = slice.content.as_deref() {
+                if content.type_info == super::CompiledTypeInfo::Reference
+                    && let Some(types) = content.resource_types.as_deref()
+                    && types.discriminator == Some(super::DiscriminatorType::Profile)
+                {
+                    // Only the target's actual structure can establish membership.
+                    // A missing target is not evidence for or against a slice.
+                    if let Some(resource) = item["reference"]
+                        .as_str()
+                        .and_then(|key| self.slice_targets.get(key))
+                    {
+                        if !self.matches_resource_type(resource, types, true, None) {
+                            continue;
+                        }
+                    } else {
+                        unresolved = true;
+                    }
+                } else if !self.matches_resource_slice(item, content, index) {
+                    continue;
+                }
             }
             let binding_only =
                 pattern.is_none() && slice.schema.as_ref().is_some_and(|s| s.binding.is_some());
@@ -147,7 +175,7 @@ impl FhirValidator {
         if matched.len() > 1 {
             matched.sort_unstable_by_key(|s| &s.name);
         }
-        !specific && matched.len() > 1
+        unresolved || (!specific && matched.len() > 1)
     }
 
     /// The global extension validator checks the declared extension itself.
@@ -233,6 +261,11 @@ impl FhirValidator {
                     }
                     SlicingRules::Open => {}
                 },
+                many if uncertain => {
+                    for candidate in many {
+                        counts.entry(candidate.name.as_str()).or_default().1 += 1;
+                    }
+                }
                 [slice] => {
                     if let Some(start) = tail.take() {
                         errors.push(self.structural_issue(
@@ -304,11 +337,6 @@ impl FhirValidator {
                                 errors.push(error);
                             }
                         }
-                    }
-                }
-                many if uncertain => {
-                    for candidate in many {
-                        counts.entry(candidate.name.as_str()).or_default().1 += 1;
                     }
                 }
                 many => {
