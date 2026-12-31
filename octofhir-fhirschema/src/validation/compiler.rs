@@ -199,8 +199,14 @@ impl SchemaCompiler {
             )
             .await?;
 
-        // 4. Collect all constraints from the chain
-        let constraints = self.collect_constraints(&chain);
+        // 4. Evaluate the effective rules once. A derived profile can
+        // replace an inherited invariant with the same key.
+        let constraints = merged
+            .constraint
+            .iter()
+            .flat_map(|rules| rules.iter())
+            .map(|(key, rule)| self.convert_constraint(key, rule))
+            .collect();
 
         // 5. Build required/excluded sets
         let required: HashSet<String> = merged
@@ -345,6 +351,21 @@ impl SchemaCompiler {
                 == "offset.empty() or (when.exists() and ((when in ('C' | 'CM' | 'CD' | 'CV')).not()))"
         {
             rule.expression = "offset.empty() or (when.exists() and when.select($this in ('C' | 'CM' | 'CD' | 'CV')).allFalse())".into();
+        }
+
+        // The R4 day-precision check must also allow Period. Apply this
+        // correction before overlaying any authored profile constraints.
+        if schema.url == "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+            && schema.version.as_deref() == Some("4.0.1")
+            && let Some(rule) = schema
+                .elements
+                .as_mut()
+                .and_then(|e| e.get_mut("effective"))
+                .and_then(|e| e.constraint.as_mut())
+                .and_then(|rules| rules.get_mut("vs-1"))
+            && rule.expression == "($this as dateTime).toString().length() >= 8"
+        {
+            rule.expression = "$this is dateTime implies $this.toString().length() >= 10".into();
         }
 
         // R4 que-12 says “more than one” but its expression says “> 2”.
@@ -921,21 +942,6 @@ impl SchemaCompiler {
             .iter()
             .map(|(key, c)| self.convert_constraint(key, c))
             .collect()
-    }
-
-    /// Collect all constraints from inheritance chain
-    fn collect_constraints(&self, chain: &[Arc<FhirSchema>]) -> Vec<CompiledConstraint> {
-        let mut result = Vec::new();
-
-        for schema in chain {
-            if let Some(constraints) = &schema.constraint {
-                for (key, constraint) in constraints {
-                    result.push(self.convert_constraint(key, constraint));
-                }
-            }
-        }
-
-        result
     }
 
     /// Convert FhirSchemaConstraint to CompiledConstraint

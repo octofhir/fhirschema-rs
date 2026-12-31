@@ -942,3 +942,44 @@ async fn fixed_and_pattern_values_hold_outside_slices_too() {
     let other = json!({"resourceType": "Trace", "code": {"coding": [{"code": "y"}]}});
     assert!(!check(other).await.valid);
 }
+
+#[tokio::test]
+async fn compiled_profile_inherits_each_effective_invariant_once() {
+    use octofhir_fhirschema::{InMemorySchemaProvider, validation::SchemaCompiler};
+    let mut provider = InMemorySchemaProvider::new();
+    let rule = |expr: &str| json!({"expression":expr,"human":"test","severity":"error"});
+    let url = "http://hl7.org/fhir/StructureDefinition/vitalsigns";
+    let base = parse(json!({
+        "url":url,"name":"vitalsigns","type":"Observation","kind":"resource","class":"profile","version":"4.0.1",
+        "constraint":{"keep":rule("code.exists()"),"replace":rule("false")},
+        "elements":{"effective":{"type":"dateTime","constraint":{"vs-1":rule("($this as dateTime).toString().length() >= 8")}}}
+    }));
+    for (name, expr) in [("Derived", None), ("Custom", Some("true"))] {
+        let mut v = json!({"url":format!("urn:{name}"),"name":name,"type":"Observation","kind":"resource","class":"profile","base":url,"constraint":{"replace":rule("true")}});
+        if let Some(expr) = expr {
+            v["elements"] = json!({"effective":{"constraint":{"vs-1":rule(expr)}}});
+        }
+        provider.add_schema_owned(name, parse(v));
+    }
+    provider.add_schema_owned("vitalsigns", base);
+    let compiler = SchemaCompiler::new(Arc::new(provider));
+    for (name, expected) in [
+        (
+            "Derived",
+            "$this is dateTime implies $this.toString().length() >= 10",
+        ),
+        ("Custom", "true"),
+    ] {
+        let sd = compiler.compile(name).await.unwrap();
+        assert_eq!(sd.constraints.len(), 2);
+        assert!(
+            sd.constraints
+                .iter()
+                .any(|c| c.key == "replace" && c.expression == "true")
+        );
+        assert!(sd.constraints.iter().any(|c| c.key == "keep"));
+        let rules = &sd.elements["effective"].constraints;
+        assert_eq!(rules.len(), 1);
+        assert_eq!(rules[0].expression, expected);
+    }
+}
